@@ -1,0 +1,5 @@
+<resources>
+    <string name="channel">Local servers</string>
+    <string name="notice">On-device dashboard active · %1$d services running</string>
+    <string name="stop">Stop all and exit</string>
+</resources>

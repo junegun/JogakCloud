@@ -1,0 +1,27 @@
+# JogakCloud · Release notes
+
+## v2.0.0-alpha.3 · First public source candidate
+
+**For local development on ARM64 Android.** This source package contains the CLI, shared dashboard, Android app sources, tests, build recipes and benchmark data. Build your own signed APK. No prebuilt APK, service payload, OS image, private key or device backup is included.
+
+### Start here
+
+- [Try a disposable Redis instance](README.md#try-redis-over-usb) without installing an Android app. Stopping it removes its data.
+- [Build the phone app](android/README.md#build) to keep nginx, Redis, PostgreSQL and MySQL data on the phone. The app supports encrypted service backups and optional private-network access.
+- [Pair an SSH key](android/STUDIO.md#english) to reach the owner dashboard, workspace, SFTP and installed Linux shells. The key grants full app access.
+
+### Changes since the private alpha.2 build
+
+- Updated English and Korean documentation and dashboard service icons.
+- Mac launchers look for the checkout's virtual environment. The portable CLI builder uses Python 3 and includes only package code and the dashboard.
+- Added public-source checks, packaging tests and a read-only CI workflow. Added [Redis measurements](benchmarks/RESULTS.md) on Android and macOS with a pinned image, PRoot, Docker and Compose.
+
+### Limits
+
+The app uses a shared Android UID. The four profiles implement a limited Compose subset. Android can terminate background services. The source candidate has host-side checks only. See [earlier device checks](android/README.md#device-checks) and [test scope](COMPARISON.md#english). Windows guests remain unverified. Binary redistribution depends on the [third-party review](THIRD_PARTY_NOTICES.md).
+
+### 한국어
+
+첫 공개 후보는 소스 전용입니다. Android 앱은 직접 빌드하며 서명 키와 외부 프로그램은 배포 파일에 포함하지 않습니다. USB 임시 서비스는 종료 시 데이터가 지워집니다. 폰 앱은 정상 종료 뒤에도 서비스 데이터를 보관합니다.
+
+[Redis 실행 방식별 실측과 한계](benchmarks/RESULTS.md#한국어)를 추가했습니다. 기존 비공개 버전에서 한·영 사용 설명서, 서비스 아이콘, Mac 실행기, CLI 패키징과 자동 검사를 개선했습니다. alpha.3은 개발 컴퓨터에서 검증했습니다. 이전 버전의 실기기 시험 범위와 제한 사항은 [검증 기록](android/README.md#device-checks)을 참고하세요.

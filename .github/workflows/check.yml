@@ -1,0 +1,56 @@
+name: Source checks
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.13"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Check the public file list and documentation
+        run: python tools/check_source.py
+      - name: Run unit and dashboard tests
+        run: |
+          node --version
+          python -B -Werror -m unittest discover -s tests -v
+          python benchmarks/summarize.py
+          python benchmarks/compare.py
+      - name: Check the executable and wheel outside the checkout
+        run: |
+          python tools/build_zipapp.py "$RUNNER_TEMP/jogak"
+          python -m pip wheel --no-deps --wheel-dir "$RUNNER_TEMP/wheels" .
+          cd "$RUNNER_TEMP"
+          ./jogak --version
+          python -m pip install --no-deps wheels/*.whl
+          jogak --help
+          python -c 'from importlib.resources import files; assert files("jogak").joinpath("dashboard.html").is_file()'
+  ssh:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: android/ssh/go.mod
+          cache: false
+      - name: Check SSH, PTY and SFTP on loopback
+        run: |
+          command -v ssh ssh-keygen sftp
+          (cd android/ssh && go mod download && go mod verify && go vet ./...)
+          python3 -B android/ssh/smoke.py
+          python3 -B android/ssh/keyed_smoke.py

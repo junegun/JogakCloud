@@ -1,0 +1,144 @@
+{
+  "image": "redis@sha256:55159ba0c16f0a9368b69f0d905d279f7dbeb2878ce87d33bf781f0eed59e8da",
+  "digest": "sha256:55159ba0c16f0a9368b69f0d905d279f7dbeb2878ce87d33bf781f0eed59e8da",
+  "platform": "linux/arm64",
+  "layer_count": 7,
+  "payload": [
+    "bin/redis-benchmark",
+    "bin/redis-cli",
+    "bin/redis-server",
+    "lib/ld-musl-aarch64.so.1",
+    "lib/libc.musl-aarch64.so.1",
+    "lib/libcrypto.so.3",
+    "lib/libgcc_s.so.1",
+    "lib/libssl.so.3",
+    "lib/libstdc++.so.6"
+  ],
+  "payload_bytes": 42225480,
+  "model": "SM-F731N",
+  "cpu": 4,
+  "runs": {
+    "PING_MBULK": [
+      {
+        "rps": 35460.99,
+        "avg_ms": 0.088,
+        "min_ms": 0.056,
+        "p50_ms": 0.087,
+        "p95_ms": 0.119,
+        "p99_ms": 0.151,
+        "max_ms": 0.503
+      },
+      {
+        "rps": 34246.57,
+        "avg_ms": 0.09,
+        "min_ms": 0.056,
+        "p50_ms": 0.087,
+        "p95_ms": 0.119,
+        "p99_ms": 0.151,
+        "max_ms": 5.863
+      },
+      {
+        "rps": 34013.61,
+        "avg_ms": 0.091,
+        "min_ms": 0.056,
+        "p50_ms": 0.087,
+        "p95_ms": 0.119,
+        "p99_ms": 0.151,
+        "max_ms": 4.327
+      }
+    ],
+    "SET": [
+      {
+        "rps": 34246.57,
+        "avg_ms": 0.092,
+        "min_ms": 0.056,
+        "p50_ms": 0.095,
+        "p95_ms": 0.127,
+        "p99_ms": 0.159,
+        "max_ms": 0.471
+      },
+      {
+        "rps": 33783.79,
+        "avg_ms": 0.093,
+        "min_ms": 0.056,
+        "p50_ms": 0.087,
+        "p95_ms": 0.119,
+        "p99_ms": 0.151,
+        "max_ms": 4.831
+      },
+      {
+        "rps": 32894.74,
+        "avg_ms": 0.095,
+        "min_ms": 0.056,
+        "p50_ms": 0.095,
+        "p95_ms": 0.127,
+        "p99_ms": 0.151,
+        "max_ms": 6.223
+      }
+    ],
+    "GET": [
+      {
+        "rps": 33333.33,
+        "avg_ms": 0.093,
+        "min_ms": 0.056,
+        "p50_ms": 0.095,
+        "p95_ms": 0.127,
+        "p99_ms": 0.151,
+        "max_ms": 6.055
+      },
+      {
+        "rps": 34482.76,
+        "avg_ms": 0.091,
+        "min_ms": 0.056,
+        "p50_ms": 0.095,
+        "p95_ms": 0.119,
+        "p99_ms": 0.151,
+        "max_ms": 0.503
+      },
+      {
+        "rps": 34013.61,
+        "avg_ms": 0.092,
+        "min_ms": 0.056,
+        "p50_ms": 0.095,
+        "p95_ms": 0.119,
+        "p99_ms": 0.151,
+        "max_ms": 3.399
+      }
+    ]
+  },
+  "median": {
+    "PING_MBULK": {
+      "rps": 34246.57,
+      "avg_ms": 0.09,
+      "min_ms": 0.056,
+      "p50_ms": 0.087,
+      "p95_ms": 0.119,
+      "p99_ms": 0.151,
+      "max_ms": 4.327
+    },
+    "SET": {
+      "rps": 33783.79,
+      "avg_ms": 0.093,
+      "min_ms": 0.056,
+      "p50_ms": 0.095,
+      "p95_ms": 0.127,
+      "p99_ms": 0.151,
+      "max_ms": 4.831
+    },
+    "GET": {
+      "rps": 34013.61,
+      "avg_ms": 0.092,
+      "min_ms": 0.056,
+      "p50_ms": 0.095,
+      "p95_ms": 0.119,
+      "p99_ms": 0.151,
+      "max_ms": 3.399
+    }
+  },
+  "requests_per_run": 5000,
+  "clients": 4,
+  "data_bytes": 16,
+  "pipeline": 1,
+  "transport": "loopback TCP",
+  "wall_seconds_including_pull": 4.747
+}

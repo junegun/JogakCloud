@@ -1,0 +1,17 @@
+#!/bin/sh
+# Reference only. This benchmark owns PID 1 of a disposable VM or container.
+[ "$$" -eq 1 ] || { echo 'Do not run on a host.' >&2; exit 1; }
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin HOME=/root TERM=dumb
+/bin/busybox --install -s
+mount -t devtmpfs devtmpfs /dev
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+exec </dev/console >/dev/console 2>&1
+echo "JCBoot $(uname -a)"
+echo "JCBoot TIME $(cat /proc/uptime)"; head -3 /proc/meminfo
+for mod in rng-core virtio_mmio virtio-rng af_packet crc32c_generic libcrc32c overlay dummy veth inet_diag tcp_diag unix_diag netlink_diag; do
+ if [ -f /modules/$mod.ko ]; then insmod /modules/$mod.ko || echo "Optional module: $mod"; fi
+done
+if [ -x /bench-init ]; then exec /bench-init; fi
+echo "JCBoot OK"
+poweroff -f

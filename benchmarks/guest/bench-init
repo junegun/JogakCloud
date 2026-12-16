@@ -1,0 +1,152 @@
+#!/bin/sh
+# PID 1 for a disposable, diskless Alpine guest. Never run on the host.
+[ "$$" -eq 1 ] || { echo 'bench-init requires guest PID 1' >&2; exit 1; }
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+export LC_ALL=C HOME=/root GOMAXPROCS=1 DOCKER_HOST=unix:///run/docker.sock
+umask 022
+
+clock_ms() {
+    # /proc/uptime has two fractional digits. Avoid octal conversion of 08 and 09.
+    read -r up idle </proc/uptime || up=0.00
+    ms=$(( ${up%.*} * 1000 + (1${up#*.} - 100) * 10 ))
+}
+mark() {
+    clock_ms
+    printf 'JCVM %s uptime_ms=%s\n' "$*" "$ms"
+}
+shutdown_vm() {
+    if [ -n "${dpid:-}" ]; then
+        kill -TERM "$dpid" 2>/dev/null || :
+        sleep 1
+    fi
+    /bin/busybox poweroff -f
+    /bin/busybox reboot -f
+    exit 1
+}
+fail() {
+    mark "ERROR stage=$1 code=${2:-1}"
+    for log in /run/last.log /run/docker.log; do
+        if [ -s "$log" ]; then
+            printf '%s\n' "--- $log ---"
+            tail -n 24 "$log"
+        fi
+    done
+    grep -E 'MemFree|MemAvailable|Shmem' /proc/meminfo
+    dmesg | tail -n 12
+    mark "END status=FAIL stage=$1"
+    shutdown_vm
+}
+cd /
+[ -r /proc/uptime ] || mount -t proc proc /proc || fail proc
+[ -d /sys/kernel ] || mount -t sysfs sysfs /sys || fail sys
+[ -c /dev/null ] || mount -t devtmpfs devtmpfs /dev || fail dev
+if [ "${1:-}" != switched ]; then
+    # runc needs a pivotable root mount, which the initial rootfs doesn't have.
+    mark "INIT kernel=$(uname -r) arch=$(uname -m)"
+    mkdir -p /newroot || fail newroot
+    mount -t tmpfs -o size=550m,mode=755 tmpfs /newroot || fail mount_root
+    cp -a /bin /sbin /etc /lib /usr /bench.tar /bench-init /newroot/ || fail copy_root
+    mkdir -p /newroot/proc /newroot/sys /newroot/dev || fail prepare_root
+    for dir in dev sys proc; do
+        mount -o move "/$dir" "/newroot/$dir" || fail "move_$dir"
+    done
+    exec /bin/busybox switch_root /newroot /bin/sh /bench-init switched
+fi
+
+mkdir -p /dev/pts /dev/shm /tmp /var/lib/docker /var/log /var/tmp /run /root /mnt /home /sys/fs/cgroup || fail mkdir
+chmod 1777 /dev/shm /tmp /var/tmp
+ln -sf /run /var/run
+ln -sf /proc/self/fd /dev/fd
+ln -sf /proc/self/fd/0 /dev/stdin
+ln -sf /proc/self/fd/1 /dev/stdout
+ln -sf /proc/self/fd/2 /dev/stderr
+[ -c /dev/pts/ptmx ] || mount -t devpts -o gid=5,mode=620,ptmxmode=0666 devpts /dev/pts || fail devpts
+[ -f /sys/fs/cgroup/cgroup.controllers ] || mount -t cgroup2 none /sys/fs/cgroup || fail cgroup2
+ip link set lo up || fail loopback
+hostname jcvm
+mark "ROOT_READY cgroup=2"
+grep -E 'MemTotal|MemAvailable' /proc/meminfo
+clock_ms
+ds=$ms
+dockerd --host="$DOCKER_HOST" --storage-driver=vfs --exec-opt native.cgroupdriver=cgroupfs \
+    --bridge=none --iptables=false --ip6tables=false --ip-forward=false --ip-masq=false \
+    --userland-proxy=false > /run/docker.log 2>&1 &
+dpid=$!
+mark "DAEMON_START pid=$dpid"
+while :; do
+    kill -0 "$dpid" 2>/dev/null || fail daemon_exited
+    clock_ms
+    [ "$((ms - ds))" -lt 240000 ] || fail daemon_timeout
+    if [ -S /run/docker.sock ] && grep -qE 'API listen on|Daemon has completed initialization' /run/docker.log; then
+        break
+    fi
+    sleep 1
+done
+clock_ms
+mark "DAEMON_READY elapsed_ms=$((ms - ds))"
+timeout -k 5 60 docker info --format 'version={{.ServerVersion}} driver={{.Driver}} cgroup={{.CgroupVersion}} arch={{.Architecture}}' > /run/last.log 2>&1 || fail daemon_info "$?"
+cat /run/last.log
+mark "IMPORT_START"
+clock_ms
+start=$ms
+timeout -k 5 120 docker import /bench.tar bench:local > /run/last.log 2>&1 || fail import "$?"
+clock_ms
+mark "IMPORT_OK elapsed_ms=$((ms - start))"
+cat /run/last.log
+
+rm /bench.tar
+export COMPOSE_MENU=false COMPOSE_PROGRESS=plain DOCKER_CLI_HINTS=false
+cat >/run/compose.yaml <<'YAML'
+services:
+  redis:
+    image: bench:local
+    container_name: jc-compose
+    network_mode: none
+    pull_policy: never
+    command: ["/bin/sh", "/redis-test.sh"]
+YAML
+compose() {
+    timeout -k 5 150 docker compose --ansi never -p jcbench -f /run/compose.yaml "$@"
+}
+trial() {
+    mode=$1
+    name=jc-$mode
+    mark "START mode=$mode transport=loopback_tcp clients=4 requests=5000 repeats=3 data=16 pipeline=1"
+    clock_ms
+    started=$ms
+    if [ "$mode" = compose ]; then
+        compose up -d --no-build --pull never >/run/last.log 2>&1 || fail "compose_up" "$?"
+    else
+        timeout -k 5 120 docker run --name "$name" --pull=never --network=none -d bench:local /bin/sh /redis-test.sh >/run/last.log 2>&1 || fail "run" "$?"
+    fi
+    cat /run/last.log
+    clock_ms
+    elapsed=$((ms - started))
+    mark "STARTED mode=$mode detached_ms=$elapsed"
+    timeout -k 5 240 docker wait "$name" > /run/status 2>/run/last.log || fail "wait_$mode" "$?"
+    clock_ms
+    total=$((ms - started))
+    timeout -k 5 45 docker logs "$name" >/run/last.log 2>&1 || fail "logs_$mode" "$?"
+    cat /run/last.log
+    [ "$(cat /run/status)" = 0 ] && grep -q '^CLEAN_REDIS' /run/last.log || fail "status_$mode"
+    enter=$(awk '$1=="ENTER"{printf "%.0f",$2*1000;exit}' /run/last.log)
+    pong=$(awk '$1=="PONG"{printf "%.0f",$2*1000;exit}' /run/last.log)
+    [ "$enter" -ge "$started" ] && [ "$pong" -ge "$enter" ] || fail "clock_$mode"
+    awk -F, '/^"(PING_MBULK|GET|SET)",/ {gsub(/"/,""); if(NF!=8 || $2+0<=0 || ++series[$1]>3)exit 1; n++} END{if(n!=9)exit 1}' /run/last.log || fail "results_$mode"
+    mark "OK mode=$mode enter_ms=$((enter - started)) pong_ms=$((pong - started)) run_ms=$total"
+    if [ "$mode" = compose ]; then
+        compose down >/run/last.log 2>&1 || fail compose_down "$?"
+    else
+        timeout -k 5 60 docker rm "$name" >/run/last.log 2>&1 || fail docker_rm "$?"
+    fi
+    mark "CLEAN mode=$mode"
+    grep -E 'MemAvailable|Shmem:' /proc/meminfo
+}
+trial docker
+compose version >/run/last.log 2>&1 || fail compose_version "$?"
+cat /run/last.log
+trial compose
+check=$(timeout -k 5 40 docker ps -aq) || fail docker_ps "$?"
+[ -z "$check" ] || fail containers_remain
+mark "END status=OK containers=2"
+shutdown_vm

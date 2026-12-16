@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "jogakcloud"
+version = "2.0.0a3"
+description = "Manage ARM64 Android development services over USB or SSH and run temporary services from pinned Linux images"
+requires-python = ">=3.10"
+dependencies = []
+license = {file = "LICENSE"}
+keywords = ["android", "arm64", "self-hosted", "adb", "ssh"]
+readme = "README.md"
+
+[project.scripts]
+jogak = "jogak.__main__:main"
+
+[tool.setuptools]
+packages = ["jogak"]
+
+[tool.setuptools.package-data]
+jogak = ["dashboard.html"]

@@ -1,0 +1,14 @@
+{
+  "source": "redis@sha256:55159ba0c16f0a9368b69f0d905d279f7dbeb2878ce87d33bf781f0eed59e8da",
+  "files": {
+    "lib/ld-musl-aarch64.so.1": "c51792635038f3fcfb27f44f977181c5bb043150a0d3074e0db7e3b3477a0ce0",
+    "bin/redis-server": "4d7b7b53ab1fcb859025f77296b2af39e8991745ab8dd75d82db980c5b72d434",
+    "bin/redis-cli": "431be80ac5254ebc9f17e122026ca1f0b88e01548fcff75dc876315404b63cbd",
+    "bin/redis-benchmark": "62f0b55c152497a87528c3ffebb7527fa449ee9f9ea678235803c0b2d0312ee3",
+    "lib/libc.musl-aarch64.so.1": "c51792635038f3fcfb27f44f977181c5bb043150a0d3074e0db7e3b3477a0ce0",
+    "lib/libcrypto.so.3": "66c1fb45ac3ada7f7982570507a7f176ba36c88af655eb42aa7aed10e68e63c7",
+    "lib/libssl.so.3": "6710cc78f27113ac8e2316109b0853cefe20ecdabbaa7028a2bd6b7e2289b139",
+    "lib/libstdc++.so.6": "1f1a71be4319632f743507ef7c6eaebaccad8d6f277055cf2c6b16b544f9f418",
+    "lib/libgcc_s.so.1": "69c45f16064b7b61b9a3d64c37395d13368a8fe719745d49e9508ec650fea971"
+  }
+}

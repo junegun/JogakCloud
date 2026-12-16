@@ -1,0 +1,181 @@
+# JogakCloud for Android · 2.0.0-alpha.3
+
+[터미널과 앱 설치, SSH, 파일, Compose, 실험실](STUDIO.md#한국어) · [Shells, SSH, files, apps, Compose and the ARM64 lab](STUDIO.md#english)
+
+[English](#english) · [한국어](#한국어)
+
+## 한국어
+
+### 직접 빌드하기
+
+이 공개판에는 APK가 없습니다. 소스를 내려받아 저장소 최상위 폴더에서 빌드하세요. 개발용 기기와 테스트 데이터를 권장합니다.
+
+1. Python 3.10 이상, Go 1.26 이상, JDK 17, Android SDK 플랫폼 35와 빌드 도구 35.0.0, curl, clang, ld.lld, lld-link를 준비하세요. `JAVA_HOME`과 `ANDROID_HOME`을 설정하고 도구를 PATH에 추가합니다. macOS에서는 설치된 stable Rust의 링커도 탐색합니다.
+2. 처음에는 네트워크로 이미지 레이어와 배포판, 패키지, Go 모듈을 내려받습니다. 빌드 스크립트는 `android/.local`에 로컬 서명 키와 암호 파일을 생성합니다. 업데이트에 필요하므로 별도로 안전하게 보관하고 공유하지 마세요.
+3. 실행할 폰 한 대만 USB 디버깅을 승인한 상태에서 다음 명령을 사용합니다. 마지막 명령은 기기에 앱을 설치합니다. 다른 서명으로 설치된 앱은 별도 백업과 호환성 확인 없이 삭제하지 마세요.
+
+```sh
+python3 -B android/build.py
+adb devices -l
+adb install android/build/JogakCloud.apk
+```
+
+새 빌드의 패키지 이름은 `dev.jogak.cloud`입니다. 동일 키로 서명한 호환 버전 업데이트에는 `adb install -r android/build/JogakCloud.apk`를 사용할 수 있습니다. CLI 설치는 [저장소 안내](../README.ko.md)를 참고하세요. [외부 패키지 관련 고지](../THIRD_PARTY_NOTICES.md)를 확인하기 전까지는 빌드한 APK를 개인 시험용으로만 사용하세요.
+
+### Wi-Fi SSH와 파일 관리자
+
+USB로 연결하고 `jogak key pair`를 한 번 실행하면 같은 사설 Wi-Fi에서 `jogak ssh --key`, `jogak files`, `jogak sftp`를 쓸 수 있습니다. [소유자 키 관리와 Windows Server 실행 준비](STUDIO.md#한국어)를 확인하세요.
+
+### 시작하기
+
+1. ARM64 Android 폰에서 서명된 JogakCloud APK를 설치한 뒤 앱 아이콘을 한 번 엽니다. 앱을 열면 폰에서 대시보드가 시작됩니다. 이 버전은 Galaxy Z Flip5, Android 15, 4 KiB 메모리 페이지 환경을 대상으로 합니다.
+2. 상단의 **한국어** 또는 **EN**을 선택합니다. 원하는 서비스 옆의 **실행**을 누릅니다. SQL 서버는 처음 실행할 때 데이터베이스를 준비합니다.
+3. 폰 하단의 **접속 정보**에서 주소와 로그인 정보를 확인합니다. 비밀번호는 앱에만 표시되며 웹 상태 API에 포함되지 않습니다. 기본 접속 범위는 폰 내부입니다.
+4. 화면을 닫아도 포그라운드 서비스가 서버를 관리합니다. 개별 종료는 각 행의 **종료**, 대시보드까지 닫으려면 앱의 **모두 종료**를 누릅니다.
+
+JogakCloud는 Android의 기존 Linux 커널에서 ARM64 서버 프로그램을 직접 실행합니다. 별도의 배포판이나 가상 머신을 설치하지 않습니다. 대시보드 상단에 폰의 Android 버전과 실제 커널 버전이 표시됩니다. 시험한 Z 플립5는 Android 15, Linux 5.15.153, ARM64입니다.
+
+### 데이터와 연결
+
+| 서비스 | 폰 내부 접속 주소 | 저장 방식 |
+|---|---|---|
+| nginx | http://127.0.0.1:18081 | 앱 전용 www 폴더의 시작 페이지를 보존합니다. |
+| Redis | 127.0.0.1:16381 | AOF를 약 1초마다 동기화합니다. 정상 종료 시 RDB도 저장합니다. |
+| PostgreSQL | 127.0.0.1:15433 | postgres DB, postgres 계정, 앱 전용 데이터 디렉터리, SCRAM 인증 |
+| MySQL | 127.0.0.1:13308 | jogak DB, jogak 계정, 앱 전용 InnoDB 데이터, TLS 필수 |
+
+기존 PC용 `jogak run`은 매번 임시 서비스를 띄웁니다. APK가 관리하는 서비스는 별개입니다. APK의 저장 경로는 앱 내부의 `files/services/<서비스>`이며 정상 종료와 같은 서명의 앱 업데이트 후 재사용합니다. 다른 앱의 DB를 가져오지 않습니다. **앱 삭제나 저장공간 초기화 시 데이터가 삭제됩니다.** 자동 백업은 꺼져 있습니다. 갑작스러운 전원 차단으로 마지막 쓰기가 손실될 수 있습니다.
+
+폰 화면을 쓸 수 없고 이 컴퓨터의 USB 디버깅이 이미 승인돼 있다면 앱을 열어 둔 채 Mac에서 `jogak phone`을 실행하세요. 컴퓨터 브라우저로 대시보드만 연결됩니다. 주소에 포함된 임시 인증 문자열을 공유하지 마세요. 이 연결을 Ctrl+C로 닫아도 폰에서 실행 중인 서비스는 계속 동작합니다. `jogak dashboard`는 기존 컴퓨터용 임시 서비스 화면입니다.
+
+### 집 Wi-Fi에서 다른 기기로 접속하기
+
+1. 두 기기를 신뢰하는 같은 Wi-Fi의 사설 IPv4 서브넷에 연결합니다. 폰 또는 `jogak phone`의 **설정**을 엽니다. 대시보드와 각 서비스는 개별적으로 공유할 수 있습니다.
+2. **HTTPS로 대시보드 공유**를 켭니다. DB 클라이언트나 웹 브라우저로 서비스에 직접 접속할 때만 **서비스 포트 공유**에서 해당 서비스를 추가로 켭니다. 다른 기기에서는 위 표의 127.0.0.1을 설정에 표시된 폰의 Wi-Fi 주소로 바꿉니다. 서비스 포트에는 대시보드의 HTTPS가 적용되지 않습니다. 서비스에 따라 비밀번호와 데이터가 평문으로 전송될 수 있습니다.
+3. **비공개 링크와 인증서 지문 보기**를 누릅니다. 다른 기기에서 먼저 `https://폰의IP:18443/`의 자체 서명 인증서 SHA-256 지문을 폰이나 USB 화면과 비교하세요. 루트 주소만 열면 접근이 거부되는 것이 정상입니다. 지문이 일치할 때만 전체 비공개 링크를 사용합니다. 지문 확인이 불가능하면 USB를 이용하세요.
+4. 링크를 가진 같은 네트워크 사용자는 네 서비스를 시작하거나 종료할 수 있습니다. 원격 화면에서는 공유와 부팅 설정 변경, 백업·복원이 차단됩니다. 공유 항목을 변경하면 링크가 바뀝니다. 접속을 끊으려면 **Wi-Fi 공유 모두 끄기**를 누릅니다. 대시보드 공유만 끄면 서비스 포트 공유는 유지됩니다. 네트워크 변경, 앱 서비스 재시작, 재부팅 또는 복원 시 공유가 해제됩니다.
+
+### 재부팅 후 자동 시작
+
+**설정 → 재부팅 후 자동 시작**을 켜면 Android가 재부팅 후 처음 잠금 해제 시 부팅 완료 신호를 보냅니다. 앱이 대시보드와 직전에 실행 중이던 서버를 시작합니다. 새 설치에서는 꺼져 있습니다. Android 설정에서 강제 종료한 경우 앱을 다시 여세요. 기기의 절전 정책, 메모리와 온도에 따라 실행이 제한될 수 있습니다. 화면이 고장 난 폰에서는 첫 잠금 해제 가능 여부를 확인한 뒤 재부팅하세요.
+
+### 암호화 백업과 복원
+
+폰에서는 앱 하단의 **백업·복원**에서 **암호화 백업 만들기** 또는 **백업에서 복원하기**를 선택합니다. 파일 선택기에서 위치를 지정하고 12자 이상의 암호를 입력합니다. 저장 위치를 지정한 뒤 취소하거나 작업에 실패하면 빈 파일이나 불완전한 파일이 남을 수 있습니다. 성공 메시지와 검증 결과를 확인하세요.
+
+Mac의 승인된 USB 연결로도 같은 파일을 사용할 수 있습니다. 실행 중인 앱과 0.6.0 이상의 CLI가 필요합니다. 새 파일명을 쓰세요.
+
+```sh
+jogak backup ./snapshot.jogak
+jogak verify ./snapshot.jogak
+```
+
+- `verify`는 폰의 별도 임시 폴더에 시험 복원합니다. 실제 서버 데이터는 바뀌지 않습니다. 폰에 백업과 복원본을 함께 저장할 여유 공간이 필요합니다.
+- 실제 복원은 `jogak restore ./snapshot.jogak`을 실행하고 `RESTORE`를 입력합니다. **네 서비스의 현재 데이터와 접속 비밀번호가 백업 내용으로 교체됩니다.** 먼저 최신 백업을 다른 이름으로 만든 뒤 호환되는 버전에서 본인의 신뢰할 수 있는 파일만 복원하세요.
+- 백업과 실제 복원 중에는 JogakCloud 서버가 잠시 멈춥니다. 작업이 끝나면 직전에 실행 중이던 서버를 재시작합니다. 백업에는 웹 파일, Redis 저장 파일, 두 DB의 데이터와 서비스 접속 키가 포함됩니다. 공유 설정, 부팅 설정, SSH 키, 작업 폴더, 배포판, VM 디스크 및 다른 앱의 파일은 제외됩니다.
+- 암호는 복구할 수 없습니다. `.jogak` 파일과 암호를 분리해 폰 밖에도 보관하세요. 파일은 AES-256-GCM으로 암호화하며 PBKDF2-HMAC-SHA256을 60만 회 사용합니다.
+
+## English
+
+**Source-only alpha.** [Build and sign your own APK](#build) before following the app instructions. Install the [companion CLI](../README.md#try-redis-over-usb) if you need computer access.
+
+### Wi-Fi SSH and files
+
+Run `jogak key pair` once over USB, then use `jogak ssh --key`, `jogak files` or `jogak sftp` on the same private Wi-Fi subnet. See the [owner key and Windows Server guide](STUDIO.md#english).
+
+### Getting started
+
+1. Install the signed APK and open JogakCloud once. The phone hosts the dashboard and all four services. This build targets ARM64, with a Galaxy Z Flip5 running Android 15 and 4 KiB memory pages as the test device.
+2. Choose **EN** or **한국어**. Select **Start** for each service you want. The SQL servers initialize a fresh database on first launch.
+3. Tap **Connections** on the phone to view local addresses and passwords. By default only clients on this phone can connect. The web status API never returns database passwords.
+4. The foreground service manages the processes while the UI is in the background. Use the individual **Stop** controls or **Stop all** to close the dashboard too. Android can still stop processes due to power or memory constraints.
+
+The app runs ARM64 server programs on Android's existing Linux kernel. You can find the exact version in the dashboard header. Our Galaxy Z Flip5 runs Android 15 with Linux 5.15.153. Installation requires no additional distribution or virtual machine.
+
+| Service | On-device address | Storage |
+|---|---|---|
+| nginx | http://127.0.0.1:18081 | Retains the app-private www directory |
+| Redis | 127.0.0.1:16381 | AOF, fsync every second, RDB at graceful shutdown |
+| PostgreSQL | 127.0.0.1:15433 | PostgreSQL 16 cluster, user and database postgres, SCRAM |
+| MySQL | 127.0.0.1:13308 | InnoDB, user and database jogak, TLS required |
+
+The APK keeps data in its own `files/services/<name>` across normal restarts and compatible updates signed with the same key. It does not import other apps' data. **Uninstalling the APK or clearing app storage deletes this data.** Automatic Android backups are disabled. A sudden power loss can lose recent writes.
+
+Optional USB access from a trusted computer with USB debugging authorized is available through `jogak phone`. This forwards only the app dashboard. Keep its private URL to yourself. Ctrl+C disconnects the viewer and leaves services on the phone. The existing Mac commands `jogak run` and `jogak dashboard` still manage disposable sessions.
+
+### Connecting over Wi-Fi
+
+1. Connect both devices to the same private IPv4 subnet on a trusted Wi-Fi network. Open **Settings** on the phone or in the USB dashboard.
+2. Enable **Share dashboard over HTTPS**. Select individual service ports only if you also need direct client access. Substitute the displayed Wi-Fi address for 127.0.0.1 in the table above. Dashboard TLS does not cover those ports. Depending on the protocol, traffic and credentials may travel in clear text.
+3. Select **Show private link and fingerprint**. On the second device, compare the SHA-256 fingerprint of the self-signed certificate at `https://PHONE_IP:18443/` with the value on the phone or the trusted USB viewer. Access to the bare root is denied by design. Use the full private link only after the fingerprints match. Use USB if you cannot check the fingerprint.
+4. Anyone on that network with the link can start and stop the four services. Remote users cannot change sharing or startup settings or access backups. Changing the shared items rotates the link. **Turn off all Wi-Fi sharing** disconnects all remote clients. Disabling just the dashboard leaves shared service ports open. Changing networks, restarting the app service, rebooting or restoring a backup turns sharing off.
+
+### Restart after reboot
+
+Enable **Settings → Restart after reboot** to start the dashboard and previously running services when Android sends the boot-completed event after the first unlock. This is off on fresh installs. Reopen the app manually after a force stop. Device power policies may restrict startup. If the display is broken, make sure you can unlock the phone before restarting it.
+
+### Backup and restore
+
+Tap **Backup** in the bottom bar of the Android app. Select **Create encrypted backup** or **Restore from backup**, choose a file and enter a passphrase of at least 12 characters. Cancelling after choosing a destination or an interrupted transfer can leave an empty or incomplete file. Check for success and verify before relying on it.
+
+With an authorized USB computer, an open Android app and CLI 0.6.0 or later, choose a fresh destination and run the following commands.
+
+```sh
+jogak backup ./snapshot.jogak
+jogak verify ./snapshot.jogak
+```
+
+- Verification restores into a temporary directory on the phone and leaves the running data intact. Leave enough room for the archive and the extracted files.
+- To replace the live data, run `jogak restore ./snapshot.jogak` and type `RESTORE`. **This replaces the data and credentials of all four services.** Back up the current state under a different name first. Restore only your own trusted files with compatible engine versions.
+- Backup and live restore pause the app's servers and restart the previously running ones. The archive contains website files, Redis persistence files, both database clusters and service keys. It excludes SSH keys, the workspace, Linux distributions, VM disks, other apps, startup preferences and Wi-Fi settings.
+- The archive uses AES-256-GCM and PBKDF2-HMAC-SHA256 with 600,000 iterations. Keep an off-device copy and store the passphrase separately. Lost passphrases cannot be recovered.
+
+### Build
+
+Start with a checkout of the source release. The first build needs internet access to retrieve pinned packages, image layers and Go modules. Run from the repository root and use a dedicated development phone. You do not need a phone to build the APK.
+
+From the repository root, use Python 3.10+, Go 1.26+, JDK 17, Android SDK platform and build tools 35.0.0, curl, clang, ld.lld and lld-link. Set JAVA_HOME and ANDROID_HOME for your system. The build also searches for the linkers bundled with stable Rust on macOS. Go compiles a small SSH server and PTY bridge for Android. The Windows ARM64 cross-target in clang compiles the freestanding EFI test.
+
+```sh
+python3 -B android/build.py
+```
+
+To install your build on one authorized phone, check the device list and run the install command.
+
+```sh
+adb devices -l
+adb install android/build/JogakCloud.apk
+```
+
+For compatible updates signed with the same local key, use `adb install -r android/build/JogakCloud.apk`. A build signed by another key will not update the existing app. Uninstalling it erases its private data.
+
+The build downloads digest-verified official ARM64 image layers when needed and packages executables in the signed APK's native library directory. The APK needs no Docker daemon, Mac, Termux installation or root. The output is `android/build/JogakCloud.apk`. Back up the private local signing material in `android/.local` securely for updates. Never commit or distribute it. Use `--test` for a private debuggable development build only. Use `--reuse-runtime` only for UI work when the runtime inputs have not changed.
+
+Android-specific startup and data files are in `src/dev/jogak/cloud`. Services share one app UID and do not provide Docker-style isolation. Avoid production data and untrusted input. Before any public redistribution, review all upstream binary licenses and corresponding source obligations for this exact build.
+
+### Device checks
+
+**2026-12-16** · Physical device results below are from earlier private builds. The alpha.3 source release was checked on the build host only. The update check kept identical Linux distribution inputs. Export important files before changing distribution versions. The app does not migrate existing distribution trees to new sets of packaged ELF files.
+
+아래 실기기 기록은 이전 비공개 버전의 결과입니다. alpha.3은 개발 컴퓨터에서 빌드와 테스트를 진행했습니다. 기존 Linux 이미지와 같은 버전으로 업데이트했을 때만 유지 여부를 확인했습니다. 배포판 버전을 변경하기 전에 작업 파일을 따로 보관하세요. 기존 설치의 실행 파일 연결을 새 버전으로 자동 변환하지 않습니다.
+
+- 2.0.0-alpha.2 · Galaxy Z Flip5, Android 15. The saved Ed25519 key survived an APK update. Wi-Fi SSH reached Android, Ubuntu, Debian and Alpine. Both SFTP and the browser file manager transferred and retrieved binary files byte for byte. QEMU initialized a paused x86-64 PC with no guest media. Windows Server and Notepad remain untested.
+- 2.0.0-alpha.1 · Galaxy Z Flip5, Android 15, Linux 5.15.153. Ubuntu 24.04.5 LTS, Debian 12 and Alpine 3.22.8 opened through key-paired USB SSH. Python 3.12.16, Node.js 24.24.0 and OpenJDK 17.0.19 each ran a program in the Android shell. Linux environments survived an APK update.
+- QEMU 11.1.4 booted bundled EDK II firmware and an ARM64 EFI application using software emulation in 6.378 seconds on the final build. The VM had one virtual CPU, 192 MiB of guest memory, no network and a read-only disk. Success requires the firmware to run the test program and print its marker. This does not measure Windows performance or demonstrate Windows compatibility.
+- USB 웹 터미널의 Android와 Ubuntu에서 대화형 세션과 Ctrl+C를 확인했습니다. 작업 폴더에서 한글 파일 생성·조회·수정·이름 변경·삭제와 경로 이탈 차단을 시험했습니다. alpha.1의 웹 관리 기능은 폰과 USB에서만 열 수 있습니다. 고장 난 폰 화면 대신 Mac에서 시험했습니다.
+
+- 0.6.0 on the Z Flip5 served the HTTPS dashboard and nginx to a Mac on Wi-Fi. The client verified the certificate fingerprint. Remote startup, sharing and backup changes were rejected. Database ports stayed private. Android registered the boot receiver and granted its permission. The device blocked a simulated boot broadcast from ADB. No physical reboot was performed.
+- The USB test created a roughly 149 MB encrypted archive, restored it into a disposable directory and rejected an incorrect password. No active database was replaced. The test file was discarded. The Android file picker and a live in-place restore remain untested on this device.
+- 0.6.0에서 같은 Wi-Fi의 Mac으로 HTTPS 대시보드와 nginx 접속을 확인했습니다. DB 포트는 공유하지 않았습니다. 부팅 권한과 수신기 등록은 확인했지만 모의 부팅 신호는 Android가 차단했습니다. USB에서 약 149 MB를 암호화 백업하고 별도 폴더에 시험 복원했습니다. 잘못된 암호를 거부했고 임시 파일은 정리했습니다. 폰 파일 선택기와 현재 데이터를 덮어쓰는 복원은 실기기에서 시험하지 않았습니다.
+
+- Galaxy Z Flip5 SM-F731N, Android 15, API 35. The standalone app ran four servers under its own Android UID. After the viewer and service USB forwards were removed, all four continued running. The physical cable was left in place for an unrelated active workload. No overnight, reboot or forced power-loss test was performed.
+- nginx returned HTTP 200. Redis, PostgreSQL and Oracle MySQL returned the same test value after a full app update and cold start. Test rows, tables and keys were removed. A final non-debuggable, signed build was installed over the same data and all four servers started again.
+- Korean and English views were checked via the phone-hosted dashboard in a browser. The phone display was unavailable for a visual check of the native activity.
+- 앱의 서버 네 개는 Mac의 JogakCloud용 USB 포트를 닫은 뒤에도 같은 폰 앱 UID로 실행됐습니다. 물리적 케이블 분리, 재부팅, 장시간 절전과 갑작스러운 전원 차단은 시험하지 않았습니다. 서버 동작과 두 언어의 화면은 폰에서 제공한 웹 대시보드로 확인했습니다.
+- 이번 검증에 사용한 데이터는 앱 업데이트와 재시작 뒤에도 유지됐고, 테스트 키와 테이블만 삭제했습니다. 서명된 최종 APK로 교체한 뒤에도 네 서버의 동시 기동을 확인했습니다.
+
+### Binary inputs
+
+The distribution image digests are in `distro_runtime.py`. The build uses Termux's Android binaries for PRoot, Node.js and QEMU. Alpine Linux supplies Python, OpenJDK and ARM firmware. Exact package versions and hashes are recorded in `*.lock.json`. The build checks digests before packaging. SSH dependencies and their licenses are in `ssh/`. A first build needs access to the upstream archives and the Go module registry. See the [binary release checklist](../THIRD_PARTY_NOTICES.md).
+
+The build includes selected files from official ARM64 images. The pinned manifest identifiers are defined in `jogak/nginx.py`, `jogak/service.py`, `jogak/postgres.py`, and `jogak/mysql.py`. The Android PostgreSQL build adds a small compatibility library and an in-package native launcher. The Oracle MySQL build substitutes the matching loader, libc and libm from the [Termux glibc build](https://github.com/termux/glibc-packages/tree/main/gpkg/glibc). The package digest is pinned in `android/mysql_runtime.py`. No Termux app is required. This is a private device build. The source ZIP includes JogakCloud sources and build recipes, not the complete upstream source code for each binary.

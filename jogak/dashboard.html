@@ -1,0 +1,1409 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JogakCloud</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{color-scheme:light;--paper:#f4f8ff;--text:#172949;--hint:#586d8e;--line:#dbe5f3;--accent:#2862d9;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace}
+body{margin:0;color:var(--text);background:var(--paper);font:14px -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;letter-spacing:-.025em;word-break:keep-all}
+main,.bar{width:min(1080px,91%);margin:auto}
+header{background:#fff;border-bottom:1px solid var(--line)}
+.bar,.flex,.app,.mark,.end,button,.row,footer,.label,.eyebrow{display:flex;align-items:center}
+.bar,.split,footer{justify-content:space-between}
+.bar{height:66px}
+.mark{gap:10px;font-size:23px;letter-spacing:-1px;font-weight:780}
+svg{display:block;flex-shrink:0}
+.blue{color:#376bec}
+.bar small,code,.v,.time{font-family:var(--mono);letter-spacing:0}
+.bar small{font-weight:500;font-size:11px;color:#4d6493;background:#eff4ff;padding:4px 7px;border-radius:6px}
+.tools{gap:18px}
+.languages{padding:3px;background:#eff4ff;border-radius:10px;gap:2px}
+.languages button{font-size:12px;line-height:1.2;color:#506589;min-height:30px;min-width:35px;padding:6px 9px;border:0;border-radius:7px;background:transparent;white-space:nowrap}
+.languages button:hover{color:#1c4ab3}
+.languages button[aria-pressed=true]{background:#fff;color:#2457c7;box-shadow:0 1px 4px #1b478529}
+.end{gap:8px;font-size:13px;color:var(--hint);font-weight:550}
+.end.connected{color:#177563}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#97a8c1}
+.connected .dot,.running .dot{background:#19ae83;box-shadow:0 0 0 3px #19ae7614}
+h1,h2,p{margin:0}
+h1{font-size:32px;letter-spacing:-1.2px;margin:9px 0 7px;line-height:1.2;overflow-wrap:anywhere}
+button,.open{border:1px solid #d4e1f2;background:white;color:var(--text);font:inherit;font-weight:600;gap:6px;align-items:center;justify-content:center;padding:9px 14px;cursor:pointer;border-radius:9px;text-decoration:none}
+button:hover,.open:hover{background:#eaf2ff}
+button:disabled{opacity:.53;cursor:default}
+button:focus-visible,a:focus-visible{outline:3px solid #6892f5;outline-offset:3px}
+.refresh{gap:12px}
+#refresh{padding:7px;color:#436394}
+.device,.list{border:1px solid var(--line);box-shadow:0 3px 8px #234d8810;background:#fff;border-radius:19px;overflow:hidden}
+.device{margin:24px 0}
+.hero{position:relative;isolation:isolate;overflow:hidden;min-height:170px;display:flex;align-items:center;background:#c8e7ff}
+.sky{position:absolute;width:100%;height:100%;right:0;bottom:0;z-index:-1}
+.deviceText{padding:22px 36px;max-width:60%}
+.eyebrow{font-weight:650;color:#285abd;gap:6px}
+#os,#kernel{font-size:13px;letter-spacing:.1px;color:#37587f;font-weight:500;overflow-wrap:anywhere}
+#kernel{margin-top:4px;font-size:12px;line-height:1.4}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);padding:19px 0}
+.stat{padding:0 12px 0 clamp(20px,3vw,36px);border-left:1px solid #e5ecfa}
+.stat:first-child{border:0}
+.label{font-size:13px;color:#506589;gap:7px}
+.label svg{width:17px;height:17px;stroke:#467af0;stroke-width:1.8;stroke-linecap:round;fill:none}
+.value{display:block;font-size:23px;font-variant-numeric:tabular-nums;font-weight:670;margin-top:7px;letter-spacing:-.5px}
+#total{color:#305fde}
+h2{font-size:20px;letter-spacing:-.6px}
+.subhead{margin:23px 0 12px}
+.time{font-size:12px;color:#627a9d}
+.row{display:grid;grid-template-columns:1.25fr .7fr 1.4fr 102px;gap:12px;padding:16px 25px;min-height:80px;border-top:1px solid #e9eff7}
+.row:first-child{min-height:auto;padding:13px 24px;background:#f8faff;color:#617599;font-size:12px;font-weight:560;border:0}
+.app{gap:15px}
+.icon{width:41px;height:41px;display:grid;place-items:center;border-radius:12px}
+.nginx{color:#138246;background:#e7f7ed}
+.redis{color:#c14435;background:#ffedea}
+.postgres{color:#36678f;background:#eaf3fc}
+.mysql{color:#006887;background:#e4f6fa}
+.name{font-size:16px;letter-spacing:-.4px;font-weight:650}
+.v{display:block;font-size:11px;color:#637798;line-height:16px;margin-top:4px}
+.badge{display:inline-flex;gap:8px;align-items:center;background:#f1f5fb;border-radius:24px;color:#556986;font-size:12px;font-weight:550;padding:6px 10px;white-space:nowrap}
+.badge.running{background:#e6f9f1;color:#0a6746}
+.badge.starting,.badge.stopping{background:#fff5de;color:#8b5812}
+.starting .dot,.stopping .dot{background:#da9118}
+.badge.error{background:#fff0ee;color:#9f2925}
+.error .dot{background:#c54646}
+code{font-size:12.5px;line-height:18px;color:#334f77;overflow-wrap:anywhere}
+.cmd{display:flex;align-items:center;gap:6px}
+.cmd button{padding:6px;background:transparent;border:0;color:#5f799e}
+.cmd button:hover{background:#eef5ff}
+.ctrl{justify-self:end;font-size:13px}
+.ctrl button{min-width:84px}
+.start{background:#3167e4;border-color:#3167e4;color:white}
+.start:hover{background:#1e51c6}
+.stop{color:#a6372e;border-color:#e2c5bf}
+.stop:hover{background:#fff2f1}
+.open{display:inline-flex;padding:4px 8px;font-size:12px}
+.errorText{font-size:13px;color:#9f2925}
+.detail{min-width:0}
+.detail .hint{font-size:12px;color:var(--hint)}
+.ctrl{text-align:right}
+footer{padding:18px 2px 28px;font-size:12px;gap:10px;color:var(--hint);line-height:1.6}
+footer .flex{gap:7px;align-items:flex-start}
+footer .flex svg{margin-top:2px}
+footer>span{white-space:nowrap}
+#msg{display:none;position:fixed;bottom:30px;left:50%;transform:translateX(-50%);border-radius:9px;padding:14px 20px;color:white;background:#233b6a;box-shadow:0 6px 24px #35534830;z-index:4}
+#prefsButton{padding:7px 11px;font-size:13px;color:#345687}
+#prefsButton.active{background:#e6f9f1;color:#0a6746;border-color:#bce8d9}
+body:has(dialog[open]){overflow:hidden}
+dialog{color:var(--text);padding:0;max-width:none;max-height:90vh;max-height:90dvh;width:min(470px,92%);margin:auto;border:0;border-radius:20px;box-shadow:0 18px 64px #0a285838;overscroll-behavior:contain}
+dialog::backdrop{background:#17294966}
+.sheetHead,.sheetBody,.sheetActions{padding:18px 22px}
+.sheetHead{position:sticky;top:0;z-index:1;background:white;border-bottom:1px solid var(--line);padding-block:12px}
+#prefsClose{padding:10px;border:none;color:var(--hint)}
+.sheetBody{padding-top:2px}
+.sheetBody h3{font-size:13px;color:#285abd;margin:20px 0 8px;letter-spacing:.01em}
+dialog p,.switch small{font-size:13px;color:var(--hint);line-height:1.5;font-weight:400}
+.switch{width:100%;justify-content:space-between;text-align:left;gap:10px;border:0;border-bottom:1px solid #edf1f8;border-radius:0;padding:11px 0;font-size:14px}
+.switch small{display:block;margin-top:3px}
+.switch i{width:40px;height:24px;flex:none;background:#d2dbea;border-radius:14px;padding:3px}
+.switch i::after{content:'';display:block;background:#fff;width:18px;height:18px;border-radius:50%;box-shadow:0 1px 4px #10254030}
+.switch[aria-checked=true] i{background:#3167e4}
+.switch[aria-checked=true] i::after{transform:translateX(16px)}
+.switch code{margin-left:auto;font-size:12px;font-weight:400}
+.warning{background:#fff6e5;color:#8b510c;padding:10px 12px;border-radius:10px}
+#invite{background:#f1f6ff;border-radius:12px;padding:10px 12px;margin-top:10px}
+#invite button,#disableSharing{font-size:13px}
+#reveal{color:#2457c7;border:0;padding:6px 0;background:transparent}
+#invite code{display:block;margin:7px 0 12px;user-select:all;-webkit-user-select:all}
+#invite label{font-size:12px;color:var(--hint)}
+#disableSharing{margin-top:12px;width:100%}
+#settingsNote:not(:empty){padding:10px 22px;background:#eef5ff;color:#2457c7;position:sticky;bottom:0}
+#settingsNote.warning{background:#fff6e5;color:#8b510c;border-radius:0}
+#ask{width:min(385px,92%);padding:22px}
+#ask p{margin:13px 0 20px;font-size:14px}
+.sheetActions{justify-content:flex-end;gap:10px;padding:0}
+.sheetActions button{min-height:42px}
+@media(max-width:940px){
+.hero{min-height:152px}.deviceText{padding:15px 26px}
+.row,.row:first-child{padding-left:16px;padding-right:16px;gap:8px;grid-template-columns:1.1fr .65fr 1.2fr 84px}
+.app{gap:9px}.value{font-size:22px}h1{font-size:26px}
+}
+@media(max-width:760px){
+.bar{height:60px}.device{margin:15px 0}.hero{min-height:146px}
+.sky{width:170%;max-width:none;right:-12%;mask-image:linear-gradient(to right,transparent 30%,black 62%)}
+.deviceText{padding:16px 19px;max-width:58%}#os{font-size:11px;line-height:1.5}h1{font-size:23px}
+.eyebrow{font-size:12px}.metrics{grid-template-columns:1fr 1fr;padding:0}.stat{padding:13px 17px;border:0}
+.stat:nth-child(even){border-left:1px solid #e5ecfa}.stat:nth-child(-n+2){border-bottom:1px solid #e5ecfa}
+.subhead{margin-top:19px}.row:first-child{display:none}.row{grid-template-columns:1fr auto;gap:12px 5px;padding:16px;min-height:0}.ctrl{grid-row:2;grid-column:2}
+.row:nth-child(2){border:0}.status{justify-self:end}.v{font-size:10px}code{font-size:11px}footer{align-items:flex-start;flex-direction:column}
+.bar small{display:none}.mark{font-size:20px}.value{font-size:20px}.end{font-size:12px}.ctrl button{min-width:70px}
+.tools{gap:10px}.languages button{min-height:34px}.ctrl button{min-height:40px}.cmd button{min-width:34px;min-height:34px}
+#msg{width:max-content;max-width:90%;overflow-wrap:anywhere}
+}
+@media(max-width:610px){
+.sky{width:760px;height:121px;right:-96px;mask-image:linear-gradient(to right,transparent 54%,black 70%)}
+.hero{min-height:121px}.deviceText{max-width:61%}.label{font-size:12px}.time{font-size:10px}
+#kernel{font-size:10px;letter-spacing:0}.refresh{gap:7px}#prefsButton span{display:none}
+#prefsButton,#refresh{padding:10px}.subhead h2{font-size:18px}
+#prefs{width:100%;margin:auto auto 0;border-radius:20px 20px 0 0;padding-bottom:env(safe-area-inset-bottom)}
+.sheetBody,.sheetHead{padding-inline:18px}.switch{min-height:50px}
+}
+@media(max-width:430px){
+.sky{width:675px;height:108px;right:-82px}.hero{min-height:108px}
+.deviceText{padding:14px 0 14px 15px;max-width:57%}h1{font-size:20px}#os{font-size:10px}.mark{gap:7px}
+.mark svg{width:30px}.languages button{padding:5px 6px;min-width:31px}.tools{gap:9px}
+.end{gap:5px;font-size:11px}.row{padding:13px}.ctrl{font-size:12px}.ctrl button{padding:9px}
+}
+@media(max-width:370px){.sky{right:-100px}.deviceText{max-width:54%}.time{display:none}
+.mark{font-size:18px}.mark svg{width:25px}.languages button{font-size:11px}.end{max-width:63px}
+.stat{padding-left:10px;padding-right:8px}.app{gap:6px}.name{font-size:14px}.badge{font-size:11px;padding:6px 8px}.icon{width:34px;height:34px}}
+.deck{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;padding:5px;border:1px solid var(--line);border-radius:15px;background:white;box-shadow:0 3px 8px #234d880a}
+.deck button{position:relative;min-height:43px;gap:8px;border:0;border-radius:10px;color:#53698d;padding:7px 0}
+.deck button[aria-pressed=true]{background:#eaf2ff;color:#2052c3}
+.deck svg{width:19px;height:19px;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;fill:none}
+#liveDot,#sshDot.live{background:#17ae84}
+.desk{padding-bottom:26px}
+.desk .subhead{gap:10px;flex-wrap:wrap}
+.desk button,#editor button,#sshBox button{font-size:13px;min-height:36px;padding:8px 12px}
+.desk h3{font-size:16px;margin:24px 0 10px}
+.desk p{font-size:13px;color:var(--hint);line-height:1.6}
+.desk p.warning,.desk p.issue{color:#8b510c}
+.footnote{margin:14px 2px}
+.desk input,.desk textarea,.desk select,#editor input,#editor textarea{font:14px/1.6 var(--mono);color:inherit;display:block;padding:10px 13px;border-radius:9px;border:1px solid var(--line);min-width:0;width:100%}
+.desk :is(input,textarea,select):focus-visible,#editor :is(input,textarea):focus-visible,#screen:focus-visible{outline:2px solid #6892f5;outline-offset:1px}
+.console,.composeEditor{background:#12213d;color:#d7e7ff;overflow:hidden}
+.console{border-radius:17px;box-shadow:0 5px 20px #234d881c}
+.consoleHead,.prompt,.composeEditor label{display:flex;gap:10px;align-items:center;padding:12px 16px;background:#1b2f53}
+.console select,.console button:not(.start){background:#233c65;color:#e1edff;border-color:#3a547d}
+.console select{color-scheme:dark;font-family:inherit;font-weight:600;padding:7px 10px;width:auto;max-width:45%}
+.console button:not(.start):hover{background:#2e4c7c}
+.console button.stop{color:#ffcbc9;background:#543446;border-color:#955064}
+#sessionState{font-size:12px;color:#a7bbdf}
+#clearShell{margin-left:auto}
+#intro{padding:clamp(14px,6vw,62px) 0;display:grid;justify-items:start;gap:12px;max-width:495px;line-height:1.5}
+#intro strong{font-size:20px;color:white}#intro p{font-size:14px;color:#b7c9ee}
+#screen{height:clamp(245px,38vh,470px);height:clamp(210px,38dvh,470px);overflow:auto;padding:16px 22px}
+#out{margin:0;font:14px/1.55 var(--mono);letter-spacing:0;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+.prompt{font:15px var(--mono);color:#7aebcb}
+.prompt input{background:none;color:#f2f6ff;line-height:1.5;border:0;padding:8px 3px;caret-color:#7aebcb}
+.prompt input::placeholder{color:#a7bbdf;font-family:inherit}
+.sshCmd{padding:10px 14px;border-radius:10px;background:#f0f6ff;margin:14px 0}
+.sshCmd code{font-size:14px;user-select:all}
+.keyPanel{border-top:1px solid #e1e9f8;margin-top:18px;padding-bottom:6px}
+.keyPanel .details{background:#f0f6ff;border-radius:10px;padding:12px;margin:10px 0;line-height:1.7}
+.keyPanel code{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;user-select:all}
+#keyAddress{font:600 13px/1.5 system-ui;color:#1b5d8e}
+#keyFingerprint{display:block;margin-block:6px;color:#445b80}
+.keyPanel .group{flex-wrap:wrap;gap:8px}
+.group{gap:7px;flex-wrap:wrap}
+#crumbs{display:flex;flex-wrap:wrap;align-items:center;padding:8px 12px;background:#f8faff;color:#8e9fbe;gap:1px}
+#crumbs button{background:none;min-height:30px;border:none;color:#30599f;border-radius:6px;word-break:break-all;padding:6px 8px}
+#crumbs button:last-child{color:var(--text)}
+#crumbs button:hover{background:#e7f0ff}
+#fileStatus:not(:empty){padding:32px 18px;text-align:center}
+.entry{padding:10px 16px;display:flex;gap:14px;border-top:1px solid #edf1f8;align-items:center}
+.entry button{background:none;border:none;padding:8px}
+.entry button:hover{background:#edf4ff}
+.entry button:first-child{gap:11px;flex:1;min-width:0;justify-content:flex-start;text-align:left}
+.entry button:first-child span{overflow-wrap:anywhere;font-size:14px;unicode-bidi:isolate}
+.entry button:first-child svg{color:#5285ef}
+.entry .v{margin:0;white-space:nowrap;width:140px;text-align:right}
+.entry .bytes{width:72px}
+.entry button:not(:first-child){color:#5f7496}
+.entry button:last-child{color:#b45858}
+.entry button:last-child:hover{background:#fff4f2}
+#editor{width:min(445px,94%)}
+#editor.wide{width:min(800px,96%)}
+#editor label{display:block;margin:12px 0 7px;font-size:13px;font-weight:550;color:#506589}
+#editor input:disabled{background:#f4f8ff;color:#37587f}
+#editBody{margin-top:12px;resize:vertical;height:40vh;height:40dvh;min-height:100px}
+#editNotice,#editor .sheetActions{margin-top:14px}
+.catalogue{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.tile{display:flex;flex-direction:column;gap:18px;padding:18px;border-radius:16px}
+.tile .app{gap:12px}
+.tile .icon{width:43px;height:43px;font:bold 16px var(--mono);border-radius:13px;background:#eef4ff;color:#2859b6;flex-shrink:0}
+.icon.ubuntu{background:#ffefe5;color:#d34a12}.icon.debian{background:#ffebf0;color:#ba2859}.icon.alpine{background:#e3f7fc;color:#14638c}
+.icon.python{background:#fff6d7;color:#356aa1}.icon.node{background:#e7f6ea;color:#247348}.icon.java{background:#ffefec;color:#bc453b}
+.tile .name{overflow-wrap:anywhere}
+.tile .tileActions{gap:10px;margin-top:auto;flex-wrap:wrap}
+.tile .tileActions button{margin-left:auto}
+.tile code{background:#f5f8fe;border-radius:8px;padding:7px 10px;user-select:all}
+#installStatus:not(:empty){margin-top:12px;padding:11px 14px;border-radius:10px}
+#installStatus:not(.warning){color:#2457c7;background:#e3eeff}
+.composeBox{display:grid;grid-template-columns:1.2fr 1fr}
+.composeEditor{display:flex;flex-direction:column}
+.composeEditor label{font:13px var(--mono);padding:15px 19px}
+#yaml{background:none;flex:1;font-size:14px;outline-offset:-2px;color:#e1ecff;resize:vertical;min-height:260px;border:0;border-radius:0;padding:16px 20px;tab-size:2}
+.composeInfo{padding:22px}
+.composeInfo h3,.labBox h3{margin:0 0 6px}
+#composeStatus{margin:16px 0;display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#composeStatus .badge{border-radius:9px;padding:9px 11px}
+#composeResult:not(:empty),#launch{margin-top:14px}
+#launch{width:100%;min-height:42px}
+.labBox{padding:24px}
+.labBox h3{font-size:18px}
+.labBox dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#f4f8ff;border-radius:12px;margin:19px 0;padding:16px;gap:16px}
+.labBox dt{color:#546a91;font-size:12px}
+.labBox dd{margin:5px 0 0;font:600 14px var(--mono);letter-spacing:0;overflow-wrap:anywhere}
+.probeBox{display:flex;gap:16px;justify-content:space-between;align-items:center;padding-top:18px;border-top:1px solid var(--line)}
+.probeBox h3{font-size:15px}
+.inTool .metrics,.inTool .eyebrow{display:none}
+.inTool .device{margin:16px 0}
+.inTool .hero{min-height:114px}
+.inTool .deviceText{padding:14px 25px}
+.inTool h1{font-size:23px;margin:0 0 6px}
+#probe{flex-shrink:0}
+#probeState:not(:empty){margin-top:8px;font-weight:600}
+#probeState.good{color:#0a6746}
+@media(max-width:820px){
+.tile{padding:14px;gap:12px}.catalogue{gap:10px}.tile .tileActions{gap:6px}
+.tile .icon{width:36px;height:36px}.tile .name{font-size:14px}
+.entry{gap:6px;padding:10px}.entry .modified{display:none}
+.composeInfo{padding:17px}
+}
+@media(max-width:680px){
+.inTool .device{margin:12px 0}
+.inTool .hero{min-height:84px}
+.inTool .deviceText{padding:14px}
+.inTool h1{font-size:18px}
+.inTool #kernel{display:none}
+.deck{gap:1px;padding:4px;position:sticky;top:0;z-index:2;border-radius:12px}
+.deck button{flex-direction:column;font-size:11.5px;gap:5px;padding:8px 0;letter-spacing:-.03em}
+.deck svg{width:18px;height:18px}#liveDot{position:absolute;top:7px;right:15%}
+.catalogue{grid-template-columns:1fr}
+.tile{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px}
+.tile .tileActions{margin-top:0}.tile .tileActions .badge{display:none}
+.tile .name{font-size:15px}.tile code{grid-column:1/-1;grid-row:2}
+.composeBox{grid-template-columns:1fr}#yaml{min-height:190px}
+.probeBox{display:block}#probe{margin-top:14px;width:100%}
+.labBox{padding:18px}.labBox dl{padding:14px;grid-template-columns:1fr;gap:12px}
+.labBox dl div{display:flex;align-items:center;justify-content:space-between;gap:10px}.labBox dd{margin:0}
+#sessionState,.entry .bytes{display:none}
+.consoleHead,.prompt{padding:10px;gap:7px}.desk button{min-height:38px;padding:8px 10px}
+#screen{padding:14px}#out{font-size:13px}.console select{padding:7px}
+.prompt input,#editor input,#editor textarea{font-size:16px}
+#files .group{width:100%;gap:5px}.entry{gap:1px;padding:7px 5px}
+#files .entry button{padding:8px;min-height:40px}
+#editor label{margin-top:10px}.sheetBody{padding-inline:15px}
+}
+@media(max-width:370px){.deck button{font-size:10px}.desk button{font-size:12px;padding:7px 8px}.group button{font-size:11px}}
+</style></head>
+<body>
+<header><div class="bar">
+<div class="mark">
+<svg aria-hidden="true" width="40" height="31" viewBox="0 0 40 31" shape-rendering="crispEdges">
+<path fill="#4073ed" d="M1 13h5V8h6V3h15v5h5v5h6v11h-5v4H6v-4H1z"/>
+<path fill="#75bcff" d="M1 13h5V8h6V3h15v4H14v5H8v5H1z"/>
+<path fill="white" d="M12 14h3v5h-3zm12 0h3v5h-3zm-7 6h5v2h-5z"/></svg>
+<span>Jogak<span class="blue">Cloud</span></span><small>v2.0.0-alpha.3</small></div>
+<div class="flex tools">
+<div class="end" id="connection" role="status"><i class="dot"></i><span id="connected"></span></div>
+<div class="flex languages" id="languages" role="group">
+<button id="en" lang="en" aria-label="English" title="English">EN</button>
+<button id="ko" lang="ko" aria-label="한국어" title="한국어">한국어</button>
+</div></div></div></header>
+<main>
+<section class="device" id="device">
+<div class="hero">
+<svg class="sky" viewBox="0 0 270 43" preserveAspectRatio="xMaxYMax slice" aria-hidden="true" shape-rendering="crispEdges">
+<defs>
+  <linearGradient id="air" x2=".15" y2="1"><stop stop-color="#87c7ff"/><stop offset=".72" stop-color="#bee9ff"/><stop offset="1" stop-color="#eefaff"/></linearGradient>
+  <linearGradient id="haze"><stop stop-color="#e4f4ff"/><stop offset=".36" stop-color="#e4f4ff" stop-opacity=".90"/><stop offset=".7" stop-color="#e4f4ff" stop-opacity="0"/></linearGradient>
+  <g id="puff"><path fill="#fff" d="M0 6h3V3h3V0h7v2h3v2h2v2h4v3H0z"/><path fill="#d9edff" d="M0 7h5V6h2v1h7V5h3v2h5v2H0z"/></g>
+  <path id="spark" d="M0 2h2V0h1v2h2v1H3v2H2V3H0z"/>
+  <g id="pine"><path d="M0 12V9h1V6h1V3h1V0h1v3h1v3h1v3h1v3H4v2H3v-2z" fill="#3997a2"/><path d="M1 10V9h1V6h1V4h1v4H3v2z" fill="#7edab8"/></g>
+</defs>
+<path fill="url(#air)" d="M0 0h270v43H0z"/>
+<path fill="#fff" opacity=".36" d="M92 8h29v1H92zm38 13h9v1h-9zm-8 2h25v1h-25zm53-13h9v1h-9zm62 10h31v1h-31zm-40 11h12v1h-12z"/>
+<use href="#puff" x="96" y="12" opacity=".7"/><use href="#puff" x="141" y="5"/>
+<use href="#puff" x="166" y="21"/><use href="#puff" x="259" y="6"/><use href="#puff" x="15" y="4"/>
+<g transform="translate(242 5)"><path fill="#fff3b4" d="M0 4h2V2h2V0h7v2h2v2h2v7h-2v2h-2v2H4v-2H2v-2H0z"/><path fill="#ffda71" d="M1 4h2V2h8v2h2v2h1v4h-2v2h-2v1H4v-2H2V9H1z"/></g>
+<use href="#puff" x="247" y="13"/>
+<path fill="#aacbf8" d="M42 43v-5h35v-4h23v-4h9v-3h10v-3h11v2h8v4h9v3h14v-3h7v-2h8v-2h11v2h8v3h9v3h26v-4h6v-3h5v-2h6v-2h9v3h9v2h5v15z"/>
+<path fill="#93b6f2" d="M99 43v-4h21v-3h12v-3h8v-2h8v-3h10v3h8v2h6v2h9v3h30v-3h16v-2h17v-3h8v-3h8v-3h6v-2h4v21z"/>
+<path fill="#8cdecd" d="M74 43v-3h15v-3h20v-2h21v2h10v2h18v-2h13v-3h19v-2h11v1h10v2h9v3h16v-2h10v-3h8v-2h16v12z"/>
+<path fill="#68c6b7" d="M110 43v-2h16v-1h24v-2h19v1h13v2h26v-1h12v-1h10v-1h8v-2h12v-2h20v9z"/>
+<g transform="translate(145 30) scale(.75)"><use href="#pine"/></g><use href="#pine" x="151" y="27"/>
+<use href="#pine" x="250" y="24"/><g transform="translate(257 19) scale(1.4)"><use href="#pine"/></g>
+<path fill="#4aaca7" d="M109 43v-2h18v-2h18v-1h13v2h11v1h15v2zm121 0v-2h10v-2h7v-2h8v-1h15v7z"/>
+<path fill="#dbffcc" d="M157 38h2v1h-2zm8 2h2v1h-2zm78-2h2v1h-2zm10 2h2v1h-2zm10-3h2v1h-2z"/>
+<path fill="url(#haze)" d="M0 0h270v43H0z"/>
+<g fill="white"><use href="#spark" x="131" y="16"/><use href="#spark" x="222" y="6"/><use href="#spark" x="173" y="10"/></g>
+<g fill="#ffca4f"><use href="#spark" x="183" y="15"/><use href="#spark" x="229" y="23"/></g>
+<g transform="translate(190 6)">
+<path fill="#6f92d6" opacity=".45" d="M1 17h4v-4h4V7h4V4h12v4h4v5h4v3h4v9h-4v3H5v-3H1z"/>
+<path stroke="#4072cc" stroke-width="1" fill="white" d="M.5 14.5h4v-4h5v-6h4v-3h11v3h4v6h5v4h3v8h-4v3h-28v-3h-4z"/>
+<path fill="#d3e8ff" d="M1 20h4v2h15v-1h5v-3h4v-2h4v-1h3v7h-4v3H5v-3H1z"/>
+<path fill="#accbff" d="M5 24h19v-1h5v-2h4v-3h3v4h-4v3H5z"/>
+<path fill="#234581" d="M11 13h2v4h-2zm12 0h2v4h-2zm-8 4h2v1h2v-1h2v2h-6z"/>
+<path fill="#ffa7b4" d="M8 17h3v2H8zm17 0h3v2h-3z"/>
+<path fill="#fff" d="M-5 21h3v3h-3zm-6 4h2v2h-2zm50-13h3v3h-3z"/>
+</g>
+</svg>
+<div class="deviceText">
+<div class="eyebrow"><svg width="16" height="16" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.8" fill="none"><path d="M6 16a4.2 4.2 0 0 1-1-8.3 5.6 5.6 0 0 1 11 1.3 3.6 3.6 0 0 1-1 7Z"/></svg><span data-i18n="cloud"></span></div>
+<h1 id="model"></h1><div id="os">Android · ARM64</div><div id="kernel" hidden></div>
+</div></div>
+<div class="metrics">
+<div class="stat"><div class="label"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span data-i18n="active"></span></div><strong class="value" id="total">—</strong></div>
+<div class="stat"><div class="label"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></svg><span data-i18n="memory"></span></div><strong class="value" id="mem">—</strong></div>
+<div class="stat"><div class="label"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="17" height="12" rx="2"/><path d="M22 10v4M6 10v4m4-4v4m4-4v4"/></svg><span data-i18n="battery"></span></div><strong class="value" id="battery">—</strong></div>
+<div class="stat"><div class="label"><svg viewBox="0 0 24 24"><path d="M9 13V5a3 3 0 0 1 6 0v8a5 5 0 1 1-6 0zM12 10v7"/></svg><span data-i18n="temperature"></span></div><strong class="value" id="temp">—</strong></div>
+</div></section>
+<nav class="deck" id="deck" hidden>
+<button id="toHome" aria-controls="home"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6" rx="1.6"/><rect x="3" y="14" width="18" height="6" rx="1.6"/><path d="M7 7h.3M7 17h.3"/></svg><span data-i18n="home"></span></button>
+<button id="toShell" aria-controls="shell"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m6 9 3 3-3 3m6 0h5"/></svg><span data-i18n="shell"></span><i id="liveDot" class="dot" hidden></i></button>
+<button id="toFiles" aria-controls="files"><svg viewBox="0 0 24 24"><path d="M2.5 18V6q0-2 2-2H10l3 3h6q2 0 2 2v9q0 2-2 2H4.5q-2 0-2-2Z"/><path d="M3 10h18"/></svg><span data-i18n="files"></span></button>
+<button id="toApps" aria-controls="apps"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.4"/><rect x="14" y="3" width="7" height="7" rx="1.4"/><rect x="3" y="14" width="7" height="7" rx="1.4"/><path d="M17.5 14v7m-3.5-3.5h7"/></svg><span data-i18n="apps"></span></button>
+<button id="toStack" aria-controls="stack"><svg viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg><span>Compose</span></button>
+<button id="toLab" aria-controls="lab"><svg viewBox="0 0 24 24"><path d="M9 3h6m-5 0v6L3.5 18q-1.5 3 2 3h13q3.5 0 2-3L14 9V3M7 14h10"/></svg><span data-i18n="lab"></span></button>
+</nav>
+<div id="home">
+<section class="flex split subhead"><h2 data-i18n="services"></h2><div class="flex refresh"><span class="time" id="time"></span>
+<button id="prefsButton" hidden aria-haspopup="dialog" aria-controls="prefs"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg><span data-i18n="settings"></span></button>
+<button id="refresh"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 11a8 8 0 1 0-1 5M20 4v7h-7"/></svg></button></div></section><section class="list" id="list"><div class="row"><span data-i18n="service"></span><span data-i18n="status"></span><span id="column"></span><span class="ctrl" data-i18n="control"></span></div></section>
+<footer><div class="flex"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="8"/><path d="M10 9v5M10 5.5v1.7"/></svg><span id="retention"></span></div><span id="scope"></span></footer>
+</div>
+<section id="shell" class="desk" hidden>
+<div class="flex split subhead"><h2 data-i18n="webShell"></h2><button id="showSsh" aria-haspopup="dialog" aria-controls="sshBox"><i id="sshDot" class="dot"></i><span data-i18n="sshConnect"></span></button></div>
+<div class="console">
+<div class="consoleHead"><select id="env"></select><span id="sessionState" role="status"></span><button id="clearShell" data-i18n="clear"></button><button id="session" class="start"></button></div>
+<div id="screen" tabindex="0"><div id="intro"><strong data-i18n="shellTitle"></strong><p data-i18n="shellHelp"></p><button id="pickLinux" data-i18n="getLinux"></button></div><pre id="out" role="log" aria-live="off" dir="ltr"></pre></div>
+<div class="prompt"><span aria-hidden="true">$</span><input id="cmdline" type="text" autocomplete="off" spellcheck="false" autocorrect="off" autocapitalize="none" enterkeyhint="send" dir="ltr" disabled><button id="signal" disabled>Ctrl+C</button><button id="send" class="start" data-i18n="send" disabled></button></div>
+</div>
+<p class="footnote" data-i18n="shellNote"></p>
+</section>
+<dialog id="sshBox" aria-labelledby="sshTitle">
+<div class="sheetHead flex split"><h2 id="sshTitle" data-i18n="sshConnect"></h2><button id="sshClose" data-i18n="close" autofocus></button></div>
+<div class="sheetBody"><h3 id="sshState"></h3><p data-i18n="sshHelp"></p>
+<div class="sshCmd flex split"><code id="sshCommand">jogak ssh</code><button id="sshCopy" data-i18n="copy"></button></div><p data-i18n="sshNote"></p>
+<div class="keyPanel" id="keyPanel" hidden>
+<h3 data-i18n="keyTitle"></h3><p data-i18n="keyHelp"></p>
+<div class="details"><div id="keyAddress"></div><code id="keyFingerprint"></code>
+<code id="keyCommands"></code></div>
+<div class="flex group"><button id="keyToggle"></button><button class="stop" id="keyRevoke" data-i18n="revoke"></button></div>
+<p class="warning" id="keyMessage" role="status"></p></div></div>
+</dialog>
+<section id="files" class="desk" hidden>
+<div class="flex split subhead"><h2 data-i18n="fileManager"></h2><div class="flex group">
+<button id="fileKey" aria-haspopup="dialog" aria-controls="sshBox" data-i18n="keyButton"></button>
+<button id="reloadFiles"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 11a8 8 0 1 0-1 5M20 4v7h-7"/></svg></button>
+<button id="makeFolder" data-i18n="newFolder"></button><button id="makeFile" data-i18n="newFile"></button>
+<button id="upload" class="start" data-i18n="upload" hidden></button><input id="pickFile" type="file" hidden>
+</div></div>
+<div class="list"><div id="crumbs"></div><p id="fileStatus" role="status"></p><div id="entries"></div></div>
+<p id="fileNote" class="footnote"></p>
+</section>
+<dialog id="editor" aria-labelledby="editTitle"><div class="sheetHead flex split"><h2 id="editTitle"></h2><span id="editSize" class="v"></span></div>
+<div class="sheetBody"><label for="entryName" id="editLabel"></label>
+<input id="entryName" type="text" spellcheck="false" autocapitalize="none" autocomplete="off">
+<textarea id="editBody" autocomplete="off" autocapitalize="none" spellcheck="false" wrap="off" dir="ltr"></textarea>
+<p id="editNotice" class="warning" role="alert"></p>
+<div class="sheetActions flex"><button id="cancelEdit" data-i18n="cancel"></button><button id="commitEdit" class="start"></button></div>
+</div></dialog>
+<section id="apps" class="desk" hidden>
+<div class="flex split subhead"><h2 data-i18n="store"></h2><small class="v">ARM64</small></div>
+<p class="appIntro" data-i18n="storeHelp"></p><p id="installStatus" role="status"></p>
+<h3 data-i18n="distros"></h3><div class="catalogue" id="distros"></div>
+<h3 data-i18n="runtimes" id="runtimeTitle"></h3><div class="catalogue" id="runtimes"></div>
+<p class="footnote" data-i18n="storeNote"></p>
+</section>
+<section id="stack" class="desk" hidden>
+<div class="flex split subhead"><h2 data-i18n="composeTitle"></h2><button id="sample" data-i18n="sample"></button></div>
+<div class="list composeBox"><div class="composeEditor"><label for="yaml">compose.yaml</label>
+<textarea id="yaml" autocomplete="off" autocapitalize="none" spellcheck="false" wrap="off" dir="ltr"></textarea></div>
+<div class="composeInfo"><h3 data-i18n="composeScope"></h3><p data-i18n="composeHelp"></p><div id="composeStatus"></div>
+<p class="warning" data-i18n="composeNote"></p><p id="composeResult" role="status"></p>
+<button id="launch" class="start" data-i18n="launch"></button></div></div>
+</section>
+<section id="lab" class="desk" hidden>
+<div class="flex split subhead"><h2 data-i18n="lab"></h2><span class="badge" data-i18n="research"></span></div>
+<div class="list labBox">
+<div class="probeBox"><div><h3>Windows Server · x64</h3><p data-i18n="pcInfo"></p><code id="pcCommand"></code></div>
+<button id="pcInstall" class="start" data-i18n="pcInstall"></button></div>
+<div><h3>Windows on Arm</h3><p data-i18n="labText"></p></div>
+<dl><div><dt data-i18n="arch"></dt><dd id="labArch"></dd></div><div><dt data-i18n="ram"></dt><dd id="labRam"></dd></div><div><dt data-i18n="kvm"></dt><dd id="labKvm"></dd></div></dl>
+<div class="probeBox"><div><h3 data-i18n="probeTitle"></h3><p data-i18n="probeInfo"></p><p id="probeState" role="status"></p></div><button id="probe" class="start" data-i18n="probe"></button></div>
+</div>
+</section>
+<div id="msg" role="status"></div>
+</main>
+<dialog id="prefs" aria-labelledby="settingsTitle">
+<div class="sheetHead flex split"><h2 id="settingsTitle" data-i18n="settings"></h2>
+<button id="prefsClose" autofocus><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 5l14 14M5 19 19 5"/></svg></button></div>
+<div class="sheetBody">
+<h3 data-i18n="sharing"></h3><p id="network"></p>
+<button role="switch" class="switch" id="wifi" aria-checked="false" disabled><span><span data-i18n="wifi"></span><small data-i18n="wifiInfo"></small></span><i></i></button>
+<div id="invite" hidden>
+<button id="reveal" aria-controls="credentials" aria-expanded="false"></button>
+<div id="credentials" hidden>
+<p data-i18n="verify"></p>
+<code id="privateUrl"></code>
+<label data-i18n="fingerprint"></label><code id="fingerprint"></code>
+<button id="copyUrl" data-i18n="copyLink"></button></div></div>
+<h3 data-i18n="ports"></h3><p class="warning" data-i18n="plaintext"></p>
+<button role="switch" class="switch" id="share-nginx" aria-checked="false" disabled><span>nginx</span><code id="port-nginx"></code><i></i></button>
+<button role="switch" class="switch" id="share-redis" aria-checked="false" disabled><span>Redis</span><code id="port-redis"></code><i></i></button>
+<button role="switch" class="switch" id="share-postgres" aria-checked="false" disabled><span>PostgreSQL</span><code id="port-postgres"></code><i></i></button>
+<button role="switch" class="switch" id="share-mysql" aria-checked="false" disabled><span>MySQL</span><code id="port-mysql"></code><i></i></button>
+<button id="disableSharing" class="stop" data-i18n="disableSharing" hidden></button>
+<h3 data-i18n="device"></h3>
+<button role="switch" class="switch" id="boot" aria-checked="false" disabled><span><span data-i18n="boot"></span><small data-i18n="bootInfo"></small></span><i></i></button>
+<h3 data-i18n="backup"></h3><p id="archiveGuide" data-i18n="backupInfo"></p>
+</div><p role="status" id="settingsNote"></p></dialog>
+<dialog id="ask" aria-labelledby="question" aria-describedby="explanation">
+<h2 id="question"></h2><p id="explanation"></p>
+<div class="sheetActions flex"><button id="cancel" autofocus data-i18n="cancel"></button><button id="apply" class="start"></button></div>
+</dialog>
+<script nonce="@SCRIPT_NONCE@">
+const $=id=>document.getElementById(id);
+// Generic symbols for web, cache, relational tables and storage.
+const labels={
+ nginx:['nginx','1.28.3','<rect x="2.5" y="4" width="19" height="16" rx="3"/><path d="M3 9h18M6 6.5h.1m2.5 0h.1M10 12l-2 2.5 2 2.5m4-5 2 2.5-2 2.5"/>'],
+ redis:['Redis','8.0.4','<rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3M19 9h3m-3 6h3"/><path fill="currentColor" stroke="none" d="M13.6 6.8 8 13h3.4l-1 4.2 5.6-6.3h-3.4z"/>'],
+ postgres:['PostgreSQL','16.16','<rect x="3" y="3.5" width="18" height="17" rx="3"/><path d="M3 9h18m-18 5.5h18M9 9v11.5M5.8 6.3h2.8"/>'],
+ mysql:['MySQL','8.4.13','<ellipse cx="12" cy="5.6" rx="8" ry="3.2"/><path d="M4 5.6v12.8a8 3.2 0 0 0 16 0V5.6M4 12a8 3.2 0 0 0 16 0"/>']
+};
+const svg=(d,size=16)=>'<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65">'+d+'</svg>';
+// Only the selected language goes into browser storage. Keep API routes relative to the session path.
+const messages={
+ en:{
+  title:'Dashboard',language:'Language',device:'Device details',cloud:'My cloud',
+  checking:'Checking',connected:'USB connected',waiting:'Waiting for USB',onDevice:'On device',
+  offline:'Offline',noDevice:'No device',thisDevice:'This device',usbHelp:'Check USB debugging',
+  relaunch:'Restart the dashboard',reopen:'Reopen the app',retry:'Check the connection and try again.',
+  memory:'Available memory',battery:'Battery',temperature:'Battery temperature',active:'Running services',
+  services:'Services',service:'Service',status:'Status',control:'Control',command:'Terminal command',
+  address:'Local address',refresh:'Refresh',updated:'Updated',local:'Local only · ARM64',
+  temporary:'Keep USB connected. Stopping a service deletes its temporary data.',
+  persistent:'Data stays on this device after a service stops. Android may stop background services. Find database passwords in the app.',
+  phoneAddress:'Address on phone',phoneOnly:'Addresses work only on the phone. Data stays on the phone when services stop. Android may stop background services.',
+  settings:'Settings',close:'Close',cancel:'Cancel',enable:'Enable',sharing:'Wi-Fi sharing',lan:'Wi-Fi · HTTPS',
+  localNetwork:'Only this phone can reach services unless you share them on a trusted Wi-Fi network.',
+  wifi:'Share dashboard over HTTPS',wifiInfo:'Anyone with the private link on your Wi-Fi can start and stop services.',
+  reveal:'Show private link and fingerprint',conceal:'Hide private link and fingerprint',copyLink:'Copy private link',
+  verify:'This certificate is self-signed. Compare its fingerprint with the one below before connecting. Keep this link private.',
+  fingerprint:'Certificate fingerprint',copyManually:'Select the link and copy it manually.',
+  ports:'Share service ports',plaintext:'Service ports stay separate from dashboard HTTPS. Traffic and passwords may travel in plain text while a service runs. Use only trusted Wi-Fi.',
+  sharePrompt:'Share {name} on Wi-Fi?',disableSharing:'Turn off all Wi-Fi sharing',disableInfo:'Other devices will lose access to the shared dashboard and services. The services will keep running on your phone.',
+  boot:'Restart after reboot',bootInfo:'After the first unlock, restart the dashboard and previously running services. Wi-Fi sharing stays off.',
+  backup:'Backup and restore',backupInfo:'Tap Backup at the bottom of the Android app. Use a passphrase with at least 12 characters.',
+  usbBackup:'On your computer, run jogak backup snapshot.jogak. Check it with jogak verify snapshot.jogak. Restoring replaces all four services’ data.',
+  saving:'Applying settings…',saved:'Settings updated.',maintenance:'Working on a backup or restore…',
+  wifiError:'Check the Wi-Fi connection on your phone and retry.',busyError:'Another operation is in progress. Try again shortly.',
+  bootError:'Could not update startup settings. Check the Android app.',backupError:'Backup failed. Check the Android app.',restoreError:'Restore failed. Check the Android app.',
+  shared:'Wi-Fi sharing on',sharedAddress:'Wi-Fi address',remoteInfo:'Only shared service addresses are shown. Manage sharing on the phone. Service data stays on the phone.',
+  shareInfo:'Shared services are reachable over Wi-Fi. Data stays on the phone when services stop.',notShared:'Not shared',inactive:'No active address',
+  kernel:'Linux kernel',reconnect:'Check Wi-Fi and the phone',
+  idle:'Idle',running:'Running',starting:'Starting',stopping:'Stopping',error:'Error',
+  start:'Start',stop:'Stop',open:'Open site ↗',copy:'Copy',copied:'Copied.',
+  copyCommand:'Copy command for',copyAddress:'Copy address for',terminal:'Use terminal',
+  desktopError:'Startup failed. Check the terminal for details.',appError:'Startup failed. Check the app and try again.',
+  confirm:'Stop {name}? This deletes its temporary data.',localOnly:'On this device',preparing:'Preparing address…'
+ },
+ ko:{
+  title:'조각구름 대시보드',language:'언어',device:'기기 정보',cloud:'내 조각구름',
+  checking:'확인 중',connected:'USB 연결됨',waiting:'USB 연결 대기',onDevice:'기기에서 실행',
+  offline:'연결 끊김',noDevice:'기기 없음',thisDevice:'이 기기',usbHelp:'USB 디버깅을 확인하세요',
+  relaunch:'대시보드를 다시 실행하세요',reopen:'앱을 다시 여세요',retry:'연결 상태를 확인하고 다시 시도하세요.',
+  memory:'사용 가능 메모리',battery:'배터리',temperature:'배터리 온도',active:'실행 중인 서비스',
+  services:'서비스 관리',service:'서비스',status:'상태',control:'제어',command:'터미널 명령',
+  address:'로컬 주소',refresh:'새로고침',updated:'갱신',local:'로컬 전용 · ARM64',
+  temporary:'서비스를 종료하면 임시 데이터가 삭제됩니다. USB 연결을 유지하세요.',
+  persistent:'서비스를 종료해도 데이터는 기기에 남습니다. Android에서 백그라운드 서비스를 중지할 수 있습니다. DB 비밀번호는 앱에서 확인하세요.',
+  phoneAddress:'폰 내부 주소',phoneOnly:'표시된 주소는 폰에서만 사용할 수 있습니다. 서비스를 종료해도 데이터는 폰에 남습니다. Android에서 백그라운드 서비스를 중지할 수 있습니다.',
+  settings:'설정',close:'닫기',cancel:'취소',enable:'켜기',sharing:'Wi-Fi 공유',lan:'Wi-Fi · HTTPS',
+  localNetwork:'기본적으로 폰에서만 접속할 수 있습니다. 신뢰하는 Wi-Fi에서만 공유하세요.',
+  wifi:'HTTPS로 대시보드 공유',wifiInfo:'같은 Wi-Fi에서 비공개 링크를 가진 사람은 누구나 서비스를 시작하고 종료할 수 있습니다.',
+  reveal:'비공개 링크와 인증서 지문 보기',conceal:'링크와 인증서 지문 숨기기',copyLink:'비공개 링크 복사',
+  verify:'자체 서명 인증서입니다. 접속 전에 인증서 지문이 아래와 같은지 확인하세요. 링크는 비공개로 관리하세요.',
+  fingerprint:'인증서 지문',copyManually:'링크를 선택해 직접 복사하세요.',
+  ports:'서비스 포트 공유',plaintext:'서비스 포트는 대시보드의 HTTPS와 별개입니다. 실행 중인 서비스의 데이터와 비밀번호가 평문으로 전송될 수 있습니다. 신뢰하는 Wi-Fi에서만 공유하세요.',
+  sharePrompt:'{name} 서비스를 Wi-Fi로 공유할까요?',disableSharing:'Wi-Fi 공유 모두 끄기',disableInfo:'다른 기기에서 대시보드와 공유한 서비스에 접속할 수 없게 됩니다. 폰에서는 서비스가 계속 실행됩니다.',
+  boot:'재부팅 후 자동 시작',bootInfo:'처음 잠금을 해제하면 대시보드와 이전에 실행 중이던 서비스를 다시 시작합니다. Wi-Fi 공유는 꺼진 상태로 유지됩니다.',
+  backup:'백업 및 복원',backupInfo:'Android 앱 하단의 백업·복원을 누르세요. 백업 암호는 12자 이상이어야 합니다.',
+  usbBackup:'Mac 터미널에서 jogak backup snapshot.jogak으로 백업하고 jogak verify snapshot.jogak으로 검증하세요. 복원하면 네 서비스의 데이터가 모두 교체됩니다.',
+  saving:'설정을 적용하는 중입니다.',saved:'설정을 적용했습니다.',maintenance:'데이터를 백업하거나 복원하는 중입니다.',
+  wifiError:'폰의 Wi-Fi 연결을 확인하고 다시 시도하세요.',busyError:'다른 작업이 진행 중입니다. 잠시 후 다시 시도하세요.',
+  bootError:'자동 시작 설정을 변경하지 못했습니다. 앱을 확인하세요.',backupError:'백업하지 못했습니다. 앱을 확인하세요.',restoreError:'복원하지 못했습니다. 앱을 확인하세요.',
+  shared:'Wi-Fi 공유 중',sharedAddress:'Wi-Fi 주소',remoteInfo:'공유한 서비스의 주소만 표시됩니다. 공유 설정은 폰에서 변경하세요. 데이터는 폰에 보관됩니다.',
+  shareInfo:'공유한 서비스는 Wi-Fi로 접속할 수 있습니다. 서비스를 종료해도 데이터는 폰에 남습니다.',notShared:'공유 안 함',inactive:'접속 주소 없음',
+  kernel:'Linux 커널',reconnect:'폰과 Wi-Fi를 확인하세요',
+  idle:'대기',running:'실행 중',starting:'준비 중',stopping:'종료 중',error:'오류',
+  start:'실행',stop:'종료',open:'페이지 열기 ↗',copy:'복사',copied:'복사했습니다.',
+  copyCommand:'명령 복사',copyAddress:'주소 복사',terminal:'터미널 제어',
+  desktopError:'실행을 확인하지 못했습니다. 터미널의 오류를 확인하세요.',appError:'실행하지 못했습니다. 앱에서 상태를 확인하고 다시 시도하세요.',
+  confirm:'{name} 서비스를 종료할까요? 임시 데이터가 삭제됩니다.',localOnly:'이 기기에서 실행',preparing:'주소 준비 중…'
+ }
+};
+Object.assign(messages.en,{
+ home:'Services',shell:'Terminal',files:'Files',apps:'Apps',lab:'Lab',tools:'Server tools',
+ webShell:'Web terminal',env:'Shell environment',sessionStart:'Start session',sessionStop:'End session',
+ sshConnect:'SSH & keys',sshActive:'USB SSH session active',sshIdle:'USB · Temporary key',
+ keyButton:'SSH key',keyTitle:'Wi-Fi · Ed25519 owner key',keyUnpaired:'Pair over USB first',keyOff:'Paired · Wi-Fi off',keyOn:'Wi-Fi access',
+ keyHelp:'Run jogak key pair on your trusted computer over USB. The private key stays there. Its owner can use the shell, SFTP and full dashboard on this private Wi-Fi network.',
+ keyStart:'Enable Wi-Fi SSH',keyStop:'Turn off Wi-Fi SSH',revoke:'Revoke key',
+ keyPrompt:'Allow the paired computer to access SSH and files over this trusted Wi-Fi network?',revokePrompt:'Disconnect Wi-Fi SSH and remove the authorized public key from this phone?',
+ keyGone:'Manage access from the phone or USB dashboard.',keyFailure:'Check the Wi-Fi connection and retry.',keyTunnel:'SSH tunnel',
+ pcInfo:'The QEMU host requires a separate Windows Server ISO. Check the host from your USB computer before booting. The installer and guest OS are not bundled.',
+ pcInstall:'Install x64 host',
+ sshHelp:'Connect this phone to an authorized computer by USB. In the computer’s terminal, run the following command with JogakCloud CLI and ADB installed.',
+ sshNote:'USB sessions use a temporary key. Type exit to disconnect.',
+ clear:'Clear',send:'Send',shellTitle:'Run commands on this phone',
+ shellHelp:'Choose Android or an installed Linux environment. Start a session to keep your working directory and variables between commands.',
+ getLinux:'Browse Linux environments',cmdline:'Type a command',shellNote:'Commands run with the app’s permissions and can change server data. Input is visible. For interactive programs, use SSH over USB.',
+ sessionClosed:'Session ended.',sessionLost:'Session disconnected. Start a new session.',stoppedOutput:'Earlier output trimmed.',
+ fileManager:'File manager',newFolder:'New folder',newFile:'New file',upload:'Upload',download:'Download',edit:'Edit text',fileName:'File name',folderName:'Folder name',rename:'Rename',remove:'Delete',saveFile:'Save',create:'Create',replace:'Replace',
+ fileNote:'Browse the app workspace and edit UTF-8 text files. Use the USB dashboard for binary transfers.',
+ usbFileNote:'Browse the app workspace. Upload, download and edit files up to 2 MiB. Only UTF-8 text can be edited.',
+ emptyFolder:'This folder is empty.',loading:'Loading…',fileUpdated:'Saved.',discard:'Discard unsaved changes?',
+ confirmRemove:'Delete this item permanently? Only empty folders can be deleted.',
+ confirmReplace:'A file with this name already exists. Replace it with your upload?',
+ binary:'This file cannot be edited as UTF-8 text. Download it using the USB dashboard.',
+ changed:'The file has changed since you opened it. Copy your edits before reopening.',
+ invalid:'Check the name or input and try again.',missing:'Item or session not found. Refresh and try again.',busy:'Another operation is in progress. Try again in a moment.',exists:'That name is already in use.',limit:'Size or item limit reached.',fileLimit:'The maximum file size is 2 MiB.',nonempty:'Move or delete the contents of this folder first.',
+ unsafe:'Access to this path is restricted.',io:'Operation failed. Check free space and refresh.',badName:'Enter a name up to 255 bytes without slashes, control characters or a leading dot.',
+ store:'App catalog',storeHelp:'Install an environment, then open it in the web terminal.',storeNote:'These environments use the Android kernel and share the app’s permissions. Installation uses phone storage.',
+ distros:'Linux environments',runtimes:'Developer tools',install:'Install',installed:'Installed',installing:'Installing',installFailed:'Installation failed. Check free space and try again.',openShell:'Open terminal',switchShell:'End the current session first or return to it in Terminal.',
+ composeTitle:'Compose launcher',sample:'Load example',composeScope:'Supported images',composeHelp:'Define a services map. Use image and an optional depends_on list. Use a name below with an optional bundled version tag.',
+ composeNote:'Uses the existing app data and ports. This subset starts listed services and leaves other services running.',
+ launch:'Start services',launching:'Starting…',submitted:'Request accepted. Check each service status.',badYaml:'Check the service names and image fields in your YAML.',yamlLimit:'YAML must be between 1 byte and 8 KiB.',resetYaml:'Replace your current YAML with the example?',
+ research:'Experimental',labText:'This test checks ARM64 virtual machine startup. It does not install or run Windows. No Windows image is included.',
+ arch:'Architecture',ram:'Available memory',kvm:'KVM access',available:'Available',unavailable:'Unavailable',
+ probeTitle:'QEMU firmware test',probeInfo:'Starts an ARM64 VM using software emulation for up to 30 seconds. Uses 192 MiB of guest RAM and a read-only boot image. Networking is disabled.',
+ probe:'Run test',probing:'Testing…',probePassed:'Firmware test passed.',probeFailed:'Firmware test failed.',lowMemory:'Not enough free memory to test.',uefi:'UEFI booted.'
+});
+Object.assign(messages.ko,{
+ home:'서비스',shell:'터미널',files:'파일',apps:'앱',lab:'실험실',tools:'서버 도구',
+ webShell:'웹 터미널',env:'셸 환경',sessionStart:'세션 시작',sessionStop:'세션 종료',
+ sshConnect:'SSH 및 키',sshActive:'USB SSH 연결 중',sshIdle:'USB · 임시 키',
+ keyButton:'SSH 키',keyTitle:'Wi-Fi · Ed25519 소유자 키',keyUnpaired:'먼저 USB로 등록하세요',keyOff:'키 등록됨 · Wi-Fi 꺼짐',keyOn:'Wi-Fi 접속',
+ keyHelp:'신뢰하는 컴퓨터에서 USB로 연결한 뒤 jogak key pair를 실행하세요. 개인키는 컴퓨터에만 저장됩니다. 키 소유자는 같은 사설 Wi-Fi에서 셸과 SFTP, 전체 대시보드를 사용할 수 있습니다.',
+ keyStart:'Wi-Fi SSH 켜기',keyStop:'Wi-Fi SSH 끄기',revoke:'키 등록 해제',
+ keyPrompt:'현재 Wi-Fi에서 등록한 컴퓨터의 SSH와 파일 접근을 허용할까요?',revokePrompt:'Wi-Fi SSH 연결을 끊고 폰에 등록된 공개키를 삭제할까요?',
+ keyGone:'폰이나 USB 대시보드에서 설정할 수 있습니다.',keyFailure:'Wi-Fi 연결을 확인하고 다시 시도해 주세요.',keyTunnel:'SSH 터널',
+ pcInfo:'QEMU 실행 환경만 포함됩니다. Windows Server ISO를 별도로 준비하고 USB로 연결한 컴퓨터에서 실행 환경을 점검하세요.',
+ pcInstall:'x64 실행 환경 설치',
+ sshHelp:'USB 디버깅을 승인한 컴퓨터에 폰을 연결하세요. JogakCloud CLI와 ADB가 설치된 컴퓨터의 터미널에서 아래 명령을 실행하세요.',
+ sshNote:'USB 세션은 임시 키를 사용합니다. exit를 입력하면 연결이 종료됩니다.',
+ clear:'지우기',send:'전송',shellTitle:'폰에서 직접 명령을 실행하세요',
+ shellHelp:'Android 또는 설치한 Linux 환경을 선택하세요. 세션을 시작하면 작업 폴더와 변수가 다음 명령에도 유지됩니다.',
+ getLinux:'Linux 환경 둘러보기',cmdline:'명령 입력',shellNote:'명령은 앱 권한으로 실행되며 서버 데이터를 변경할 수 있습니다. 입력 내용이 화면에 표시됩니다. 대화형 프로그램은 USB SSH로 사용하세요.',
+ sessionClosed:'세션을 종료했습니다.',sessionLost:'연결이 끊겼습니다. 새 세션을 시작하세요.',stoppedOutput:'이전 출력 일부를 생략했습니다.',
+ fileManager:'파일 관리자',newFolder:'새 폴더',newFile:'새 파일',upload:'업로드',download:'다운로드',edit:'텍스트 편집',fileName:'파일 이름',folderName:'폴더 이름',rename:'이름 변경',remove:'삭제',saveFile:'저장',create:'만들기',replace:'덮어쓰기',
+ fileNote:'앱의 작업 폴더를 탐색하고 UTF-8 텍스트를 편집하세요. 바이너리 파일은 USB 대시보드에서 전송할 수 있습니다.',
+ usbFileNote:'앱의 작업 폴더에서 2 MiB 이하의 파일을 올리고 내려받을 수 있습니다. UTF-8 텍스트만 편집할 수 있습니다.',
+ emptyFolder:'빈 폴더입니다.',loading:'불러오는 중…',fileUpdated:'저장했습니다.',discard:'저장하지 않은 변경 사항을 버릴까요?',
+ confirmRemove:'이 항목을 영구 삭제할까요? 폴더는 비어 있어야 삭제할 수 있습니다.',
+ confirmReplace:'같은 이름의 파일이 있습니다. 업로드한 파일로 덮어쓸까요?',
+ binary:'UTF-8 텍스트로 편집할 수 없는 파일입니다. USB 대시보드에서 내려받으세요.',
+ changed:'파일을 연 뒤 원본이 변경됐습니다. 수정한 내용을 복사한 뒤 파일을 다시 여세요.',
+ invalid:'이름이나 입력 내용을 확인한 뒤 다시 시도하세요.',missing:'항목이나 세션을 찾지 못했습니다. 새로고침 후 다시 시도하세요.',busy:'다른 작업이 진행 중입니다. 잠시 후 다시 시도하세요.',exists:'같은 이름의 항목이 있습니다.',limit:'허용된 크기 또는 개수를 초과했습니다.',fileLimit:'파일은 2 MiB까지 지원합니다.',nonempty:'폴더 안의 항목을 먼저 옮기거나 삭제하세요.',
+ unsafe:'이 경로에는 접근할 수 없습니다.',io:'작업에 실패했습니다. 여유 공간을 확인한 뒤 새로고침하세요.',badName:'이름은 255바이트 이하로 입력하세요. 첫 글자에 점을 쓰거나 경로 구분자, 제어 문자를 넣을 수 없습니다.',
+ store:'앱 카탈로그',storeHelp:'원하는 환경을 설치하고 웹 터미널에서 바로 열어보세요.',storeNote:'모든 환경은 Android 커널과 앱 권한을 공유합니다. 설치 파일은 폰 저장공간을 사용합니다.',
+ distros:'Linux 환경',runtimes:'개발 도구',install:'설치',installed:'설치됨',installing:'설치 중',installFailed:'설치하지 못했습니다. 여유 공간을 확인한 뒤 다시 시도하세요.',openShell:'터미널 열기',switchShell:'터미널에서 현재 세션을 종료한 뒤 다시 선택하세요.',
+ composeTitle:'Compose 실행',sample:'예제 불러오기',composeScope:'지원하는 이미지',composeHelp:'services 아래에 서비스를 정의하세요. image와 선택 항목인 depends_on 목록을 지원합니다. 아래 이미지 이름을 쓰고 태그는 생략하거나 앱에 포함된 버전을 지정하세요.',
+ composeNote:'기존 앱의 데이터와 포트를 사용합니다. 목록에 지정한 서비스를 시작하고 나머지는 그대로 유지합니다.',
+ launch:'서비스 시작',launching:'시작 중…',submitted:'시작을 요청했습니다. 각 서비스의 상태를 확인하세요.',badYaml:'YAML의 서비스 이름과 image 항목을 확인하세요.',yamlLimit:'YAML은 1바이트 이상 8 KiB 이하여야 합니다.',resetYaml:'현재 YAML을 예제로 바꿀까요?',
+ research:'실험 기능',labText:'ARM64 가상 머신의 부팅 가능성을 시험합니다. Windows 이미지는 포함되지 않으며 Windows를 설치하거나 실행하지 않습니다.',
+ arch:'아키텍처',ram:'사용 가능 메모리',kvm:'KVM 접근',available:'가능',unavailable:'불가',
+ probeTitle:'QEMU 펌웨어 시험',probeInfo:'소프트웨어 에뮬레이션으로 ARM64 가상 머신을 최대 30초간 실행합니다. 메모리 192 MiB와 읽기 전용 부팅 이미지를 사용하며 네트워크 연결은 차단됩니다.',
+ probe:'시험 실행',probing:'시험 중…',probePassed:'펌웨어 시험을 통과했습니다.',probeFailed:'펌웨어 시험에 실패했습니다.',lowMemory:'시험에 필요한 여유 메모리가 부족합니다.',uefi:'UEFI 부팅에 성공했습니다.'
+});
+const preference='jogakcloud.language';
+// The desktop tunnel forwards only the panel. An nginx link would point at the computer.
+const viaKey=globalThis.location?.hash==='#files';
+const viaUSB=viaKey||globalThis.location?.hash==='#usb';
+function initialLanguage(){
+ try{const value=localStorage.getItem(preference);if(value==='ko'||value==='en')return value}catch{}
+ return /^ko(?:-|$)/i.test(navigator.language||'')?'ko':'en';
+}
+const cmds={redis:'jogak redis-cli PING',mysql:'jogak mysql "SELECT 1"',postgres:'jogak psql "SELECT 1"'};
+let lang=initialLanguage(),latest=null,updated='',offline=false,expiry,busy=false,previous='';
+const t=k=>messages[lang][k];
+const named=(k,name)=>lang==='ko'?name+' '+t(k):t(k)+' '+name;
+function translate(){
+ document.documentElement.lang=lang;
+ document.title='JogakCloud · '+t('title');
+ document.querySelectorAll('[data-i18n]').forEach(node=>node.textContent=t(node.dataset.i18n));
+ $('languages').setAttribute('aria-label',t('language'));
+ $('device').setAttribute('aria-label',t('device'));
+ $('refresh').title=t('refresh');
+ $('refresh').setAttribute('aria-label',t('refresh'));
+ $('prefsButton').title=t('settings');
+ $('prefsButton').setAttribute('aria-label',t('settings'));
+ $('prefsClose').setAttribute('aria-label',t('close'));
+ for(const code of ['en','ko'])$(code).setAttribute('aria-pressed',String(code===lang));
+ $('msg').style.display='none';
+ render();
+}
+for(const code of ['en','ko'])$(code).onclick=()=>{
+ lang=code;
+ try{localStorage.setItem(preference,lang)}catch{}
+ translate();
+};
+function notice(text){
+ clearTimeout(expiry);
+ $('msg').textContent=text;$('msg').style.display='block';
+ expiry=setTimeout(()=>$('msg').style.display='none',3400);
+}
+async function api(route,method='GET'){
+ const response=await fetch(route,{method,headers:{'X-JogakCloud':'1'},cache:'no-store'});
+ if(!response.ok)throw Error(t('retry'));
+ return method==='GET'?response.json():null;
+}
+let saving=false,request=null,feedback='';
+const settings=()=>latest?.standalone===true?latest.settings:null;
+const remote=()=>settings()?.remote===true||globalThis.location?.protocol==='https:';
+const editable=()=>!!settings()&&!remote()&&!offline;
+const locked=()=>saving||settings()?.busy===true||settings()?.maintenance===true;
+const shared=n=>settings()?.services?.includes(n)===true;
+const sharing=()=>settings()?.lan||settings()?.services?.length>0||latest?.studio?.key?.enabled;
+function setInvite(show){
+ const s=settings();
+ show=!!(show&&editable()&&s.lan&&s.url&&s.fingerprint&&$('prefs').open);
+ $('privateUrl').textContent=show?s.url:'';
+ $('fingerprint').textContent=show?s.fingerprint:'';
+ $('credentials').hidden=!show;
+ $('reveal').setAttribute('aria-expanded',String(show));
+ $('reveal').textContent=t(show?'conceal':'reveal');
+}
+function sheetState(){
+ const s=settings();
+ $('prefsButton').hidden=!s||remote();
+ $('prefsButton').disabled=offline;
+ $('prefsButton').classList.toggle('active',!!sharing());
+ if(!editable()){
+  setInvite(false);
+  if($('ask').open)$('ask').close();
+  if($('prefs').open)$('prefs').close();
+  return;
+ }
+ const wait=locked();
+ $('network').textContent=sharing()?[t('shared'),s.host||latest?.studio?.key?.host,latest?.studio?.key?.enabled?'SSH':''].filter(Boolean).join(' · '):t('localNetwork');
+ $('archiveGuide').textContent=t(viaUSB?'usbBackup':'backupInfo');
+ function toggle(id,checked){
+  const button=$(id);
+  button.setAttribute('aria-checked',String(!!checked));button.disabled=wait;
+ }
+ toggle('wifi',s.lan);toggle('boot',s.boot);
+ for(const name of Object.keys(labels)){
+  const row=latest.services.find(r=>r.name===name);
+  toggle('share-'+name,shared(name));
+  $('share-'+name).hidden=!row;
+  $('port-'+name).textContent=shared(name)&&row?.state==='running'&&s.host&&row.port?s.host+':'+row.port:'';
+ }
+ $('disableSharing').hidden=!sharing();
+ $('disableSharing').disabled=wait;
+ $('apply').disabled=wait;
+ $('invite').hidden=!(s.lan&&s.url&&s.fingerprint);
+ if($('credentials').hidden||$('privateUrl').textContent!==s.url||$('fingerprint').textContent!==s.fingerprint)setInvite(false);
+ const key=['wifi','busy','boot','backup','restore'].includes(s.error)?s.error+'Error':s.error?'retry':'';
+ const message=s.maintenance?'maintenance':wait?'saving':key||feedback;
+ $('settingsNote').textContent=message?t(message):'';
+ $('settingsNote').className=!wait&&(key||feedback==='retry')?'warning':'';
+}
+$('prefsButton').onclick=()=>{
+ if(!editable())return;
+ feedback='';setInvite(false);sheetState();$('prefs').showModal();$('prefs').scrollTop=0;
+};
+$('prefsClose').onclick=()=>{setInvite(false);$('prefs').close()};
+$('prefs').onclose=()=>{setInvite(false);request=null};
+$('reveal').onclick=()=>setInvite($('credentials').hidden);
+$('copyUrl').onclick=async()=>{
+ if(!editable()||$('credentials').hidden||!$('prefs').open)return;
+ try{await navigator.clipboard.writeText($('privateUrl').textContent);feedback='copied'}
+ catch{feedback='copyManually'}
+ sheetState();
+};
+document.onvisibilitychange=()=>{if(document.hidden)setInvite(false);else update()};
+function ask(route,title,body,disable=false){
+ if(locked()||!editable()||!$('prefs').open)return;
+ request=route;
+ $('question').textContent=title;
+ $('explanation').textContent=t(body);
+ $('explanation').className=body==='plaintext'?'warning':'';
+ $('apply').textContent=t(disable?'disableSharing':'enable');
+ $('apply').className=disable?'stop':'start';
+ $('ask').showModal();
+}
+$('cancel').onclick=()=>{request=null;$('ask').close()};
+$('ask').oncancel=()=>{request=null};
+$('apply').onclick=()=>{
+ const route=request;request=null;$('ask').close();
+ if(route)return save(route);
+};
+async function save(route){
+ if(!editable()||locked()||!$('prefs').open)return;
+ saving=true;feedback='';setInvite(false);sheetState();
+ try{await api(route,'POST');feedback='saved'}catch{feedback='retry'}
+ finally{saving=false;await update()}
+}
+$('wifi').onclick=()=>settings()?.lan?save('wifi/off'):ask('wifi/on',t('wifi'),'wifiInfo');
+$('boot').onclick=()=>settings()?.boot?save('boot/off'):ask('boot/on',t('boot'),'bootInfo');
+$('disableSharing').onclick=()=>ask('wifi/disable',t('disableSharing'),'disableInfo',true);
+for(const [name,[label]] of Object.entries(labels)){
+ $('share-'+name).onclick=()=>shared(name)?save('share/'+name+'/off'):
+  ask('share/'+name+'/on',t('sharePrompt').replace('{name}',label),'plaintext');
+}
+async function change(n,active,button,standalone){
+ if(offline||locked())return;
+ if(active&&!standalone&&!confirm(t('confirm').replace('{name}',labels[n][0])))return;
+ button.disabled=true;
+ try{await api((active?'stop/':'start/')+n,'POST');previous='';await update()}
+ catch{notice(t('retry'));button.disabled=offline}
+}
+function connectionDetail(detail,r,standalone,ready){
+ const n=r.name,name=labels[n][0];
+ if(r.state==='error'){
+  detail.className+=' errorText';detail.textContent=t(standalone?'appError':'desktopError');return;
+ }
+ const hasPort=Number.isInteger(r.port)&&r.port>0&&r.port<=65535;
+ const host=standalone&&shared(n)&&ready?settings().host:'';
+ const address=hasPort?(host||'127.0.0.1')+':'+r.port:'';
+ if(standalone&&remote()&&(!host||!hasPort||!ready)){
+  const hint=document.createElement('span');hint.className='hint';
+  hint.textContent=t(ready?'notShared':'inactive');detail.append(hint);return;
+ }
+ if((standalone&&!address)||(ready&&!address)){
+  const hint=document.createElement('span');hint.className='hint';
+  hint.textContent=t(r.state==='starting'?'preparing':'localOnly');detail.append(hint);return;
+ }
+ const open=ready&&n==='nginx'&&!(standalone&&(viaUSB||remote()||host));
+ const command=open?'http://'+address+'/':standalone?address:ready?cmds[n]:'jogak run '+n;
+ const line=document.createElement('div');line.className='cmd';
+ if(open){
+  const a=document.createElement('a');a.className='open';a.href=command;
+  a.target='_blank';a.rel='noopener noreferrer';a.textContent=t('open');line.append(a);
+ }else{
+  const code=document.createElement('code');code.textContent=command;line.append(code);
+ }
+ const copy=document.createElement('button');copy.title=t('copy');
+ copy.setAttribute('aria-label',named(standalone||open?'copyAddress':'copyCommand',name));
+ copy.innerHTML=svg('<rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4q0-1-2-1H5q-2 0-2 2v9l2 1"/>');
+ copy.onclick=async()=>{try{await navigator.clipboard.writeText(command);notice(t('copied'))}catch{notice(command)}};
+ line.append(copy);detail.append(line);
+ if(ready){
+  const meta=document.createElement('span');meta.className='v';
+  const check=['PONG','HTTP 200','SELECT 1','TCP'].includes(r.check)?r.check:'';
+  meta.textContent=[standalone&&!open?'':address,check].filter(Boolean).join(' · ');
+  if(meta.textContent)detail.append(meta);
+ }
+}
+function draw(list,online,standalone){
+ const s=settings();
+ const stamp=JSON.stringify([list,online,standalone,lang,s?.host,s?.services,remote(),locked()]);if(previous===stamp)return;previous=stamp;
+ document.querySelectorAll('.service').forEach(e=>e.remove());
+ for(const r of list){
+  const n=r.name;
+  if(!Object.prototype.hasOwnProperty.call(labels,n)||!['running','idle','starting','stopping','error'].includes(r.state))continue;
+  const [name,version,icon]=labels[n],ready=r.state==='running',pending=['starting','stopping'].includes(r.state);
+  const row=document.createElement('div');row.className='row service';
+  row.innerHTML='<div class="app"><div class="icon '+n+'">'+svg(icon,27)+'</div><div><span class="name">'+name+'</span><span class="v"></span></div></div><div class="status"><span class="badge '+r.state+'"><i class="dot"></i>'+t(r.state)+'</span></div><div class="detail"></div><div class="ctrl"></div>';
+  const release=standalone?r.version:version;
+  row.querySelector('.v').textContent=release?release+' · arm64':'arm64';
+  connectionDetail(row.querySelector('.detail'),r,standalone,ready);
+  const ctrl=row.querySelector('.ctrl');
+  if(ready&&!standalone&&!r.owned)ctrl.textContent=t('terminal');
+  else{
+   const button=document.createElement('button'),action=ready?'stop':'start';
+   button.disabled=locked()||pending||(!online&&!ready);button.className=action;
+   const shape=ready?'<rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/>':'<path d="M6 4v16l13-8z" fill="currentColor"/>';
+   button.innerHTML=pending?t(r.state):svg(shape,13)+t(action);
+   button.setAttribute('aria-label',named(pending?r.state:action,name));
+   button.onclick=()=>change(n,ready,button,standalone);ctrl.append(button);
+  }
+  $('list').append(row);
+ }
+}
+// The private console is available only on a paired USB viewer or the app's local panel.
+// Session IDs, file contents and command text are kept in memory for this page only.
+const studio=(()=>{
+ const views={home:'toHome',shell:'toShell',files:'toFiles',apps:'toApps',stack:'toStack',lab:'toLab'};
+ const local=()=>settings()?.remote===false&&!remote()&&!!latest.studio&&typeof latest.studio==='object';
+ const allowed=()=>local()&&editable()&&!locked();
+ const errors=new Set(['invalid','missing','busy','exists','limit','unsafe','io']);
+ let current='home',initialized=false,waiting='',catalogueStamp='',composeStamp='';
+ const titleName={android:'Android',ubuntu:'Ubuntu',debian:'Debian',alpine:'Alpine',node:'Node.js',python:'Python',java:'Java'};
+ function node(tag,cls,text){
+  const el=document.createElement(tag);
+  if(cls)el.className=cls;
+  if(text!=null)el.textContent=text;
+  return el;
+ }
+ function label(id,key){
+  $(id).title=t(key);$(id).setAttribute('aria-label',t(key));
+ }
+ function button(name,fn,cls){
+  const el=node('button',cls,name);el.onclick=fn;return el;
+ }
+ async function post(action,body={},keepalive=false){
+  if(!local()||(!allowed()&&!['close','poll','interrupt'].includes(action)))throw Error('busy');
+  const response=await fetch('studio/'+action,{method:'POST',headers:{'X-JogakCloud':'1','Content-Type':'application/json'},
+   cache:'no-store',credentials:'omit',redirect:'error',body:JSON.stringify(body),keepalive});
+  const data=await response.json();
+  if(!response.ok||data.error)throw Error(errors.has(data.error)?data.error:'io');
+  if(!local())throw Error('unsafe');
+  return data;
+ }
+ function problem(error){
+  return t(errors.has(error?.message)?error.message:'retry');
+ }
+ function select(target){
+  if(!Object.hasOwn(views,target)||(!local()&&target!=='home'))return;
+  current=target;
+  document.documentElement.classList.toggle('inTool',target!=='home');
+  for(const [name,id] of Object.entries(views)){
+   $(name).hidden=target!==name;
+   $(id).setAttribute('aria-pressed',String(target===name));
+  }
+  if(target==='files')loadFolder(folder);
+  if(target==='shell'&&session)schedulePoll(0);
+  if(target!=='home'&&$(target).getBoundingClientRect().top<0)$('deck').scrollIntoView({block:'start'});
+ }
+ // Interactive line mode. Only a single poll may drain the shell at any time.
+ let session='',polling='',changing=false,writing=false,timer,retries=0;
+ function shellButtons(){
+  const active=!!session;
+  $('liveDot').hidden=!active;
+  $('env').disabled=active||changing;
+  $('session').disabled=changing||(!active&&!allowed());
+  $('session').className=active?'stop':'start';
+  $('session').textContent=t(changing?(active?'stopping':'starting'):active?'sessionStop':'sessionStart');
+  $('sessionState').textContent=active?t('running'):'';
+  $('signal').disabled=!active||changing;
+  $('cmdline').disabled=!active||changing||!allowed();
+  $('send').disabled=$('cmdline').disabled||writing;
+  $('cmdline').placeholder=t(active?'cmdline':'sessionStart');
+ }
+ // CSI and OSC (including terminal titles) can straddle polling responses.
+ let escapeState='';
+ function plainOutput(value){
+  let result='';
+  for(const c of value){
+   if(escapeState==='osc'||escapeState==='string'){
+    if(c==='\x9c'||(escapeState==='osc'&&c==='\x07'))escapeState='';
+    else if(c==='\x1b')escapeState='end';
+    continue;
+   }
+   if(escapeState==='end'){escapeState=c==='\\'?'':'string';continue}
+   if(c==='\x1b'){escapeState='esc';continue}
+   if(c==='\x9b'){escapeState='csi';continue}
+   if(c==='\x9d'){escapeState='osc';continue}
+   if(escapeState==='esc'){
+    escapeState=c==='['?'csi':c===']'?'osc':'P^_X'.includes(c)?'string':c>=' '&&c<='/'?'charset':'';
+    continue;
+   }
+   if(escapeState==='charset'){escapeState='';continue}
+   if(escapeState==='csi'){if(c>='@'&&c<='~')escapeState='';continue}
+   if(c==='\n'||c==='\t'||(c>=' '&&(c<'\x7f'||c>'\x9f')))result+=c;
+  }
+  return result;
+ }
+ function output(value,follow=false){
+  const box=$('screen'),log=$('out');
+  follow=follow||box.scrollHeight-box.scrollTop-box.clientHeight<32;
+  log.append(document.createTextNode(value));
+  if(log.childNodes.length>256||log.textContent.length>131072){
+   const text=log.textContent;
+   log.textContent=text.length>131072?'['+t('stoppedOutput')+']\n'+text.slice(-123000):text;
+  }
+  if(follow)box.scrollTop=box.scrollHeight;
+ }
+ function resetSession(message){
+  clearTimeout(timer);session='';$('cmdline').value='';retries=0;
+  if(message)output('\n['+t(message)+']\n');
+  shellButtons();
+ }
+ function schedulePoll(delay){
+  clearTimeout(timer);
+  if(session&&!polling&&local())timer=setTimeout(poll,delay??(document.hidden?3200:current==='shell'?360:1700));
+ }
+ async function poll(){
+  if(polling||!session||!local())return;
+  const id=polling=session;
+  let next;
+  try{
+   const data=await post('poll',{id});
+   if(id!==session)return;
+   retries=0;
+   if(data.output)output(plainOutput(data.output));
+   if(!data.alive)resetSession('sessionClosed');
+   else if(data.output?.length>2048)next=75;
+  }catch(e){
+   if(id!==session)return;
+   if(e.message==='missing'||++retries>=4){
+    post('close',{id},true).catch(()=>{});
+    resetSession('sessionLost');
+   }else next=1200;
+  }finally{polling='';schedulePoll(next)}
+ }
+ async function toggleShell(){
+  if(changing||!local())return;
+  changing=true;shellButtons();
+  const id=session;
+  try{
+   if(id){
+    await post('close',{id});
+    if(session===id)resetSession('sessionClosed');
+   }else{
+    const result=await post('open',{name:$('env').value});
+    if(!result.id)throw Error('io');
+    session=result.id;escapeState='';
+    $('intro').hidden=true;
+    output('\n── '+(titleName[$('env').value]||'Android')+' ──\n',true);
+    schedulePoll(0);
+   }
+  }catch(e){
+   if(id&&e.message==='missing')resetSession('sessionClosed');
+   else notice(problem(e));
+  }finally{
+   changing=false;shellButtons();
+   if(session&&current==='shell')$('cmdline').focus();
+  }
+ }
+ async function sendCommand(){
+  if($('send').disabled||!session||writing)return;
+  const input=$('cmdline'),text=input.value,id=session;
+  writing=true;
+  if($('env').value!=='android')output(text+'\n',true);
+  input.value='';shellButtons();input.focus();
+  try{await post('input',{id,text:text+'\n'});schedulePoll(0)}
+  catch(e){if(session===id)output('['+problem(e)+']\n')}
+  finally{writing=false;shellButtons()}
+ }
+ async function interrupt(){
+  if(!session||changing)return;
+  try{await post('interrupt',{id:session});output('^C\n',true);schedulePoll(0)}
+  catch(e){notice(problem(e))}
+ }
+ const fileMax=2*1024*1024;
+ let folder='',listing=[],pendingFile=false,edit=null;
+ const join=(base,name)=>base?base+'/'+name:name;
+ const validName=n=>n&&!n.startsWith('.')&&!/[\\/\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]/.test(n)&&new TextEncoder().encode(n).length<=255;
+ function size(n){
+  return n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KiB':(n/1048576).toFixed(2)+' MiB';
+ }
+ function decode(data){
+  const raw=atob(data);
+  if(raw.length>fileMax)throw Error('limit');
+  return Uint8Array.from(raw,c=>c.charCodeAt(0));
+ }
+ function encode(bytes){
+  if(bytes.length>fileMax)throw Error('limit');
+  let raw='';
+  for(let i=0;i<bytes.length;i+=16384)raw+=String.fromCharCode(...bytes.subarray(i,i+16384));
+  return btoa(raw);
+ }
+ function fileControls(){
+  for(const id of ['reloadFiles','makeFolder','makeFile','upload'])$(id).disabled=pendingFile||!allowed();
+  $('commitEdit').disabled=pendingFile||!allowed();
+  $('cancelEdit').disabled=pendingFile;
+  $('editBody').readOnly=pendingFile;
+ }
+ function fileError(e){
+  return e.message==='limit'?t('fileLimit'):problem(e);
+ }
+ function fileAction(key,name,shape,fn){
+  const b=button('',fn);
+  b.title=t(key);b.setAttribute('aria-label',named(key,name));b.innerHTML=svg(shape,17);
+  return b;
+ }
+ function drawFolder(){
+  const crumbs=$('crumbs'),entries=$('entries');
+  crumbs.replaceChildren(button('workspace',()=>loadFolder('')));
+  let parent='';
+  for(const name of folder.split('/').filter(Boolean)){
+   const path=parent=join(parent,name);
+   crumbs.append(' / ',button(name,()=>loadFolder(path)));
+  }
+  entries.replaceChildren();
+  const folderIcon='<path fill="#dae9ff" d="M2 18V6q0-2 2-2h6l3 3h7q2 0 2 2v9q0 2-2 2H4q-2 0-2-2z"/><path d="M3 10h18"/>';
+  const fileIcon='<path d="M6 2h8l5 5v15H5V2zm7 0v6h6m-10 5h6m-6 4h4"/>';
+  const date=new Intl.DateTimeFormat(lang==='ko'?'ko-KR':'en-GB',{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+  for(const entry of listing){
+   const {name,dir,modified}=entry;
+   const path=join(folder,name),line=node('div','entry');
+   const open=button('',()=>dir?loadFolder(path):read(entry,false));
+   open.innerHTML=svg(dir?folderIcon:fileIcon,22);
+   open.append(node('span','',name));
+   line.append(open,node('span','v bytes',dir?'—':size(entry.size)),
+    node('span','v modified',modified?date.format(new Date(modified)):''));
+   if(!dir&&viaUSB)line.append(fileAction('download',name,'<path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/>',()=>read(entry,true)));
+   line.append(fileAction('rename',name,'<path d="m4 16-1 5 5-1L21 7l-4-4zm10-10 4 4"/>',()=>showEditor('rename',entry)),
+    fileAction('remove',name,'<path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/>',()=>showEditor('remove',entry)));
+   entries.append(line);
+  }
+ }
+ async function loadFolder(path){
+  if(pendingFile||!allowed())return;
+  pendingFile=true;fileControls();
+  $('fileStatus').textContent=t('loading');$('fileStatus').className='';
+  try{
+   const data=await post('list',{path});
+   folder=path;
+   listing=data.entries.sort((a,b)=>Number(b.dir)-Number(a.dir)||a.name.localeCompare(b.name,lang));
+   drawFolder();
+   $('fileStatus').textContent=listing.length?'':t('emptyFolder');
+  }catch(e){$('fileStatus').textContent=problem(e);$('fileStatus').className='issue'}
+  finally{pendingFile=false;fileControls()}
+ }
+ async function read(entry,download){
+  if(pendingFile||!allowed()||(download&&!viaUSB))return;
+  if(entry.size>fileMax){notice(t('fileLimit'));return}
+  pendingFile=true;fileControls();
+  try{
+   const {data}=await post('read',{path:join(folder,entry.name)});
+   const bytes=decode(data);
+   if(download){
+    const link=node('a'),href=URL.createObjectURL(new Blob([bytes],{type:'application/octet-stream'}));
+    link.href=href;link.download=entry.name;document.body.append(link);link.click();link.remove();
+    setTimeout(()=>URL.revokeObjectURL(href),30000);
+   }else{
+    let text;
+    try{text=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(bytes)}
+    catch{notice(t('binary'));return}
+    if(text.includes('\0')){notice(t('binary'));return}
+    showEditor('edit',entry,text,data);
+   }
+  }catch(e){notice(fileError(e))}
+  finally{pendingFile=false;fileControls()}
+ }
+ function editNotice(message){
+  $('editNotice').hidden=!message;$('editNotice').textContent=message||'';
+ }
+ function updateSize(){
+  const n=new TextEncoder().encode($('editBody').value).length;
+  $('editSize').textContent=size(n);
+ }
+ function showEditor(mode,entry={},text='',data=''){
+  if(!allowed()||edit||pendingFile&&mode!=='edit'&&mode!=='replace')return;
+  const isText=mode==='edit'||mode==='newFile',confirm=mode==='replace'||mode==='remove';
+  $('editor').classList.toggle('wide',isText);
+  $('editTitle').textContent=t(mode);
+  $('editLabel').textContent=t(mode==='newFolder'||entry.dir?'folderName':'fileName');
+  $('entryName').value=entry.name||'';
+  $('entryName').disabled=confirm||mode==='edit';
+  $('editBody').hidden=!isText;$('editBody').value=text;$('editSize').hidden=!isText;
+  if(isText)updateSize();
+  edit={mode,entry,original:$('editBody').value,data,crlf:text.includes('\r\n')&&!/(^|[^\r])\n/.test(text)};
+  editNotice(confirm?t(mode==='remove'?'confirmRemove':'confirmReplace'):'');
+  $('commitEdit').className=confirm?'stop':'start';
+  $('commitEdit').textContent=t(mode==='newFolder'?'create':isText?'saveFile':mode);
+  $('editor').showModal();
+  $(confirm?'cancelEdit':mode==='edit'?'editBody':'entryName').focus();
+ }
+ function cancelEditor(){
+  if(pendingFile)return;
+  if(edit&&$('editBody').value!==edit.original&&!confirm(t('discard')))return;
+  $('editor').close();
+ }
+ function clearEditor(){
+  edit=null;$('editBody').value='';$('entryName').value='';editNotice('');
+ }
+ async function saveEdit(){
+  if(pendingFile||!edit||!allowed())return;
+  const {mode,entry,original,data,crlf}=edit;
+  const name=$('entryName').value;
+  if(!validName(name)){editNotice(t('badName'));return}
+  const path=join(folder,name);
+  pendingFile=true;fileControls();
+  try{
+   if(mode==='newFolder')await post('mkdir',{path});
+   else if(mode==='remove')await post('delete',{path});
+   else if(mode==='rename'){
+    if(name!==entry.name)await post('rename',{path:join(folder,entry.name),to:path});
+   }else if(mode==='replace')await post('write',{path,data,replace:true});
+   else{
+    const current=$('editBody').value;
+    if(mode==='edit'&&current===original){$('editor').close();return}
+    const value=crlf?current.replace(/\n/g,'\r\n'):current;
+    const encoded=encode(new TextEncoder().encode(value));
+    if(mode==='edit'&&(await post('read',{path})).data!==data){editNotice(t('changed'));return}
+    await post('write',{path,data:encoded,replace:mode==='edit'});
+   }
+   $('editor').close();
+  }catch(e){editNotice(mode==='remove'&&e.message==='exists'?t('nonempty'):fileError(e));return}
+  finally{pendingFile=false;fileControls()}
+  await loadFolder(folder);
+ }
+ async function upload(file){
+  if(!file||!viaUSB||!allowed()||pendingFile)return;
+  if(file.size>fileMax){notice(t('fileLimit'));return}
+  if(!validName(file.name)){notice(t('badName'));return}
+  const path=join(folder,file.name);
+  pendingFile=true;fileControls();
+  try{
+   const data=encode(new Uint8Array(await file.arrayBuffer()));
+   try{await post('write',{path,data,replace:false})}
+   catch(e){
+    if(e.message!=='exists')throw e;
+    showEditor('replace',file,'',data);return;
+   }
+  }catch(e){notice(fileError(e));return}
+  finally{pendingFile=false;fileControls()}
+  await loadFolder(folder);
+ }
+ const symbols={
+  ubuntu:'<circle cx="12" cy="12" r="7" stroke-width="2.5"/><g fill="currentColor"><circle cx="2.7" cy="12" r="1.8"/><circle cx="17" cy="4" r="1.8"/><circle cx="17" cy="20" r="1.8"/></g>',
+  debian:'<path d="M12 22c-6-2-9-7-8-12s5-8 10-7 7 5 6 9-5 6-8 5-5-4-3-7 6-2 6 1a2 2 0 0 1-3 2" stroke-width="2.2"/>',
+  alpine:'<path d="m1 18 7-12 4 6 3-5 8 12H1zM5 12h4l2-1m3 1 1 2 3-1"/>',
+  python:'Py',node:'JS',java:'J'
+ };
+ function openEnv(item){
+  const env=item.shell||(['node','python','java'].includes(item.name)?'android':item.name);
+  if(session&&$('env').value!==env){notice(t('switchShell'));return}
+  if(!session)$('env').value=env;
+  if(!$('env').value){notice(t('missing'));return}
+  select('shell');
+  if(!session)toggleShell();
+ }
+ function badge(text,state=''){
+  const mark=node('span','badge '+state);
+  mark.append(node('i','dot'),text);return mark;
+ }
+ function tile(item,tools){
+  const {name,installed,version}=item;
+  const card=node('div','tile list'),app=node('div','app'),icon=node('div','icon '+name);
+  if(tools)icon.textContent=symbols[name];
+  else icon.innerHTML=svg(symbols[name],26);
+  const text=node('div');
+  text.append(node('div','name',titleName[name]),node('span','v',version));
+  app.append(icon,text);card.append(app);
+  if(item.command&&installed)card.append(node('code','',item.command));
+  const actions=node('div','flex split tileActions');
+  const installing=latest.studio.installing===name||waiting===name;
+  if(installed)actions.append(badge(t('installed'),'running'));
+  const action=button(t(installed?'openShell':installing?'installing':'install'),()=>installed?openEnv(item):run('install',{name},name),installed?'':'start');
+  action.disabled=!!(!allowed()||waiting||changing&&installed||!installed&&(latest.studio.installing||latest.studio.windows?.probe==='running'));
+  action.setAttribute('aria-label',named(installed?'openShell':'install',titleName[name]));
+  actions.append(action);card.append(actions);
+  return card;
+ }
+ function catalog(s){
+  const stamp=JSON.stringify([s.distros,s.apps,s.installing,s.installError,s.windows?.probe,waiting,lang,allowed(),changing]);
+  if(stamp===catalogueStamp)return;
+  catalogueStamp=stamp;
+  const distros=(s.distros||[]).filter(x=>['ubuntu','debian','alpine'].includes(x.name));
+  const apps=(s.apps||[]).filter(x=>['python','node','java'].includes(x.name));
+  const select=$('env'),env=select.value||'android';
+  select.replaceChildren();
+  for(const item of [{name:'android',installed:true},...distros]){
+   if(!item.installed)continue;
+   const option=node('option','',titleName[item.name]);
+   option.value=item.name;
+   option.selected=item.name===env;
+   select.append(option);
+  }
+  $('distros').replaceChildren(...distros.map(item=>tile(item,false)));
+  $('runtimeTitle').hidden=!apps.length;
+  $('runtimes').replaceChildren(...apps.map(item=>tile(item,true)));
+  const installing=s.installing||([...distros,...apps].some(x=>x.name===waiting)?waiting:'');
+  $('installStatus').className=s.installError&&!installing?'warning':'';
+  $('installStatus').textContent=installing?t('installing')+' · '+(titleName[installing]||''):s.installError?t('installFailed'):'';
+ }
+ const sample='services:\n  nginx:\n    image: nginx\n    depends_on: [redis]\n  redis:\n    image: redis\n';
+ function compose(){
+  const stamp=JSON.stringify([latest.services,lang]);
+  $('launch').disabled=!allowed()||!!waiting;
+  $('launch').textContent=t(waiting==='compose'?'launching':'launch');
+  if(stamp===composeStamp)return;composeStamp=stamp;
+  $('composeStatus').replaceChildren();
+  for(const {name,state} of latest.services){
+   if(!Object.prototype.hasOwnProperty.call(labels,name))continue;
+   const mark=badge(name,['running','starting','stopping','error'].includes(state)?state:'');
+   mark.title=t(state);mark.setAttribute('aria-label',name+' '+t(state));
+   $('composeStatus').append(mark);
+  }
+ }
+ function lab(w={}){
+  const pc=latest.studio.apps?.find(a=>a.name==='windows');
+  $('pcInstall').hidden=!pc||pc.installed;
+  $('pcInstall').disabled=!allowed()||!!waiting||!!latest.studio.installing||w.probe==='running';
+  $('pcCommand').textContent=pc?.installed?'jogak windows check':'jogak install windows';
+  $('labArch').textContent=w.arch||'—';
+  $('labRam').textContent=w.memoryMiB?(w.memoryMiB/1024).toFixed(2)+' GiB':'—';
+  $('labKvm').textContent=t(w.kvm?'available':'unavailable');
+  const active=w.probe==='running'||waiting==='probe';
+  $('probe').disabled=!allowed()||!!waiting||active||!!latest.studio.installing;
+  $('probe').textContent=t(active?'probing':'probe');
+  const result=$('probeState');
+  result.className=w.probe==='passed'?'good':'issue';
+  const key={passed:'probePassed',failed:'probeFailed',lowMemory:'lowMemory'}[w.probe];
+  result.textContent=active||!key?'':[t(key),w.uefi?t('uefi'):'',w.ms&&w.probe!=='lowMemory'?w.ms+' ms':''].filter(Boolean).join(' · ');
+ }
+ async function run(action,body,busyKey=action){
+  if(waiting||!allowed())return;
+  waiting=busyKey;refresh();
+  try{
+   await post(action,body);
+   if(action==='compose')$('composeResult').textContent=t('submitted');
+   await update();
+  }catch(e){
+   if(action==='compose')$('composeResult').textContent=e.message==='invalid'?t('badYaml'):problem(e);
+   else notice(problem(e));
+  }finally{waiting='';refresh()}
+ }
+ function keyState(key){
+  $('keyPanel').hidden=!key;
+  $('fileKey').hidden=!key;
+  if(!key)return;
+  $('keyAddress').textContent=key.enabled?t('keyOn')+' · '+key.host+':'+key.port:t(key.paired?'keyOff':'keyUnpaired');
+  $('keyFingerprint').textContent=key.fingerprint||'';
+  const distro=$('env').value;
+  const extra=['ubuntu','debian','alpine'].includes(distro)?' --distro '+distro:'';
+  $('keyCommands').textContent=key.paired?'jogak ssh --key'+extra+'\njogak files\njogak sftp':'jogak key pair';
+  $('keyToggle').textContent=t(key.enabled?'keyStop':'keyStart');
+  for(const id of ['keyToggle','keyRevoke']){
+   $(id).hidden=viaKey||!key.paired;
+   $(id).disabled=!!waiting||!allowed();
+  }
+  if(viaKey)$('keyMessage').textContent=t('keyGone');
+ }
+ async function changeKey(action){
+  if(viaKey||waiting||!allowed())return;
+  if(action!=='off'&&!confirm(t(action==='on'?'keyPrompt':'revokePrompt')))return;
+  waiting='key';keyState(latest.studio.key);
+  $('keyMessage').textContent='';
+  try{await post('key',{action});await update()}
+  catch{$('keyMessage').textContent=t('keyFailure')}
+  finally{waiting='';refresh()}
+ }
+ function init(){
+  initialized=true;
+  for(const [name,id] of Object.entries(views))$(id).onclick=()=>select(name);
+  $('showSsh').onclick=()=>{
+   if(!local())return;
+   keyState(latest.studio.key);
+   if(!viaKey)$('keyMessage').textContent='';
+   const env=$('env').value;
+   $('sshCommand').textContent='jogak ssh'+(['ubuntu','debian','alpine'].includes(env)?' --distro '+env:'');
+   $('sshBox').showModal();
+  };
+  $('fileKey').onclick=()=> $('showSsh').onclick();
+  $('keyToggle').onclick=()=>changeKey(latest.studio.key?.enabled?'off':'on');
+  $('keyRevoke').onclick=()=>changeKey('revoke');
+  $('sshClose').onclick=()=>$('sshBox').close();
+  $('sshCopy').onclick=async()=>{
+   try{await navigator.clipboard.writeText($('sshCommand').textContent);$('sshCopy').textContent=t('copied')}
+   catch{$('sshCopy').textContent=t('copyManually')}
+  };
+  $('sshBox').onclose=()=>{$('sshCopy').textContent=t('copy')};
+  $('pickLinux').onclick=()=>select('apps');
+  $('session').onclick=toggleShell;
+  $('clearShell').onclick=()=>{$('out').textContent='';$('intro').hidden=!!session};
+  $('signal').onclick=interrupt;
+  $('send').onclick=sendCommand;
+  $('cmdline').onkeydown=e=>{
+   if(e.isComposing||e.keyCode===229)return;
+   if(e.key==='Enter'){e.preventDefault();sendCommand()}
+   if(e.ctrlKey&&e.key.toLowerCase()==='c'&&e.target.selectionStart===e.target.selectionEnd){
+    e.preventDefault();interrupt();
+   }
+  };
+  globalThis.addEventListener('pagehide',()=>{
+   if(!session)return;
+   post('close',{id:session},true).catch(()=>{});
+   resetSession('sessionClosed');
+  });
+  $('makeFolder').onclick=()=>showEditor('newFolder');
+  $('makeFile').onclick=()=>showEditor('newFile');
+  $('reloadFiles').onclick=()=>loadFolder(folder);
+  $('upload').hidden=!viaUSB;
+  $('upload').onclick=()=>{if(viaUSB&&allowed())$('pickFile').click()};
+  $('pickFile').onchange=()=>{
+   const input=$('pickFile'),file=input.files[0];
+   input.value='';upload(file);
+  };
+  $('entryName').onkeydown=e=>{
+   if(e.key==='Enter'&&$('editBody').hidden&&!e.isComposing){e.preventDefault();saveEdit()}
+  };
+  $('editBody').oninput=updateSize;
+  $('editor').oncancel=e=>{e.preventDefault();cancelEditor()};
+  $('editor').onclose=clearEditor;
+  $('cancelEdit').onclick=cancelEditor;
+  $('commitEdit').onclick=saveEdit;
+  $('yaml').value=sample;
+  $('sample').onclick=()=>{
+   if($('yaml').value&&$('yaml').value!==sample&&!confirm(t('resetYaml')))return;
+   $('yaml').value=sample;$('composeResult').textContent='';
+  };
+  $('yaml').oninput=()=>{$('composeResult').textContent=''};
+  $('launch').onclick=()=>{
+   const yaml=$('yaml').value;
+   if(!yaml.trim()||new TextEncoder().encode(yaml).length>8192){$('composeResult').textContent=t('yamlLimit');return}
+   $('composeResult').textContent='';run('compose',{yaml});
+  };
+  $('probe').onclick=()=>run('probe',{});
+  $('pcInstall').onclick=()=>run('install',{name:'windows'},'windows');
+  select(viaKey?'files':'home');
+ }
+ let lastLanguage='';
+ function refresh(){
+  $('deck').hidden=!local();
+  if(!local()){
+   if(initialized){
+    if($('editor').open)$('editor').close();
+    if($('sshBox').open)$('sshBox').close();
+    if(session)resetSession();
+    $('out').textContent='';$('intro').hidden=false;
+    listing=[];folder='';$('entries').replaceChildren();$('crumbs').replaceChildren();
+    $('yaml').value=sample;
+    select('home');
+   }
+   return;
+  }
+  if(!initialized)init();
+  if(lastLanguage!==lang){
+   lastLanguage=lang;
+   label('deck','tools');label('env','env');label('cmdline','cmdline');label('reloadFiles','refresh');label('editBody','edit');
+   $('fileNote').textContent=t(viaUSB?'usbFileNote':'fileNote');
+   $('composeResult').textContent='';
+   if(current==='files'){drawFolder();$('fileStatus').textContent=listing.length?'':t('emptyFolder')}
+  }
+  const data=latest.studio;
+  keyState(data.key);
+  $('sshDot').classList.toggle('live',!!(data.ssh||data.key?.enabled));
+  $('sshState').textContent=t(data.ssh?'sshActive':'sshIdle');
+  shellButtons();fileControls();catalog(data);compose();lab(data.windows);
+ }
+ return {refresh};
+})();
+
+function render(){
+ const standalone=latest?.standalone===true,p=latest?.phone,online=standalone||!!p;
+ const lan=standalone&&remote(),ports=settings()?.services?.length>0;
+ sheetState();
+ studio.refresh();
+ $('connection').classList.toggle('connected',online&&!offline);
+ $('connected').textContent=t(offline?'offline':!latest?'checking':lan?'lan':standalone&&viaKey?'keyTunnel':standalone&&!viaUSB?'onDevice':online?'connected':'waiting');
+ if(!latest)$('model').textContent=t(offline?'noDevice':'checking');
+ else{
+  const services=latest.services,flip=p?.model==='SM-F731N';
+  $('column').textContent=t(!standalone?'command':lan?'sharedAddress':viaUSB?'phoneAddress':'address');
+  $('retention').textContent=t(!standalone?'temporary':lan?'remoteInfo':ports?'shareInfo':viaUSB?'phoneOnly':'persistent');
+  $('scope').textContent=t(sharing()||lan?'shared':'local');
+  $('model').textContent=flip?'Galaxy Z Flip5':p?.model||t(standalone?'thisDevice':'noDevice');
+  $('os').textContent=online?(flip?p.model+' · ':'')+'Android '+(p?.android||'')+' · ARM64':t('usbHelp');
+  $('kernel').hidden=!p?.kernel;
+  $('kernel').textContent=p?.kernel?t('kernel')+' '+p.kernel:'';
+  $('mem').textContent=p?.MemAvailable!=null?(p.MemAvailable/1048576).toFixed(2)+' GiB':'—';
+  $('battery').textContent=p?.level!=null?p.level+'%':'—';
+  $('temp').textContent=p?.temperature!=null?(p.temperature/10).toFixed(1)+' °C':'—';
+  $('total').textContent=services.filter(x=>x.state==='running').length+' / '+services.length;
+  $('time').textContent=lang==='ko'?updated+' '+t('updated'):t('updated')+' '+updated;
+  draw(services,online,standalone);
+ }
+ if(offline){
+  $('time').textContent=t(lan?'reconnect':standalone?'reopen':'relaunch');
+  document.querySelectorAll('.ctrl button').forEach(b=>b.disabled=true);previous='';
+ }
+}
+async function update(){
+ if(busy)return;busy=true;
+ try{
+  const data=await api('status');
+  if(!Array.isArray(data.services))throw Error(t('retry'));
+  latest=data;offline=false;updated=new Date().toLocaleTimeString('en-GB',{hour12:false});
+ }catch{offline=true}
+ finally{busy=false;render()}
+}
+$('refresh').onclick=update;
+translate();update();setInterval(()=>{if(!document.hidden)update()},2400);
+</script></body></html>
