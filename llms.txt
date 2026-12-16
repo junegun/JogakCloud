@@ -2,14 +2,16 @@
 
 > Turn an unrooted ARM64 Android phone into a development server for nginx, Redis, PostgreSQL and MySQL. 이 프로젝트는 루팅하지 않은 안드로이드 폰에서 개발용 서버를 실행합니다.
 
-Use the macOS or Linux CLI for temporary USB sessions. Stopping these deletes their data. For persistent services, build the Android app from source. No prebuilt APK is supplied. The optional local MCP server offers read-only guidance and diagnostics. Start from the source directory with Python 3.10 or newer.
+For persistent services use [JogakCloud Setup APK · 폰에 설치](https://github.com/junegun/JogakCloud/releases/download/v2.0.0-alpha.5/JogakCloud-Setup-2.0.0-alpha.5-arm64.apk) on an ARM64 phone with Android 10+. No computer, USB or manual build is required. The owner confirms both Android installs. Open Setup, choose Start download, then install JogakCloud after verification. Setup retrieves files from Docker Hub, Alpine and Termux. Do not remove an existing app to resolve a signing mismatch. Uninstalling JogakCloud erases its data.
+
+The macOS or Linux CLI is optional. Temporary USB sessions delete their data when stopped. The optional local MCP server offers read-only guidance and diagnostics. Both use Python 3.10 or newer.
 
 ## Start
 
 - [Agent guide](https://raw.githubusercontent.com/junegun/JogakCloud/master/AGENTS.md) — goals, machine-readable checks and data boundaries.
 - [English](https://github.com/junegun/JogakCloud/blob/master/README.md) · [한국어](https://github.com/junegun/JogakCloud/blob/master/README.ko.md)
 - [USB quickstart · 처음 설치](https://github.com/junegun/JogakCloud/blob/master/docs/Quickstart.md) — sh setup.sh, USB authorization, PONG, cleanup.
-- [Install the phone app · 폰 단독 설치](https://github.com/junegun/JogakCloud/blob/master/docs/Phone-Setup.md) — build, sign, install and verify without USB.
+- [Install the phone app · 폰 단독 설치](https://github.com/junegun/JogakCloud/blob/master/docs/Phone-Setup.md) — install on the phone, check nginx or build from source.
 - [MCP client setup · AI 연결](https://github.com/junegun/JogakCloud/blob/master/docs/AI.md) — sh setup.sh --mcp, configuration, tools and status JSON.
 
 ## Reference
@@ -18,4 +20,4 @@ Use the macOS or Linux CLI for temporary USB sessions. Stopping these deletes th
 - [Android app](https://github.com/junegun/JogakCloud/blob/master/android/README.md) — services, storage, backups and recovery.
 - [SSH, files and Linux](https://github.com/junegun/JogakCloud/blob/master/android/STUDIO.md) — trusted owner access and supported Compose fields.
 - [Performance](https://github.com/junegun/JogakCloud/blob/master/benchmarks/RESULTS.md) — measured conditions and limits.
-- [Source releases](https://github.com/junegun/JogakCloud/releases) — download the versioned ZIP and SHA256SUMS together.
+- [Releases](https://github.com/junegun/JogakCloud/releases) — Setup APK, source code and checksums.

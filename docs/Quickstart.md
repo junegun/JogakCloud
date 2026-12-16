@@ -4,7 +4,9 @@
 
 ## 한국어
 
-**목표는 폰에서 Redis를 실행하고 컴퓨터 터미널에서 `PONG`을 확인하는 것입니다.** 루팅, APK, Docker 설치 없이 테스트할 수 있습니다. 이 방식은 USB 연결이 필요하며 종료 시 데이터가 삭제됩니다. 케이블을 빼고 쓰거나 데이터를 보관하려면 [폰 앱 설치](Phone-Setup.md#한국어)를 참고하세요.
+**목표는 폰에서 Redis를 실행하고 컴퓨터 터미널에서 `PONG`을 확인하는 것입니다.** 루팅, APK, Docker 설치 없이 테스트할 수 있습니다. 이 방식은 USB 연결이 필요하며 종료 시 데이터가 삭제됩니다.
+
+**폰에 데이터를 보관하려면** [폰에서 Setup APK 설치](Phone-Setup.md#한국어)로 이동하세요. 아래 컴퓨터 설정은 건너뛰어도 됩니다.
 
 ### 1. 컴퓨터에 설치
 
@@ -17,7 +19,7 @@ git clone --depth 1 https://github.com/junegun/JogakCloud.git
 cd JogakCloud
 ```
 
-**ZIP을 받았다면** 위 두 줄은 건너뛰세요. [릴리스](https://github.com/junegun/JogakCloud/releases)의 소스 ZIP을 풀고 `setup.sh`가 있는 폴더에서 터미널을 여세요. 설치 스크립트는 `v2.0.0-alpha.4`부터 포함됩니다.
+**ZIP을 받았다면** 위 두 줄은 건너뛰세요. [릴리스](https://github.com/junegun/JogakCloud/releases)의 소스 ZIP을 풀고 `setup.sh`가 있는 폴더에서 터미널을 여세요. CLI 설치 스크립트는 `v2.0.0-alpha.4`부터 포함됩니다.
 
 ```sh
 sh setup.sh --lang ko
@@ -55,7 +57,9 @@ sh setup.sh --lang ko
 
 ## English
 
-**Run Redis on your phone and look for `PONG` on your computer.** No root, APK or Docker installation is required. Keep USB connected. Stopping this service deletes its data. To go unplugged or retain data, follow the [phone app guide](Phone-Setup.md#english).
+**Run Redis on your phone and look for `PONG` on your computer.** No root, APK or Docker installation is required. Keep USB connected. Stopping this service deletes its data.
+
+**To keep data on the phone**, [install the Setup APK on Android](Phone-Setup.md#english) and skip the computer setup below.
 
 ### 1. Install on your computer
 
@@ -68,7 +72,7 @@ git clone --depth 1 https://github.com/junegun/JogakCloud.git
 cd JogakCloud
 ```
 
-**Downloaded a ZIP?** Skip both commands above. Extract the [release source ZIP](https://github.com/junegun/JogakCloud/releases) and open a terminal in the folder containing `setup.sh`. The installer first shipped in `v2.0.0-alpha.4`.
+**Downloaded a ZIP?** Skip both commands above. Extract the [release source ZIP](https://github.com/junegun/JogakCloud/releases) and open a terminal in the folder containing `setup.sh`. The CLI setup script first shipped in `v2.0.0-alpha.4`.
 
 ```sh
 sh setup.sh

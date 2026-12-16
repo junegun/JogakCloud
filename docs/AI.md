@@ -6,7 +6,9 @@
 
 **저장소를 읽을 수 있는 AI에는 추가 설치 없이 아래 문장을 전달하세요.** 컴퓨터의 설치 상태까지 자동으로 확인하려면 로컬 MCP 서버를 연결하세요.
 
-> https://github.com/junegun/JogakCloud 의 AGENTS.md와 docs/Quickstart.md를 읽어 줘. 내 컴퓨터에 맞는 설치 순서와 성공 확인 방법을 한국어로 알려 줘. 폰에 데이터를 보관하는 경우도 구분해 줘. 설치나 설정 변경은 아직 하지 마.
+> https://github.com/junegun/JogakCloud 의 AGENTS.md와 docs/Phone-Setup.md를 읽고, 폰에서 Setup APK를 받아 JogakCloud를 설치하는 순서와 확인 방법을 한국어로 알려 줘. 기존 앱에 데이터가 있으면 먼저 주의할 점을 설명해 줘. 설치나 설정 변경은 아직 하지 마.
+
+[폰에 앱을 설치](Phone-Setup.md#한국어)할 때는 컴퓨터나 MCP가 필요 없습니다. MCP를 이미 연결했다면 `jogak_guide`에 `goal=phone`, `language=ko`를 지정해 다운로드 주소와 단계를 확인하세요. `jogak_doctor`는 컴퓨터에서 USB 테스트를 준비할 때 사용합니다.
 
 ### 1. MCP 설치
 
@@ -46,7 +48,9 @@ codex mcp add jogakcloud -- "$PWD/.venv/bin/python" -I -m jogak mcp
 
 **An assistant with repository access can use this prompt without MCP.** Add the optional local server to let the assistant check the computer directly.
 
-> Read AGENTS.md and docs/Quickstart.md in https://github.com/junegun/JogakCloud. Explain installation and verification for my computer. Distinguish keeping data on the phone from testing Redis over USB. Leave my system and phone unchanged.
+> Read AGENTS.md and docs/Phone-Setup.md in https://github.com/junegun/JogakCloud. Explain how to install JogakCloud from the Setup APK on my phone and verify it. Tell me how to protect any data in an existing installation first. Leave my computer and phone unchanged.
+
+[Phone setup](Phone-Setup.md#english) needs no computer or MCP server. If MCP is already connected, ask `jogak_guide` for `goal=phone`, `language=en` to get the download URL and steps. Use `jogak_doctor` when preparing the computer for USB tests.
 
 ### 1. Install MCP support
 
@@ -84,7 +88,7 @@ Two tools plus a host report such as `host_ready` or `adb_missing` confirm the c
 
 | Tool | Mode | Input | Output |
 |---|---|---|---|
-| `jogak_guide` | Default | `{"goal":"usb","language":"ko"}` | Choose `usb` or `phone`, and `ko` or `en` (default). Returns ordered steps, data lifetime and guide URL. |
+| `jogak_guide` | Default | `{"goal":"usb","language":"ko"}` | Choose `usb` or `phone`, and `ko` or `en` (default). Returns ordered steps, data lifetime and guide URL. The phone guide also returns `setup_apk_url`. |
 | `jogak_doctor` | Default | `{}` | Host readiness for disposable USB Redis. No ADB invocation. |
 | `jogak_device` | `--device` | `{}` | USB count, authorization and ARM64 readiness. |
 | `jogak_status` | `--device` | `{}` | App-reported service states or `unavailable`. This does not probe database health. |

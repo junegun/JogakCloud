@@ -1,10 +1,56 @@
 # JogakCloud on your phone · 폰에 앱 설치하기
 
-[한국어](#한국어) · [English](#english) · [USB quickstart](Quickstart.md)
+[한국어](#한국어) · [English](#english) · [직접 빌드](#개발자용-직접-빌드) · [Build from source](#build-from-source)
 
 ## 한국어
 
-**케이블을 뽑은 뒤에도 폰에서 서버를 실행하려면 이 방법을 선택하세요.** 현재 배포본은 소스만 제공합니다. 컴퓨터에서 APK를 직접 빌드한 뒤 폰에 설치합니다. 잠깐 Redis만 써보려면 [USB 빠른 시작](Quickstart.md)을 이용하세요.
+**[JogakCloud Setup APK 다운로드](https://github.com/junegun/JogakCloud/releases/download/v2.0.0-alpha.5/JogakCloud-Setup-2.0.0-alpha.5-arm64.apk)** · [릴리스와 체크섬](https://github.com/junegun/JogakCloud/releases/tag/v2.0.0-alpha.5)
+
+**Android 10 이상 ARM64 폰**에서 진행하세요. 설치 도우미가 약 473 MB를 추가로 내려받습니다. Wi-Fi와 여유 공간 3 GB 이상을 권장합니다. 컴퓨터, USB, ADB, CLI, 별도 빌드 도구가 필요 없습니다. 기존 [실기기 기록](../android/README.md#device-checks)은 Android 15와 4 KiB 메모리 페이지를 사용하는 Z 플립5 기준입니다. 16 KiB 기기에서의 동작은 확인되지 않았습니다.
+
+**기존 앱이 있다면** 먼저 [서비스 데이터 백업과 검증](../android/README.md#암호화-백업과-복원)을 마치고 작업 파일도 따로 복사하세요. 백업 중에는 서버가 잠시 멈춥니다. 직접 빌드한 앱과 공개판은 [서명 키](https://developer.android.com/studio/publish/app-signing)가 달라 서로 덮어쓸 수 없습니다. 서명이 다르거나 더 최신 버전이 설치돼 있으면 중단하세요. **앱 삭제나 저장공간 초기화 시 데이터가 지워집니다.**
+
+최초 설치는 원본 배포처에 의존합니다. 특정 버전의 파일이 내려가면 다운로드가 중단될 수 있습니다. 그때는 [공식 릴리스](https://github.com/junegun/JogakCloud/releases)에 새 도우미가 있는지 확인하세요. 이미 설치한 앱은 실행할 때마다 원본을 다시 받지 않습니다.
+
+### 설치하고 첫 서버 실행하기
+
+Android에서 설치를 두 번 승인합니다. 첫 번째는 설치 도우미, 두 번째는 서버를 실행하는 앱입니다.
+
+1. **설치 도우미** · 위의 APK를 폰에서 열고 **JogakCloud Setup**(`dev.jogak.cloud.setup`) 설치를 승인한 뒤 여세요.
+2. **파일 받기** · **다운로드 시작**을 누르고 완료될 때까지 화면을 열어 두세요. Setup이 Docker Hub, Alpine, Termux에서 필요한 파일을 HTTPS로 내려받고 SHA-256 해시를 대조합니다. 폰에서 만든 APK의 서명도 검사합니다. 원본 서버에 연결할 수 없거나 검증에 실패하면 네트워크와 여유 공간을 확인한 뒤 **다시 시도**를 누르세요.
+3. **앱 설치** · **설치 권한 설정**이 표시되면 Android에서 출처가 **JogakCloud Setup**인지 확인한 뒤 이 앱의 설치 권한을 허용하고 돌아오세요. **JogakCloud 설치**를 누르고 Android에서 **JogakCloud**(`dev.jogak.cloud`) 설치를 승인하세요.
+4. **동작 확인** · **JogakCloud 열기**를 누르고 nginx 옆의 **실행**을 선택하세요. 폰 브라우저에서 `http://127.0.0.1:18081/health`를 열어 `JogakCloud`가 보이면 성공입니다. 포트를 변경했다면 대시보드에 표시된 포트를 사용하세요.
+
+설치가 끝나면 **JogakCloud**를 열어 서버를 관리하세요. 설치 도우미의 설치 권한을 끄거나 **JogakCloud Setup**만 삭제해도 됩니다. [Android 설치 권한](https://developer.android.com/distribute/marketing-tools/alternative-distribution)은 출처별로 적용됩니다. 기기 정책이 설치를 차단하면 진행을 멈추세요. Windows 설치 파일과 제품 키는 포함되지 않습니다.
+
+[앱 설정과 데이터](../android/README.md#한국어) · [SSH와 파일 관리](../android/STUDIO.md#한국어) · [USB 임시 테스트](Quickstart.md#한국어)
+
+## English
+
+**[Download JogakCloud Setup APK](https://github.com/junegun/JogakCloud/releases/download/v2.0.0-alpha.5/JogakCloud-Setup-2.0.0-alpha.5-arm64.apk)** · [Release and checksums](https://github.com/junegun/JogakCloud/releases/tag/v2.0.0-alpha.5)
+
+Use an **ARM64 phone running Android 10 or newer**. Setup downloads about 473 MB of additional files. We recommend Wi-Fi and at least 3 GB of free space. No computer, USB connection, ADB, CLI or build tools are required. [Earlier device checks](../android/README.md#device-checks) used a Z Flip5 with Android 15 and 4 KiB memory pages. Compatibility with 16 KiB devices is unverified.
+
+**Already installed?** [Back up and verify service data](../android/README.md#backup-and-restore) and copy workspace files separately. Backups briefly pause services. Self-built apps and the public release use different [signing keys](https://developer.android.com/studio/publish/app-signing). Stop if the signature differs or a newer version is installed. **Uninstalling the app or clearing its storage erases your data.**
+
+First installation depends on upstream availability. If a pinned file disappears, check the [official releases](https://github.com/junegun/JogakCloud/releases) for a newer installer. After installation, launching the server app does not repeat the download.
+
+### Install and start your first server
+
+Android asks you to confirm two installations. The first is the installer. The second is the server app.
+
+1. **Install Setup.** Open the downloaded APK on your phone, confirm installation of **JogakCloud Setup** (`dev.jogak.cloud.setup`) and open it.
+2. **Get the files.** Tap **Start download** and keep the screen open until this step finishes. Setup downloads the required files over HTTPS from Docker Hub, Alpine and Termux. It checks the SHA-256 hashes and verifies the signature of the APK assembled on the phone. If a source is unavailable or verification fails, check your network and available storage, then tap **Retry**.
+3. **Install the app.** If you see **Open install settings**, check that the source is **JogakCloud Setup**, allow installation from this app and return to Setup. Tap **Install JogakCloud** and confirm the installation of **JogakCloud** (`dev.jogak.cloud`) in Android.
+4. **Check nginx.** Tap **Open JogakCloud** and select **Start** next to nginx. Open `http://127.0.0.1:18081/health` in the phone’s browser. Expect `JogakCloud`. If you changed the port, use the one shown on your dashboard.
+
+Use **JogakCloud** to manage your services. Once installation is complete, you can revoke the installer’s permission or remove **JogakCloud Setup**. Keep **JogakCloud** installed. [Android installation permissions](https://developer.android.com/distribute/marketing-tools/alternative-distribution) apply separately to each source. Stop if device policy blocks installation. Windows media and product keys are not included.
+
+[App settings and data](../android/README.md#english) · [SSH and files](../android/STUDIO.md#english) · [Temporary USB test](Quickstart.md#english)
+
+## 개발자용 직접 빌드
+
+직접 서명하려는 경우에만 아래 단계를 따르세요. Setup으로 설치를 마쳤다면 여기서 끝입니다.
 
 ### 1. 컴퓨터 준비
 
@@ -62,9 +108,9 @@ adb -d install android/build/JogakCloud.apk
 
 [서비스와 설정](../android/README.md#한국어) · [SSH와 파일 관리](../android/STUDIO.md#한국어) · [APK 재배포 전 확인](../THIRD_PARTY_NOTICES.md)
 
-## English
+## Build from source
 
-**Choose this path to run services after unplugging the phone.** This release includes source code. Build and sign the APK on your computer, then install it on the phone. For a temporary Redis test, use the [USB quickstart](Quickstart.md).
+Use these steps if you want to sign your own build. Skip this section if you installed JogakCloud with Setup.
 
 ### 1. Prepare the computer
 

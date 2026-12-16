@@ -10,6 +10,8 @@ from . import __version__, doctor, studio
 from .service import SERVICES
 
 _DOCS = f"https://github.com/junegun/JogakCloud/blob/v{__version__}/"
+_SETUP_APK = (f"https://github.com/junegun/JogakCloud/releases/download/v{__version__}/"
+              f"JogakCloud-Setup-{__version__}-arm64.apk")
 _STATES = frozenset({"idle", "starting", "running", "stopping", "error"})
 _GUIDES = {
     "usb": ("docs/Quickstart.md", {
@@ -30,18 +32,22 @@ _GUIDES = {
     }),
     "phone": ("docs/Phone-Setup.md", {
         "en": [
-            "The release ships source only. Run sh setup.sh and check the Android build prerequisites in the linked guide.",
-            "Build with .venv/bin/python -B android/build.py. Protect the signing key and password.",
-            "Check the intended USB phone and any existing app data. Follow the guide for installation or an update.",
-            "Open the app and start nginx. Unplug USB and open http://127.0.0.1:18081/health on the phone at the default port.",
-            "Expect JogakCloud. Normal app stops retain service data. Uninstalling or clearing storage deletes it.",
+            "Use an ARM64 phone with Android 10+. Wi-Fi and 3 GB free are recommended. No computer or USB required.",
+            "Back up existing data first. Self-builds use a different key. Never uninstall to resolve a signing mismatch.",
+            f"Download and install JogakCloud Setup on the phone. {_SETUP_APK}",
+            "Tap Start download. Setup retrieves and verifies files from Docker Hub, Alpine and Termux.",
+            "Tap Install JogakCloud and confirm this second installation in Android. Open JogakCloud.",
+            "Start nginx and open http://127.0.0.1:18081/health in the phone browser at the default port. Expect JogakCloud.",
+            "Stopping services keeps their data. Uninstalling JogakCloud or clearing its storage deletes the data.",
         ],
         "ko": [
-            "소스 전용 배포입니다. sh setup.sh --lang ko 실행 후 링크의 Android 빌드 준비물을 확인하세요.",
-            ".venv/bin/python -B android/build.py로 빌드하고 서명 키와 암호를 안전하게 보관하세요.",
-            "설치 대상 폰과 기존 앱 데이터를 확인한 뒤 안내서에서 신규 설치 또는 업데이트 절차를 따르세요.",
-            "앱에서 nginx를 시작하세요. USB를 뽑고 폰 브라우저에서 기본 주소 http://127.0.0.1:18081/health를 여세요.",
-            "JogakCloud가 보이면 성공입니다. 정상 종료 시 데이터는 유지되며 앱 삭제나 저장공간 초기화 시 지워집니다.",
+            "Android 10 이상 ARM64 폰을 사용하세요. Wi-Fi와 여유 공간 3 GB를 권장합니다. 컴퓨터나 USB는 필요 없습니다.",
+            "기존 데이터가 있다면 먼저 백업하세요. 직접 빌드한 앱은 서명 키가 다릅니다. 서명이 다르면 기존 앱을 삭제하지 말고 중단하세요.",
+            f"폰에서 JogakCloud Setup을 내려받아 설치하세요. {_SETUP_APK}",
+            "다운로드 시작을 누르면 Setup이 Docker Hub, Alpine, Termux에서 파일을 받아 검증합니다.",
+            "JogakCloud 설치를 누르고 Android에서 두 번째 설치를 승인한 뒤 JogakCloud를 여세요.",
+            "nginx를 실행하고 폰 브라우저에서 기본 주소 http://127.0.0.1:18081/health를 여세요. JogakCloud가 보이면 성공입니다.",
+            "정상 종료 시 데이터는 유지됩니다. JogakCloud를 삭제하거나 저장공간을 초기화하면 데이터가 지워집니다.",
         ],
     }),
 }
@@ -50,9 +56,14 @@ _GUIDES = {
 def guide(goal: Literal["usb", "phone"], language: Literal["en", "ko"] = "en") -> dict[str, object]:
     """Get setup steps for disposable USB services or the persistent phone app, in English or Korean."""
     path, translations = _GUIDES[goal]
-    return {"version": __version__, "goal": goal, "language": language,
-            "steps": translations[language], "data_survives_stop": goal == "phone",
-            "guide_url": _DOCS + path + ("#한국어" if language == "ko" else "#english")}
+    result = {
+        "version": __version__, "goal": goal, "language": language,
+        "steps": translations[language], "data_survives_stop": goal == "phone",
+        "guide_url": _DOCS + path + ("#한국어" if language == "ko" else "#english"),
+    }
+    if goal == "phone":
+        result["setup_apk_url"] = _SETUP_APK
+    return result
 
 
 def _app_status() -> dict[str, object]:

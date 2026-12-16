@@ -7,9 +7,11 @@ Help a person install a development server on their own ARM64 Android phone. Use
 | Goal | First steps | How to verify |
 |---|---|---|
 | Try a disposable service over USB | Follow [Quickstart](docs/Quickstart.md). After a successful device check, run `.venv/bin/jogak run redis` for an authorized test. | Wait for `redis ready` and `PONG`. USB must stay connected. Ctrl+C deletes the session data. |
-| Keep data after disconnecting | Follow [Phone setup](docs/Phone-Setup.md). This source release requires building and signing an APK. | In the phone app start nginx, unplug USB and check `/health` from the phone's browser on the displayed port. |
+| Keep data on the phone | Use the [phone setup guide](docs/Phone-Setup.md) on ARM64 Android 10+. Install JogakCloud Setup, confirm the downloads and install JogakCloud. | Start nginx in JogakCloud and open `http://127.0.0.1:18081/health` in the phone’s browser at the default port. Expect `JogakCloud`. |
 | Manage the installed app | See [Android controls](android/README.md) and [owner SSH](android/STUDIO.md). | `jogak phone` opens a private viewer. Closing it leaves the app services running. |
 | Explain without changing anything | Read [llms.txt](llms.txt) and use the local MCP guide or installed host diagnostics. | State which checks ran and what still needs verification. |
+
+For phone-only setup, offer the [official Setup APK](https://github.com/junegun/JogakCloud/releases/download/v2.0.0-alpha.5/JogakCloud-Setup-2.0.0-alpha.5-arm64.apk). The owner confirms both Android installations. Recommend Wi-Fi and 3 GB free. Setup retrieves and verifies archives from Docker Hub, Alpine and Termux. Do not require a computer, USB, ADB, CLI, MCP or a manual build. If the owner built their existing app, preserve their signing identity. Never uninstall an existing app to resolve a signature mismatch. The source build remains available for developers.
 
 The four supported service profiles are nginx, Redis, PostgreSQL and MySQL. They share the Android kernel and user permissions. Check [the Compose subset](android/STUDIO.md) before suggesting a stack. Docker inside QEMU is a separate benchmark.
 

@@ -2,13 +2,17 @@
 
 ## 한국어 요약
 
-**이번 검토 범위는 소스 공개입니다.** 저장소에는 빌드 방법, 패키지 버전과 해시, SSH 구성요소의 라이선스 원문이 들어갑니다. 서비스 실행 파일, Linux 파일 시스템, 펌웨어, APK, 서명 키와 빌드 캐시는 공개 대상에서 제외합니다. [JogakCloud 코드의 라이선스](LICENSE)와 각 외부 구성요소의 조건은 별도로 적용됩니다.
+**공개 파일은 소스와 [설치 도우미 APK](docs/Phone-Setup.md#한국어)입니다.** 도우미에는 JogakCloud 코드, SSH 구성요소, [XZ for Java 고지](android/setup/LICENSE.xz), 설치에 필요한 파일 목록과 서명 정보가 들어 있습니다. 설치 동의 후 폰에서 Docker Hub, Alpine, Termux의 원본을 내려받습니다. 서비스 실행 파일과 배포판, 펌웨어가 포함된 최종 앱은 폰에서 완성됩니다. [JogakCloud 코드의 라이선스](LICENSE)와 각 외부 구성요소의 조건은 별도로 적용됩니다.
 
 APK를 직접 빌드하면 사용자가 선택 기능을 켜기 전부터 여러 외부 프로그램이 파일 안에 포함됩니다. 확인한 시험 APK에서는 SSH 관련 고지 6개가 원본과 일치했습니다. 반면 네 서버의 파일 목록에는 별도 라이선스 고지가 없었습니다. **APK를 공개하기 전에는** 정확한 구성요소별 라이선스, 고지문, 필요한 소스와 빌드 자료, 수정한 배포판의 상표 조건을 확인해야 합니다. 특히 Redis 8의 라이선스 선택, MySQL과 QEMU의 배포 조건, 재구성한 Ubuntu 이미지가 검토 대상입니다.
 
 [비교 문서](COMPARISON.md)에서 다루는 Homedroid는 빌드 의존성에 들어 있지 않습니다. 소스나 디자인을 가져온 경우 해당 자료의 출처와 조건을 공개 전에 별도로 확인하세요.
 
-## Scope of the source release
+## Setup APK and source archive
+
+The [phone installer](android/setup/) includes JogakCloud's own UI, code and packaging metadata, the SSH endpoint and notices listed below, and the Java 8 classes of [XZ for Java 1.13](https://tukaani.org/xz/java.html) under [0BSD](android/setup/LICENSE.xz). See its [source](https://github.com/tukaani-project/xz-java/tree/v1.13). The installer carries the texts in `assets/licenses`. It uses the decoder to read data from verified Termux archives.
+
+The full APK is assembled on the user's device at their request. The installer fetches pinned archives from Docker Hub, Alpine and Termux, including Termux's official CDN. It uses the [byte map](android/phone_inputs.py) to populate the full package. The release omits the upstream payloads listed below, build caches, full APK and signing keys. If republishing a full build, review the terms and source obligations for each component first.
 
 The source tree includes build recipes, package identifiers, checksums, tests and notices. The [project license](LICENSE) covers JogakCloud's own work. Third-party components retain their respective terms. Keep generated binaries, OCI layers, distribution archives, package caches, local signing material and APKs outside the source release.
 

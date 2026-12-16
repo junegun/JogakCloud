@@ -1,4 +1,4 @@
-# JogakCloud for Android · 2.0.0-alpha.4
+# JogakCloud for Android · 2.0.0-alpha.5
 
 [터미널과 앱 설치, SSH, 파일, Compose, 실험실](STUDIO.md#한국어) · [Shells, SSH, files, apps, Compose and the ARM64 lab](STUDIO.md#english)
 
@@ -6,9 +6,15 @@
 
 ## 한국어
 
+**[JogakCloud Setup APK 다운로드](https://github.com/junegun/JogakCloud/releases/download/v2.0.0-alpha.5/JogakCloud-Setup-2.0.0-alpha.5-arm64.apk)** · [폰에서 설치하고 확인하기](../docs/Phone-Setup.md#한국어)
+
+Android 10 이상 ARM64 폰에 **JogakCloud Setup**을 설치하세요. **다운로드 시작**을 누르면 설치에 필요한 파일을 받아 검증합니다. **JogakCloud 설치**를 누르고 Android에서 승인한 뒤 [시작하기](#시작하기)로 이동하세요. 컴퓨터나 USB 연결은 필요 없습니다.
+
+직접 빌드한 앱은 서명 키가 달라 이 방식으로 업데이트할 수 없습니다. 기존 앱을 삭제하면 저장한 데이터가 사라집니다.
+
 ### 직접 빌드하기
 
-이 공개판에는 APK가 없습니다. 소스를 내려받아 저장소 최상위 폴더에서 빌드하세요. 개발용 기기와 테스트 데이터를 권장합니다.
+개발자가 직접 서명하려면 소스를 내려받아 저장소 최상위 폴더에서 빌드하세요. 개발용 기기와 테스트 데이터를 권장합니다.
 
 1. Python 3.10 이상, Go 1.26 이상, JDK 17, Android SDK 플랫폼 35와 빌드 도구 35.0.0, curl, clang, ld.lld, lld-link를 준비하세요. `JAVA_HOME`과 `ANDROID_HOME`을 설정하고 도구를 PATH에 추가합니다. macOS에서는 설치된 stable Rust의 링커도 탐색합니다.
 2. 처음에는 네트워크로 이미지 레이어와 배포판, 패키지, Go 모듈을 내려받습니다. 빌드 스크립트는 `android/.local`에 로컬 서명 키와 암호 파일을 생성합니다. 업데이트에 필요하므로 별도로 안전하게 보관하고 공유하지 마세요.
@@ -21,6 +27,10 @@ adb install android/build/JogakCloud.apk
 ```
 
 새 빌드의 패키지 이름은 `dev.jogak.cloud`입니다. 동일 키로 서명한 호환 버전 업데이트에는 `adb install -r android/build/JogakCloud.apk`를 사용할 수 있습니다. CLI 설치는 [저장소 안내](../README.ko.md)를 참고하세요. [외부 패키지 관련 고지](../THIRD_PARTY_NOTICES.md)를 확인하기 전까지는 빌드한 APK를 개인 시험용으로만 사용하세요.
+
+### 설치 도우미 빌드
+
+일반 설치는 [폰 설치 안내](../docs/Phone-Setup.md#한국어)를 따르세요. 도우미 자체를 수정하는 경우 위의 빌드 도구를 준비한 뒤 `python3 -B android/setup_build.py`를 실행합니다. 전체 앱과 도우미를 같은 키로 서명하고, 원본 캐시에서 APK를 재구성해 바이트 단위로 대조합니다. 공개용 키와 개인용 빌드 키를 분리하세요. [개발자용 세부 절차](#build-the-installer)
 
 ### Wi-Fi SSH와 파일 관리자
 
@@ -77,7 +87,23 @@ jogak verify ./snapshot.jogak
 
 ## English
 
-**Source-only alpha.** [Build and sign your own APK](#build) before following the app instructions. Install the [companion CLI](../README.md#try-redis-over-usb) if you need computer access.
+**[Download JogakCloud Setup APK](https://github.com/junegun/JogakCloud/releases/download/v2.0.0-alpha.5/JogakCloud-Setup-2.0.0-alpha.5-arm64.apk)** · [Phone setup and verification](../docs/Phone-Setup.md#english)
+
+Install **JogakCloud Setup** on an ARM64 phone with Android 10 or newer. Tap **Start download** and wait for verification. Choose **Install JogakCloud**, confirm in Android and continue to [Getting started](#getting-started). No computer or USB connection is required.
+
+Self-signed builds use a different key and cannot be updated through Setup. Uninstalling the existing app erases its data. Developers can [build and sign their own APK](#build). The [companion CLI](../README.md#try-redis-over-usb) is optional.
+
+### Build the installer
+
+Use the [phone instructions](../docs/Phone-Setup.md#english) for regular installs. Developers can use the [full build prerequisites](#build) and run the following from the checkout root.
+
+```sh
+python3 -B android/setup_build.py
+```
+
+This signs both apps with the local developer key and checks reconstruction using the cache. Add `--online-check` for a second pass with fresh upstream downloads. Pass `--signing-dir` with an existing private directory containing owner-only `device.jks` and `sign.pass` to select a separate signing identity. Keep this directory outside the repository and back it up privately. A lost key prevents compatible updates.
+
+The installer is `android/build/JogakCloud-Setup.apk`. The much larger `android/build/JogakCloud.apk` is the reference for the byte comparison. Keep the reference APK, host input list, caches and keys private. The [package builder](setup_build.py) includes a SHA-256 pin for XZ for Java. The [map generator](phone_inputs.py) rejects unaccounted server, distro and catalog payloads. The installer checks each source before decoding, the final APK hash, package, version and signing certificate, and then requests Android's installation confirmation.
 
 ### Wi-Fi SSH and files
 
@@ -155,6 +181,10 @@ Android-specific startup and data files are in `src/dev/jogak/cloud`. Services s
 
 ### Device checks
 
+**2026-12-17 · alpha.5** · The signed Setup APK ran on a clean Android 15 ARM64 emulator with 4 KiB pages. Setup fetched 99 upstream inputs and opened the system installer. The installed APK matched the reference SHA-256. All four services ran together. The nginx health check returned HTTP 200 and the authenticated Redis check returned PONG. PostgreSQL and MySQL passed TCP checks. This run used the emulator only.
+
+**2026-12-17 · alpha.5** · Android 15 ARM64 가상 기기에서 한국어 설치 도우미로 원본 99개를 내려받고 Android 설치 창에서 전체 앱을 설치했습니다. 설치된 APK의 SHA-256이 원본과 일치했습니다. 네 서비스가 동시에 실행되는 상태에서 nginx HTTP 200, Redis PONG, PostgreSQL과 MySQL의 TCP 연결을 확인했습니다. 이 버전은 실기기에 설치하지 않았습니다.
+
 **2026-12-16** · Physical device results below are from earlier private builds. The alpha.4 APK was built and checked on the host using cached runtime packages. The alpha.4 MCP status check used the existing alpha.2 phone app. The update check kept identical Linux distribution inputs. Export important files before changing distribution versions. The app does not migrate existing distribution trees to new sets of packaged ELF files.
 
 아래 실기기 기록은 이전 비공개 버전의 결과입니다. alpha.4 APK는 개발 컴퓨터에서 캐시한 런타임으로 빌드하고 검사했습니다. alpha.4 MCP 상태 조회에는 폰에 설치된 기존 alpha.2 앱을 사용했습니다. 기존 Linux 이미지와 같은 버전으로 업데이트했을 때만 유지 여부를 확인했습니다. 배포판 버전을 변경하기 전에 작업 파일을 따로 보관하세요. 기존 설치의 실행 파일 연결을 새 버전으로 자동 변환하지 않습니다.
@@ -178,4 +208,4 @@ Android-specific startup and data files are in `src/dev/jogak/cloud`. Services s
 
 The distribution image digests are in `distro_runtime.py`. The build uses Termux's Android binaries for PRoot, Node.js and QEMU. Alpine Linux supplies Python, OpenJDK and ARM firmware. Exact package versions and hashes are recorded in `*.lock.json`. The build checks digests before packaging. SSH dependencies and their licenses are in `ssh/`. A first build needs access to the upstream archives and the Go module registry. See the [binary release checklist](../THIRD_PARTY_NOTICES.md).
 
-The build includes selected files from official ARM64 images. The pinned manifest identifiers are defined in `jogak/nginx.py`, `jogak/service.py`, `jogak/postgres.py`, and `jogak/mysql.py`. The Android PostgreSQL build adds a small compatibility library and an in-package native launcher. The Oracle MySQL build substitutes the matching loader, libc and libm from the [Termux glibc build](https://github.com/termux/glibc-packages/tree/main/gpkg/glibc). The package digest is pinned in `android/mysql_runtime.py`. No Termux app is required. This is a private device build. The source ZIP includes JogakCloud sources and build recipes, not the complete upstream source code for each binary.
+The build includes selected files from official ARM64 images. The pinned manifest identifiers are defined in `jogak/nginx.py`, `jogak/service.py`, `jogak/postgres.py`, and `jogak/mysql.py`. The Android PostgreSQL build adds a small compatibility library and an in-package native launcher. The Oracle MySQL build substitutes the matching loader, libc and libm from the [Termux glibc build](https://github.com/termux/glibc-packages/tree/main/gpkg/glibc). The package digest is pinned in `android/mysql_runtime.py`. No Termux app is required. The complete APK is assembled for personal use. The source ZIP contains JogakCloud code and build recipes. The upstream projects host their own sources.

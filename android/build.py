@@ -87,7 +87,15 @@ def runtime():
     return dst
 
 
-def sign(src, output):
+def sign(src, output, signing_dir=None):
+    if signing_dir is not None:
+        key = signing_dir / 'device.jks'
+        password = signing_dir / 'sign.pass'
+        for item in (key, password):
+            if not item.is_file() or item.is_symlink() or item.stat().st_mode & 0o077:
+                raise RuntimeError('Provide existing private signing files with owner-only permissions')
+        sign_with_key(src, output, key, password)
+        return
     LOCAL.mkdir(mode=0o700,exist_ok=True)
     key=LOCAL/'device.jks'
     password=LOCAL/'sign.pass'
@@ -98,11 +106,17 @@ def sign(src, output):
         run('keytool','-genkeypair','-keystore',key,'-storepass:file',password,'-alias','local',
             '-keyalg','RSA','-keysize','3072','-validity','9500','-dname','CN=JogakCloud Local Build')
         key.chmod(0o600)
+    sign_with_key(src, output, key, password)
+
+
+def sign_with_key(src, output, key, password):
     run(TOOLS/'apksigner','sign','--ks',key,'--ks-pass','file:'+str(password),'--v4-signing-enabled','false','--out',output,src)
     run(TOOLS/'apksigner','verify','--verbose',output)
 
 
-def build(test, reuse):
+def build(test, reuse, *, for_setup=False, signing_dir=None):
+    if for_setup and (test or reuse):
+        raise ValueError("The setup build requires a fresh release runtime")
     BUILD.mkdir(exist_ok=True)
     bundle=BUILD/'runtime.zip'
     if not reuse or not bundle.exists(): bundle=runtime()
@@ -118,7 +132,10 @@ def build(test, reuse):
         run('javac','-encoding','UTF-8','-source','8','-target','8','-Xlint:-options','-bootclasspath',str(JAR)+os.pathsep+str(TOOLS/'core-lambda-stubs.jar'),
             '-d',tmp/'classes',*sorted((HERE/'src').rglob('*.java')),*sorted((tmp/'gen').rglob('*.java')))
         run(TOOLS/'d8','--min-api','29','--lib',JAR,'--output',tmp,*sorted((tmp/'classes').rglob('*.class')))
-        with zipfile.ZipFile(tmp/'app.apk','a',zipfile.ZIP_DEFLATED,compresslevel=2) as app:
+        # The installer copies authenticated, decompressed spans directly from
+        # the upstream archives. No third-party compressor needs to be replayed.
+        compression = zipfile.ZIP_STORED if for_setup else zipfile.ZIP_DEFLATED
+        with zipfile.ZipFile(tmp/'app.apk','a',compression,compresslevel=None if for_setup else 2) as app:
             app.write(tmp/'classes.dex','classes.dex')
             app.write(ROOT/'jogak/dashboard.html','assets/dashboard.html')
             import distro_runtime, ssh_runtime, catalog_runtime
@@ -127,10 +144,11 @@ def build(test, reuse):
             catalog_runtime.package(app,tmp)
             with zipfile.ZipFile(bundle) as rt:
                 for entry in rt.namelist(): app.writestr(entry,rt.read(entry))
-        run(TOOLS/'zipalign','-f','4',tmp/'app.apk',tmp/'aligned.apk')
+        run(TOOLS/'zipalign','-f',*(['-P','16'] if for_setup else []),'4',tmp/'app.apk',tmp/'aligned.apk')
         output=BUILD/('JogakCloud-test.apk' if test else 'JogakCloud.apk')
-        sign(tmp/'aligned.apk',output)
+        sign(tmp/'aligned.apk',output,signing_dir)
         print(output,output.stat().st_size)
+        return output
 
 
 if __name__=='__main__':

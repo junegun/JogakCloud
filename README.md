@@ -1,8 +1,12 @@
 # JogakCloud ☁️
 
-[한국어](README.ko.md) · **[Quickstart](docs/Quickstart.md#english)** · [Phone setup](docs/Phone-Setup.md#english) · [AI and MCP](docs/AI.md#english) · [EC2 and Mac comparison](#what-has-been-measured)
+[한국어](README.ko.md) · [Phone setup](docs/Phone-Setup.md#english) · [USB quickstart](docs/Quickstart.md#english) · [AI and MCP](docs/AI.md#english) · [EC2 and Mac comparison](#what-has-been-measured)
 
-**Run nginx, Redis, PostgreSQL and MySQL on an unrooted ARM64 Android phone.** Try a temporary database over USB or use the phone app to keep your data and run unplugged.
+**Run nginx, Redis, PostgreSQL and MySQL on an unrooted ARM64 Android phone.**
+
+**[Download JogakCloud Setup APK](https://github.com/junegun/JogakCloud/releases/download/v2.0.0-alpha.5/JogakCloud-Setup-2.0.0-alpha.5-arm64.apk)** · Android 10+ · ARM64 · About 473 MB more at first install
+
+Install **JogakCloud Setup**, tap **Start download**, then confirm the **JogakCloud** installation. No computer, USB or build tools needed.
 
 <picture>
   <source media="(max-width: 600px)" srcset="docs/redis-phone-get-en-small.svg">
@@ -28,19 +32,19 @@
 
 </details>
 
-**v2.0.0-alpha.4 · Source only.** For development and test data. Build the APK locally. [Changes](CHANGELOG.md) · [Security](SECURITY.md)
+**v2.0.0-alpha.5** · For development and test data. [Build from source](android/README.md#build) · [Changes](CHANGELOG.md) · [Security](SECURITY.md)
 
 ## Pick a workflow
 
 | You want to… | Start here | What happens when you stop |
 |---|---|---|
 | Test a service without installing an app | `jogak run redis` or `jogak dashboard` | Stopping the temporary service **deletes its data**. Keep USB connected. |
-| Keep a small development database | [Build and install the app](android/README.md#build), then press **Start** | Data stays in the app across normal stops. Uninstalling or clearing storage deletes it. |
+| Keep a small development database | [Install on your phone](docs/Phone-Setup.md#english), then press **Start** | Data stays in the app across normal stops. Uninstalling or clearing storage deletes it. |
 | Manage the running app from a computer | `jogak phone` over USB, or `jogak files` after pairing | Closing the viewer leaves the phone services running. |
 
 ## Try Redis over USB
 
-Use macOS or Linux with Python 3.10+ and [ADB](https://developer.android.com/tools/releases/platform-tools) on PATH. No APK required. If you extracted the [source ZIP](https://github.com/junegun/JogakCloud/releases/tag/v2.0.0-alpha.4), start on line three in the folder containing `setup.sh`.
+Use macOS or Linux with Python 3.10+ and [ADB](https://developer.android.com/tools/releases/platform-tools) on PATH. No APK required. If you extracted the [source ZIP](https://github.com/junegun/JogakCloud/releases/tag/v2.0.0-alpha.5), start on line three in the folder containing `setup.sh`.
 
 ```sh
 git clone --depth 1 https://github.com/junegun/JogakCloud.git
@@ -71,7 +75,7 @@ For MCP support, run `sh setup.sh --mcp` and follow the [client instructions](do
 
 *The phone-hosted dashboard, shown through the USB viewer with sample data.*
 
-[Build the APK from source](docs/Phone-Setup.md#english), install your signed build and open it once. The phone can run all four services on its own. The app offers encrypted service backups, optional startup after the first unlock, a web terminal, a workspace and Ubuntu, Debian and Alpine shells. Select **EN** or **한국어** in the dashboard.
+[Follow the phone setup guide](docs/Phone-Setup.md#english), then open **JogakCloud** and tap **Start** next to a service. The app offers encrypted service backups, optional startup after the first unlock, a web terminal, a workspace and Ubuntu, Debian and Alpine shells. Select **EN** or **한국어** in the dashboard.
 
 For owner access on a trusted private Wi-Fi network, install OpenSSH on the computer. Run the first command once over authorized USB. The other commands use the saved Ed25519 key.
 

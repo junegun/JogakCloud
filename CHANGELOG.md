@@ -1,5 +1,13 @@
 # JogakCloud · Release notes
 
+## v2.0.0-alpha.5 · Install from your phone
+
+- Install [JogakCloud Setup](https://github.com/junegun/JogakCloud/releases/download/v2.0.0-alpha.5/JogakCloud-Setup-2.0.0-alpha.5-arm64.apk) on Android 10+ ARM64. Follow the [two installation prompts](docs/Phone-Setup.md#english). Setup downloads about 473 MB of pinned files, checks their hashes and verifies the complete app and its signer. Keep 3 GB free. Installation depends on the original hosts.
+- The full app includes all four servers, backup and restore, terminal, SSH/SFTP, files, Compose, Linux userlands, development tools and VM experiments. The desktop CLI remains optional. Existing self-signed installations need their own signing key for updates.
+- The [Korean guide](docs/Phone-Setup.md#한국어), English guide and read-only MCP now point to the same installer. Both READMEs show measured throughput by runtime, power source and host.
+
+Android 10 이상 ARM64 폰에서 [설치 도우미](docs/Phone-Setup.md#한국어)를 연 뒤 전체 앱 설치를 승인하세요. 컴퓨터 없이 설치할 수 있습니다. 최초 설치에는 인터넷과 약 473 MB의 추가 다운로드가 필요합니다. 여유 공간 3 GB 이상을 권장합니다. 기존 앱과 서명이 다르면 삭제하지 말고 기존 키로 서명한 업데이트를 사용하세요.
+
 ## v2.0.0-alpha.4 · Installation and AI guidance
 
 - [Install](docs/Quickstart.md#english) in a local virtual environment with `sh setup.sh`. Check computer prerequisites with `jogak doctor` or add `--device` to check one USB phone. Use `--json` for automation.

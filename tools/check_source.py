@@ -21,6 +21,7 @@ ALLOWED = re.compile(
     r"|benchmarks/guest/(?:README\.md|bench-init|init|launch\.sh|redis-test\.sh|redis\.json)"
     r"|benchmarks/(?:README\.md|summarize\.py|baselines\.csv|flip5-[12]\.json)"
     r"|android/(?:AndroidManifest\.xml|[A-Z_]+\.md|[a-z_]+\.py|[a-z]+\.lock\.json"
+    r"|setup/(?:AndroidManifest\.xml|LICENSE\.xz|(?:SetupActivity|PackageProvider|Provision|Downloads)\.java|test/SetupTest\.java)"
     r"|native/[a-z]+\.c|res/[\w-]+/[a-z]+\.xml"
     r"|src/dev/jogak/cloud/[A-Za-z]+\.java|tests/[A-Za-z]+Test\.java"
     r"|ssh/(?:[a-z_]+\.go|go\.(?:mod|sum)|[a-z_]+\.py|LICENSE\.[a-z]+)))"
@@ -106,6 +107,7 @@ def validate(files: dict[str, bytes]) -> None:
     expected = {name: tag for name in ("README.md", "README.ko.md", "CHANGELOG.md",
                                        "android/README.md", "android/STUDIO.md", "jogak/dashboard.html")}
     expected["android/AndroidManifest.xml"] = b'android:versionName="' + tag + b'"'
+    expected["android/setup/AndroidManifest.xml"] = expected["android/AndroidManifest.xml"]
     expected["pyproject.toml"] = b'version = "' + tag.replace(b"-alpha.", b"a") + b'"'
     for name, value in expected.items():
         if value not in files.get(name, b""):
