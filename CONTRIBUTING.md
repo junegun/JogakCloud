@@ -16,6 +16,8 @@ mkdir -p build
 python3 tools/build_zipapp.py ./build/jogak
 ```
 
+To test the optional [MCP integration](docs/AI.md#english), run `sh setup.sh --mcp` and `.venv/bin/python -I tools/check_mcp.py`. Installation downloads dependencies. The check starts two local stdio clients with an empty PATH and exercises both tool sets without a phone.
+
 For SSH tests, install Go 1.26+ and OpenSSH clients. The first run downloads pinned modules. The tests create temporary keys and listen on loopback.
 
 ```sh

@@ -37,6 +37,13 @@ jobs:
           python -m pip install --no-deps wheels/*.whl
           jogak --help
           python -c 'from importlib.resources import files; assert files("jogak").joinpath("dashboard.html").is_file()'
+      - name: Exercise setup and the optional MCP server without a phone
+        run: |
+          sh setup.sh --lang ko
+          .venv/bin/jogak --version
+          sh setup.sh --mcp
+          .venv/bin/python -m pip check
+          .venv/bin/python -I tools/check_mcp.py
   ssh:
     runs-on: ubuntu-24.04
     timeout-minutes: 10

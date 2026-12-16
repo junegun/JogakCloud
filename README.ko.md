@@ -4,7 +4,9 @@
 
 **루팅하지 않은 ARM64 안드로이드 폰에서 nginx, Redis, PostgreSQL, MySQL을 실행합니다.** 잠깐 쓸 Redis가 필요하면 컴퓨터에서 `jogak run redis`를 실행하세요. 다음 날에도 같은 DB를 쓰려면 Android 앱으로 시작하세요. 앱은 USB를 뽑아도 폰에서 동작합니다.
 
-**v2.0.0-alpha.3 · 소스 공개판**입니다. 개발과 테스트 데이터용이며 APK와 서버 실행 파일은 포함하지 않습니다.
+**v2.0.0-alpha.4 · 소스 공개판**입니다. 개발과 테스트 데이터용이며 APK와 서버 실행 파일은 포함하지 않습니다.
+
+**[처음 설치하기](docs/Quickstart.md#한국어) · [USB 없이 폰 단독으로 쓰기](docs/Phone-Setup.md#한국어) · [AI와 MCP 연결하기](docs/AI.md#한국어)**
 
 ![예시 데이터로 표시한 조각구름 대시보드와 실행 중인 네 서비스](docs/dashboard-ko.png)
 
@@ -20,33 +22,39 @@
 
 ## USB로 Redis 실행하기
 
-macOS나 Linux에서 Python 3.10 이상과 [ADB](https://developer.android.com/tools/releases/platform-tools)를 준비하세요. USB 디버깅을 승인한 ARM64 폰 한 대를 연결하세요. 응답을 확인하려면 컴퓨터에 `redis-cli`도 설치합니다. 저장소 최상위 폴더에서 실행하세요.
+macOS 또는 Linux에서 Python 3.10 이상과 [ADB](https://developer.android.com/tools/releases/platform-tools)를 준비하세요. 앱을 설치할 필요가 없습니다. [소스 ZIP](https://github.com/junegun/JogakCloud/releases/tag/v2.0.0-alpha.4)을 풀었다면 `setup.sh`가 있는 폴더에서 세 번째 줄부터 실행하세요.
 
 ```sh
-python3 -m venv .venv
-. .venv/bin/activate
-python -m pip install .
-adb devices -l
-jogak run redis
+git clone --depth 1 https://github.com/junegun/JogakCloud.git
+cd JogakCloud
+sh setup.sh --lang ko
 ```
 
-처음에는 Docker Hub에서 버전과 해시가 고정된 이미지 레이어를 받습니다. 준비가 끝나면 같은 폴더에서 터미널을 하나 더 여세요.
+ARM64 폰 한 대를 연결하고 USB 디버깅을 승인하세요. 아래 첫 명령으로 연결을 확인한 뒤 두 번째 명령을 실행하세요.
 
 ```sh
-. .venv/bin/activate
-jogak redis-cli PING
-# PONG
+.venv/bin/jogak doctor --device --lang ko
+.venv/bin/jogak run redis
 ```
 
-첫 터미널에서 Ctrl+C를 누르면 종료됩니다. [USB 가이드](docs/USB.md#한국어)에 다른 서비스의 준비물과 SQL 예시, 이미지 검사 방법을 정리했습니다.
+**`redis ready`와 `PONG`이 보이면 성공입니다.** 처음에는 Docker Hub에서 이미지를 내려받습니다. 실행 중에는 USB를 유지하세요. **Ctrl+C로 종료하면 임시 데이터가 삭제됩니다.** [연결 문제 해결](docs/Quickstart.md#한국어) · [다른 서비스 사용법](docs/USB.md#한국어)
+
+## AI에 설치를 도와달라고 하려면
+
+저장소를 읽을 수 있는 AI에 아래 문장을 붙여 넣으세요. [AGENTS.md](AGENTS.md)와 [llms.txt](llms.txt)에 명령과 문서 위치를 정리했습니다.
+
+> JogakCloud의 AGENTS.md를 읽고 내 컴퓨터에서 설치 준비 상태를 확인해 줘. USB로 Redis만 시험할 때와 폰에 데이터를 계속 보관할 때의 차이를 한국어로 알려 줘. 아직 폰 설정이나 데이터는 바꾸지 마.
+
+MCP를 쓰려면 `sh setup.sh --mcp --lang ko`로 설치한 뒤 [연결 안내](docs/AI.md#한국어)를 따르세요. 기본 모드에서는 컴퓨터 환경과 설치 가이드만 조회합니다.
 
 ## 폰에 데이터를 남기려면
 
-[APK를 직접 빌드](android/README.md#직접-빌드하기)해 설치하고 폰에서 한 번 엽니다. 암호화 백업, 재부팅 후 첫 잠금 해제 시 자동 시작, 웹 터미널, 파일 관리자와 Ubuntu·Debian·Alpine 셸을 사용할 수 있습니다.
+[APK를 직접 빌드](docs/Phone-Setup.md#한국어)해 설치하고 폰에서 한 번 엽니다. 암호화 백업, 재부팅 후 첫 잠금 해제 시 자동 시작, 웹 터미널, 파일 관리자와 Ubuntu·Debian·Alpine 셸을 사용할 수 있습니다.
 
 컴퓨터에서 OpenSSH를 준비하고 신뢰하는 사설 Wi-Fi에 폰과 함께 연결하세요. 첫 줄은 USB로 한 번만 실행합니다. 이후에는 USB 없이 저장한 Ed25519 키로 접속할 수 있습니다.
 
 ```sh
+. .venv/bin/activate
 jogak key pair
 jogak ssh --key
 jogak files

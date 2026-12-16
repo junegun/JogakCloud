@@ -1,5 +1,17 @@
 # JogakCloud · Release notes
 
+## v2.0.0-alpha.4 · Installation and AI guidance
+
+- [Install](docs/Quickstart.md#english) in a local virtual environment with `sh setup.sh`. Check computer prerequisites with `jogak doctor` or add `--device` to check one USB phone. Use `--json` for automation.
+- [Set up MCP](docs/AI.md#english) with `sh setup.sh --mcp`. The optional local server offers bilingual guides and read-only diagnostics. Device queries are opt-in. See [agent instructions](AGENTS.md) and [documentation index](llms.txt).
+- [Build and verify the phone app](docs/Phone-Setup.md#english) to keep data after disconnecting. The release contains source only. No phone update is required for the CLI setup tools.
+
+### 한국어
+
+- [처음 설치](docs/Quickstart.md#한국어)할 때 `sh setup.sh --lang ko`를 실행하세요. `jogak doctor`로 컴퓨터를 확인하고 `--device`를 붙이면 USB 폰도 검사합니다.
+- [선택 사항인 MCP 서버](docs/AI.md#한국어)는 한·영 안내와 읽기 전용 진단을 제공합니다. 기기 조회는 직접 켜야 합니다.
+- [폰 단독 설치와 확인](docs/Phone-Setup.md#한국어) 절차를 추가했습니다. 소스 전용 배포이며 CLI 설치 도우미는 폰 앱을 업데이트하지 않아도 사용할 수 있습니다.
+
 ## v2.0.0-alpha.3 · First public source candidate
 
 **For local development on ARM64 Android.** This source package contains the CLI, shared dashboard, Android app sources, tests, build recipes and benchmark data. Build your own signed APK. No prebuilt APK, service payload, OS image, private key or device backup is included.

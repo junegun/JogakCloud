@@ -9,6 +9,7 @@ JogakCloud is an experimental development tool. Use a dedicated device, trusted 
 | `jogak run`, `jogak dashboard` | Runs selected programs with ADB shell privileges. A digest checks bytes against a pin. It cannot make untrusted software safe. Stopping a temporary service deletes its data. |
 | Phone app, USB dashboard and owner SSH tunnel | Shells, tools and servers share one app identity. A shell can read and alter databases, credentials and application files. PRoot and workspace restrictions do not isolate a shell user. Treat a private URL like a password. |
 | Wi-Fi SSH on TCP 18222 | Pair one Ed25519 key on a trusted computer over authorized USB. The host key is pinned there. The CLI creates an unencrypted private key restricted to your OS account. Anyone with the key on the allowed network can use the owner dashboard, shell and SFTP. |
+| [Local MCP](docs/AI.md#english) | Setup guides and host checks by default. With `--device`, the client can check USB readiness and read the app's reported service states. Status uses a temporary loopback forward. Only trust clients that may receive these results. Keep generated configuration paths private. |
 | Optional LAN sharing | The HTTPS link grants service control to anyone who can use it on the allowed network. Verify the certificate fingerprint over a trusted channel. Direct service ports have separate controls and may carry plaintext. Avoid public Wi-Fi, router port forwarding and internet exposure. |
 
 Keep USB debugging limited to trusted computers. Keep `~/.config/jogak/keys`, `~/.cache/jogak`, `android/.local`, backup files and console URLs private. Commit no signing material. Losing the APK signing key prevents compatible updates signed with that identity.
@@ -23,6 +24,7 @@ Use **Security → Report a vulnerability** when private reporting is available 
 
 개발용 기기에서 신뢰하는 코드와 테스트 데이터만 사용하세요. 최신 소스 위주로 수정하며 운영 환경 지원이나 보안 업데이트 기간을 보장하지 않습니다.
 
+- [로컬 MCP](docs/AI.md#한국어)는 기본적으로 설치 안내와 컴퓨터 진단을 제공합니다. `--device`를 추가하면 USB 준비 상태와 앱 서비스 상태를 조회할 수 있습니다. 상태 확인 중에만 임시 로컬 포트를 사용합니다. 신뢰하는 클라이언트에서만 사용하고 설정 파일의 개인 경로는 공개하지 마세요.
 - USB 임시 실행은 ADB 셸 권한을 사용합니다. 이미지 해시가 맞더라도 실행할 코드를 신뢰할 수 있는지 별도로 확인하세요.
 - 서버와 터미널은 앱 권한을 공유합니다. SSH 소유자 키는 셸과 전체 대시보드 접근 권한을 줍니다. SFTP의 폴더 제한이나 PRoot로 셸 사용자를 격리할 수 없습니다.
 - TCP 18222의 Wi-Fi SSH와 일반 HTTPS 공유는 별도 기능입니다. HTTPS 링크 소유자도 서비스 시작과 종료가 가능합니다. 개별 서비스 포트에는 HTTPS가 적용되지 않습니다. 사설망에서만 사용하고 공유기에서 외부로 포트를 열지 마세요.

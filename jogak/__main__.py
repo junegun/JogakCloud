@@ -25,6 +25,13 @@ def parser() -> argparse.ArgumentParser:
     cli.add_argument("--model", help="require a matching Android model, e.g. SM-F731N")
     cli.add_argument("--cpu", type=int, help="optional CPU index for reproducible measurements")
     tasks = cli.add_subparsers(dest="task", required=True)
+    doctor = tasks.add_parser("doctor", help="check local USB prerequisites without starting a service")
+    doctor.add_argument("--device", action="store_true", help="check USB authorization and the ARM64 ABI with ADB")
+    doctor.add_argument("--json", action="store_true", help="print a redacted machine-readable report")
+    doctor.add_argument("--lang", choices=("en", "ko"), default="en", help="language for human-readable results")
+    mcp = tasks.add_parser("mcp", help="serve local setup guidance over stdio (optional MCP extra)")
+    mcp.add_argument("--device", action="store_true", help="also offer read-only USB and app status tools")
+    mcp.add_argument("--print-config", action="store_true", help="print JSON for a local MCP client and exit")
     check = tasks.add_parser("inspect", help="check an image and optionally resolve a binary without a phone")
     check.add_argument("image")
     check.add_argument("program", nargs="?")
@@ -62,6 +69,12 @@ def main(argv=None) -> int:
             signal.signal(sig, signal.default_int_handler)
     try:
         start = time.monotonic()
+        if args.task == "doctor":
+            from .doctor import main as doctor
+            return doctor(args)
+        if args.task == "mcp":
+            from .mcp_server import main as mcp
+            return mcp(args)
         if args.task == "windows":
             from .windows import main as windows
             return windows(args)

@@ -1,4 +1,4 @@
-# JogakCloud for Android · 2.0.0-alpha.3
+# JogakCloud for Android · 2.0.0-alpha.4
 
 [터미널과 앱 설치, SSH, 파일, Compose, 실험실](STUDIO.md#한국어) · [Shells, SSH, files, apps, Compose and the ARM64 lab](STUDIO.md#english)
 
@@ -155,9 +155,9 @@ Android-specific startup and data files are in `src/dev/jogak/cloud`. Services s
 
 ### Device checks
 
-**2026-12-16** · Physical device results below are from earlier private builds. The alpha.3 source release was checked on the build host only. The update check kept identical Linux distribution inputs. Export important files before changing distribution versions. The app does not migrate existing distribution trees to new sets of packaged ELF files.
+**2026-12-16** · Physical device results below are from earlier private builds. The alpha.4 APK was built and checked on the host using cached runtime packages. The alpha.4 MCP status check used the existing alpha.2 phone app. The update check kept identical Linux distribution inputs. Export important files before changing distribution versions. The app does not migrate existing distribution trees to new sets of packaged ELF files.
 
-아래 실기기 기록은 이전 비공개 버전의 결과입니다. alpha.3은 개발 컴퓨터에서 빌드와 테스트를 진행했습니다. 기존 Linux 이미지와 같은 버전으로 업데이트했을 때만 유지 여부를 확인했습니다. 배포판 버전을 변경하기 전에 작업 파일을 따로 보관하세요. 기존 설치의 실행 파일 연결을 새 버전으로 자동 변환하지 않습니다.
+아래 실기기 기록은 이전 비공개 버전의 결과입니다. alpha.4 APK는 개발 컴퓨터에서 캐시한 런타임으로 빌드하고 검사했습니다. alpha.4 MCP 상태 조회에는 폰에 설치된 기존 alpha.2 앱을 사용했습니다. 기존 Linux 이미지와 같은 버전으로 업데이트했을 때만 유지 여부를 확인했습니다. 배포판 버전을 변경하기 전에 작업 파일을 따로 보관하세요. 기존 설치의 실행 파일 연결을 새 버전으로 자동 변환하지 않습니다.
 
 - 2.0.0-alpha.2 · Galaxy Z Flip5, Android 15. The saved Ed25519 key survived an APK update. Wi-Fi SSH reached Android, Ubuntu, Debian and Alpine. Both SFTP and the browser file manager transferred and retrieved binary files byte for byte. QEMU initialized a paused x86-64 PC with no guest media. Windows Server and Notepad remain untested.
 - 2.0.0-alpha.1 · Galaxy Z Flip5, Android 15, Linux 5.15.153. Ubuntu 24.04.5 LTS, Debian 12 and Alpine 3.22.8 opened through key-paired USB SSH. Python 3.12.16, Node.js 24.24.0 and OpenJDK 17.0.19 each ran a program in the Android shell. Linux environments survived an APK update.

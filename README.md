@@ -4,7 +4,9 @@
 
 **Run nginx, Redis, PostgreSQL and MySQL on a spare ARM64 Android phone without root.** Start a disposable Redis instance from your laptop with `jogak run redis`, or build the Android app to keep your databases on the phone after you disconnect.
 
-**v2.0.0-alpha.3 · Source only.** Best for local development and test data. The Android app and CLI have different storage lifetimes. No APK or bundled server binaries are attached to this release.
+**v2.0.0-alpha.4 · Source only.** Best for local development and test data. The Android app and CLI have different storage lifetimes. No APK or bundled server binaries are attached to this release.
+
+**[First installation](docs/Quickstart.md#english) · [Phone setup without a permanent USB connection](docs/Phone-Setup.md#english) · [AI and MCP setup](docs/AI.md#english)**
 
 ![JogakCloud web dashboard with four running services and local addresses, using demo data](docs/dashboard-en.png)
 
@@ -20,33 +22,39 @@
 
 ## Try Redis over USB
 
-Use a macOS or Linux computer with Python 3.10+, [ADB](https://developer.android.com/tools/releases/platform-tools) on PATH and one trusted ARM64 Android phone authorized for USB debugging. Install `redis-cli` on the computer to run the PING check. Start in the repository root.
+Use macOS or Linux with Python 3.10+ and [ADB](https://developer.android.com/tools/releases/platform-tools) on PATH. No APK required. If you extracted the [source ZIP](https://github.com/junegun/JogakCloud/releases/tag/v2.0.0-alpha.4), start on line three in the folder containing `setup.sh`.
 
 ```sh
-python3 -m venv .venv
-. .venv/bin/activate
-python -m pip install .
-adb devices -l
-jogak run redis
+git clone --depth 1 https://github.com/junegun/JogakCloud.git
+cd JogakCloud
+sh setup.sh
 ```
 
-When the service reports ready, open a second terminal in the same directory.
+Connect one ARM64 phone and authorize USB debugging on your trusted computer. Run the second command after the check succeeds.
 
 ```sh
-. .venv/bin/activate
-jogak redis-cli PING
-# PONG
+.venv/bin/jogak doctor --device
+.venv/bin/jogak run redis
 ```
 
-The first run fetches pinned image layers from Docker Hub. Stop the service with Ctrl+C in the first terminal. See the [USB guide](docs/USB.md#english) for client requirements, SQL queries and image inspection.
+**Look for `redis ready` and `PONG`.** The first run downloads pinned layers from Docker Hub. Keep USB connected. **Ctrl+C stops Redis and deletes its temporary data.** [Troubleshooting](docs/Quickstart.md#english) · [More services](docs/USB.md#english)
+
+## Get help from an AI assistant
+
+Give a repository-aware assistant the following request. [AGENTS.md](AGENTS.md) and [llms.txt](llms.txt) point to the relevant commands and guides.
+
+> Read JogakCloud's AGENTS.md and check whether my computer is ready. Explain how a temporary USB Redis test differs from keeping data on the phone. Leave my phone settings and data unchanged.
+
+For MCP support, run `sh setup.sh --mcp` and follow the [client instructions](docs/AI.md#english). The default mode only offers host diagnostics and setup guidance.
 
 ## Keep data on the phone
 
-[Build the APK from source](android/README.md#build), install your signed build and open it once. The phone can run all four services on its own. The app offers encrypted service backups, optional startup after the first unlock, a web terminal, a workspace and Ubuntu, Debian and Alpine shells. Select **EN** or **한국어** in the dashboard.
+[Build the APK from source](docs/Phone-Setup.md#english), install your signed build and open it once. The phone can run all four services on its own. The app offers encrypted service backups, optional startup after the first unlock, a web terminal, a workspace and Ubuntu, Debian and Alpine shells. Select **EN** or **한국어** in the dashboard.
 
 For owner access on a trusted private Wi-Fi network, install OpenSSH on the computer. Run the first command once over authorized USB. The other commands use the saved Ed25519 key.
 
 ```sh
+. .venv/bin/activate
 jogak key pair
 jogak ssh --key
 jogak files

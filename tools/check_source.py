@@ -9,7 +9,7 @@ from urllib.parse import unquote
 ROOT = Path(__file__).resolve().parents[1]
 # Public sources and synthetic screenshots only. Extending this set is a review step.
 ALLOWED = re.compile(
-    r"(?:\.gitignore|LICENSE|pyproject\.toml|[A-Z_]+(?:\.ko)?\.md"
+    r"(?:\.gitignore|LICENSE|setup\.sh|llms\.txt|pyproject\.toml|[A-Z_]+(?:\.ko)?\.md"
     r"|\.github/(?:workflows/check\.yml|ISSUE_TEMPLATE/bug\.md|pull_request_template\.md)"
     r"|jogak/(?:[a-z_0-9]+\.py|dashboard\.html)"
     r"|docs/(?:[A-Za-z_-]+\.md|dashboard-(?:ko|en)\.png)"
@@ -29,7 +29,8 @@ SENSITIVE = re.compile(
     r"|(?:/Users/|/home/)[a-zA-Z0-9._-]+/(?:\.ssh|\.config|\.codex|PycharmProjects)/"
     r"|https?://(?:127\.0\.0\.1|localhost):[0-9]+/[a-f0-9]{64}/"
 )
-REQUIRED = {"LICENSE", "README.md", "README.ko.md", "SECURITY.md", "CHANGELOG.md",
+REQUIRED = {"setup.sh", "llms.txt", "AGENTS.md", "docs/Quickstart.md", "docs/Phone-Setup.md",
+            "docs/AI.md", "jogak/doctor.py", "jogak/mcp_server.py", "LICENSE", "README.md", "README.ko.md", "SECURITY.md", "CHANGELOG.md",
             "THIRD_PARTY_NOTICES.md", "android/AndroidManifest.xml", "pyproject.toml",
             "jogak/dashboard.html", "jogak/__init__.py", "android/ssh/go.sum"}
 
@@ -69,7 +70,7 @@ def validate(files: dict[str, bytes]) -> None:
         content = data.decode("utf-8")
         if "\x00" in content or SENSITIVE.search(content):
             raise ValueError(f"Review private material or binary data in {name}")
-        if name.endswith(".md"):
+        if name.endswith(".md") or name == "llms.txt":
             docs[name] = re.sub(r"^```.*?^```\s*$", "",
                                 content, flags=re.S | re.M)
     for name, body in docs.items():
