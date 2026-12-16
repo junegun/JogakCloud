@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" lang="ko" viewBox="0 0 864 608" width="864" height="608" role="img" aria-labelledby="title desc">
+<title id="title">Z 플립5의 Redis PING 처리량 · 초당 요청 수  ·  6회 중앙값</title>
+<desc id="desc">실행 방식 비교, 영속 저장 끔. JogakCloud USB 31,177, Termux PRoot 2,800, QEMU + Compose 603, QEMU + Docker 588. 동일한 클라이언트로 재시험, 영속 저장 끔. JogakCloud 재측정 19,013, 서버만 PRoot 4,134. 폰 앱 · USB 연결과 분리, 영속 저장 켬. USB 연결 24,097, 배터리 · USB 분리 26,111</desc>
+<style>@media (prefers-color-scheme:dark){rect[fill="#ffffff"]{fill:#121e31}[fill="#edf2f9"]{fill:#26364d}[fill="#d9e3f1"]{fill:#33465f}[fill="#eff5ff"]{fill:#1b2c45}[fill="#11294c"]{fill:#edf3ff}[fill="#506784"]{fill:#b7c8df}[fill="#295de2"]{fill:#7daaff}[fill="#677f9e"]{fill:#91a9cb}[fill="#087e78"]{fill:#49d8c2}[fill="#7158bc"]{fill:#c6aaff}}</style>
+<defs>
+<linearGradient id="sky"><stop stop-color="#10284f"/><stop offset="1" stop-color="#234fa9"/></linearGradient>
+<clipPath id="frame"><rect width="864" height="608" rx="15"/></clipPath>
+</defs>
+<g clip-path="url(#frame)" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,Apple SD Gothic Neo,Malgun Gothic,sans-serif" style="font-variant-numeric:tabular-nums">
+<rect width="864" height="608" fill="#ffffff"/>
+<path fill="url(#sky)" d="M0 0H864V94H0Z"/>
+<g transform="translate(768 22) scale(1.55)">
+<path fill="#9bc7ff" d="M1 13h5V8h6V3h15v5h5v5h6v11h-5v4H6v-4H1z"/>
+<path fill="#ecf6ff" d="M1 13h5V8h6V3h15v4H14v5H8v5H1z"/>
+<path fill="#18397a" d="M12 14h3v5h-3zm12 0h3v5h-3zm-7 6h5v2h-5z"/></g>
+<rect x="735" y="58" width="6" height="6" rx="1" fill="#83b5fb"/>
+<rect x="755" y="33" width="9" height="9" rx="1" fill="#83b5fb"/>
+<rect x="743" y="41" width="4" height="4" rx="1" fill="#83b5fb"/>
+<rect x="715" y="33" width="4" height="4" rx="1" fill="#83b5fb"/>
+<rect x="766" y="64" width="4" height="4" rx="1" fill="#83b5fb"/>
+<rect x="832" y="24" width="5" height="5" rx="1" fill="#83b5fb"/>
+<text x="28" y="42" font-size="28" font-weight="720" fill="#ffffff" text-anchor="start">Z 플립5의 Redis PING 처리량</text>
+<text x="28" y="70" font-size="16" font-weight="500" fill="#d0e3ff" text-anchor="start">초당 요청 수  ·  6회 중앙값  ·  Redis 8.0.4</text>
+<text x="28" y="129" font-size="19" font-weight="700" fill="#11294c" text-anchor="start">실행 방식 비교</text>
+<text x="836" y="129" font-size="15" font-weight="550" fill="#506784" text-anchor="end">영속 저장 끔</text>
+<rect x="232" y="151" width="498" height="16" rx="4" fill="#edf2f9"/>
+<rect x="232" y="151" width="485.194" height="16" rx="4" fill="#295de2"/>
+<text x="28" y="165" font-size="17" font-weight="600" fill="#11294c" text-anchor="start">JogakCloud USB</text>
+<text x="836" y="165" font-size="20" font-weight="700" fill="#295de2" text-anchor="end">31,177</text>
+<rect x="232" y="187" width="498" height="16" rx="4" fill="#edf2f9"/>
+<rect x="232" y="187" width="43.58" height="16" rx="4" fill="#677f9e"/>
+<text x="28" y="201" font-size="17" font-weight="500" fill="#11294c" text-anchor="start">Termux PRoot</text>
+<text x="836" y="201" font-size="20" font-weight="700" fill="#11294c" text-anchor="end">2,800</text>
+<rect x="232" y="223" width="498" height="16" rx="4" fill="#edf2f9"/>
+<rect x="232" y="223" width="9.384" height="16" rx="4" fill="#677f9e"/>
+<text x="28" y="237" font-size="17" font-weight="500" fill="#11294c" text-anchor="start">QEMU + Compose</text>
+<text x="836" y="237" font-size="20" font-weight="700" fill="#11294c" text-anchor="end">603</text>
+<rect x="232" y="259" width="498" height="16" rx="4" fill="#edf2f9"/>
+<rect x="232" y="259" width="9.15" height="16" rx="4" fill="#677f9e"/>
+<text x="28" y="273" font-size="17" font-weight="500" fill="#11294c" text-anchor="start">QEMU + Docker</text>
+<text x="836" y="273" font-size="20" font-weight="700" fill="#11294c" text-anchor="end">588</text>
+<rect x="28" y="298" width="808" height="1" rx="0" fill="#d9e3f1"/>
+<text x="28" y="333" font-size="19" font-weight="700" fill="#11294c" text-anchor="start">동일한 클라이언트로 재시험</text>
+<text x="836" y="333" font-size="15" font-weight="550" fill="#506784" text-anchor="end">영속 저장 끔</text>
+<rect x="232" y="355" width="498" height="16" rx="4" fill="#edf2f9"/>
+<rect x="232" y="355" width="295.882" height="16" rx="4" fill="#295de2"/>
+<text x="28" y="369" font-size="17" font-weight="600" fill="#11294c" text-anchor="start">JogakCloud 재측정</text>
+<text x="836" y="369" font-size="20" font-weight="700" fill="#295de2" text-anchor="end">19,013</text>
+<rect x="232" y="391" width="498" height="16" rx="4" fill="#edf2f9"/>
+<rect x="232" y="391" width="64.336" height="16" rx="4" fill="#677f9e"/>
+<text x="28" y="405" font-size="17" font-weight="500" fill="#11294c" text-anchor="start">서버만 PRoot</text>
+<text x="836" y="405" font-size="20" font-weight="700" fill="#11294c" text-anchor="end">4,134</text>
+<rect x="28" y="430" width="808" height="1" rx="0" fill="#d9e3f1"/>
+<text x="28" y="465" font-size="19" font-weight="700" fill="#11294c" text-anchor="start">폰 앱 · USB 연결과 분리</text>
+<text x="836" y="465" font-size="15" font-weight="550" fill="#506784" text-anchor="end">영속 저장 켬</text>
+<rect x="232" y="487" width="498" height="16" rx="4" fill="#edf2f9"/>
+<rect x="232" y="487" width="375.002" height="16" rx="4" fill="#087e78"/>
+<text x="28" y="501" font-size="17" font-weight="500" fill="#11294c" text-anchor="start">USB 연결</text>
+<text x="836" y="501" font-size="20" font-weight="700" fill="#087e78" text-anchor="end">24,097</text>
+<rect x="232" y="523" width="498" height="16" rx="4" fill="#edf2f9"/>
+<rect x="232" y="523" width="406.356" height="16" rx="4" fill="#087e78"/>
+<text x="28" y="537" font-size="17" font-weight="500" fill="#11294c" text-anchor="start">배터리 · USB 분리</text>
+<text x="836" y="537" font-size="20" font-weight="700" fill="#087e78" text-anchor="end">26,111</text>
+<rect x="0" y="562" width="864" height="46" rx="0" fill="#eff5ff"/>
+<text x="28" y="591" font-size="15" font-weight="500" fill="#506784" text-anchor="start">QEMU는 소프트웨어 에뮬레이션 사용   ·   Redis와 부하 생성기 모두 폰에서 실행</text>
+</g>
+<rect x=".5" y=".5" width="863" height="607" rx="15" fill="none" stroke="#7185a7" stroke-opacity=".25"/>
+</svg>

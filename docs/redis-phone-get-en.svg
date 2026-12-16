@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" lang="en" viewBox="0 0 864 608" width="864" height="608" role="img" aria-labelledby="title desc">
+<title id="title">Redis GET on Galaxy Z Flip5 · Requests/sec  ·  Median of 6 runs</title>
+<desc id="desc">Runtime comparison, Persistence off. JogakCloud USB 29,830, Termux PRoot 2,754, QEMU + Compose 585, QEMU + Docker 577. Same Android client, Persistence off. JogakCloud · Repeat 18,657, PRoot · Server only 4,129. App · Power source, Persistence on. USB connected 23,426, On battery 24,755</desc>
+<style>@media (prefers-color-scheme:dark){rect[fill="#ffffff"]{fill:#121e31}[fill="#edf2f9"]{fill:#26364d}[fill="#d9e3f1"]{fill:#33465f}[fill="#eff5ff"]{fill:#1b2c45}[fill="#11294c"]{fill:#edf3ff}[fill="#506784"]{fill:#b7c8df}[fill="#295de2"]{fill:#7daaff}[fill="#677f9e"]{fill:#91a9cb}[fill="#087e78"]{fill:#49d8c2}[fill="#7158bc"]{fill:#c6aaff}}</style>
+<defs>
+<linearGradient id="sky"><stop stop-color="#10284f"/><stop offset="1" stop-color="#234fa9"/></linearGradient>
+<clipPath id="frame"><rect width="864" height="608" rx="15"/></clipPath>
+</defs>
+<g clip-path="url(#frame)" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,Apple SD Gothic Neo,Malgun Gothic,sans-serif" style="font-variant-numeric:tabular-nums">
+<rect width="864" height="608" fill="#ffffff"/>
+<path fill="url(#sky)" d="M0 0H864V94H0Z"/>
+<g transform="translate(768 22) scale(1.55)">
+<path fill="#9bc7ff" d="M1 13h5V8h6V3h15v5h5v5h6v11h-5v4H6v-4H1z"/>
+<path fill="#ecf6ff" d="M1 13h5V8h6V3h15v4H14v5H8v5H1z"/>
+<path fill="#18397a" d="M12 14h3v5h-3zm12 0h3v5h-3zm-7 6h5v2h-5z"/></g>
+<rect x="735" y="58" width="6" height="6" rx="1" fill="#83b5fb"/>
+<rect x="755" y="33" width="9" height="9" rx="1" fill="#83b5fb"/>
+<rect x="743" y="41" width="4" height="4" rx="1" fill="#83b5fb"/>
+<rect x="715" y="33" width="4" height="4" rx="1" fill="#83b5fb"/>
+<rect x="766" y="64" width="4" height="4" rx="1" fill="#83b5fb"/>
+<rect x="832" y="24" width="5" height="5" rx="1" fill="#83b5fb"/>
+<text x="28" y="42" font-size="28" font-weight="720" fill="#ffffff" text-anchor="start">Redis GET on Galaxy Z Flip5</text>
+<text x="28" y="70" font-size="16" font-weight="500" fill="#d0e3ff" text-anchor="start">Requests/sec  ·  Median of 6 runs  ·  Redis 8.0.4</text>
+<text x="28" y="129" font-size="19" font-weight="700" fill="#11294c" text-anchor="start">Runtime comparison</text>
+<text x="836" y="129" font-size="15" font-weight="550" fill="#506784" text-anchor="end">Persistence off</text>
+<rect x="232" y="151" width="498" height="16" rx="4" fill="#edf2f9"/>
+<rect x="232" y="151" width="464.222" height="16" rx="4" fill="#295de2"/>
+<text x="28" y="165" font-size="17" font-weight="600" fill="#11294c" text-anchor="start">JogakCloud USB</text>
+<text x="836" y="165" font-size="20" font-weight="700" fill="#295de2" text-anchor="end">29,830</text>
+<rect x="232" y="187" width="498" height="16" rx="4" fill="#edf2f9"/>
+<rect x="232" y="187" width="42.867" height="16" rx="4" fill="#677f9e"/>
+<text x="28" y="201" font-size="17" font-weight="500" fill="#11294c" text-anchor="start">Termux PRoot</text>
+<text x="836" y="201" font-size="20" font-weight="700" fill="#11294c" text-anchor="end">2,754</text>
+<rect x="232" y="223" width="498" height="16" rx="4" fill="#edf2f9"/>
+<rect x="232" y="223" width="9.101" height="16" rx="4" fill="#677f9e"/>
+<text x="28" y="237" font-size="17" font-weight="500" fill="#11294c" text-anchor="start">QEMU + Compose</text>
+<text x="836" y="237" font-size="20" font-weight="700" fill="#11294c" text-anchor="end">585</text>
+<rect x="232" y="259" width="498" height="16" rx="4" fill="#edf2f9"/>
+<rect x="232" y="259" width="8.986" height="16" rx="4" fill="#677f9e"/>
+<text x="28" y="273" font-size="17" font-weight="500" fill="#11294c" text-anchor="start">QEMU + Docker</text>
+<text x="836" y="273" font-size="20" font-weight="700" fill="#11294c" text-anchor="end">577</text>
+<rect x="28" y="298" width="808" height="1" rx="0" fill="#d9e3f1"/>
+<text x="28" y="333" font-size="19" font-weight="700" fill="#11294c" text-anchor="start">Same Android client</text>
+<text x="836" y="333" font-size="15" font-weight="550" fill="#506784" text-anchor="end">Persistence off</text>
+<rect x="232" y="355" width="498" height="16" rx="4" fill="#edf2f9"/>
+<rect x="232" y="355" width="290.349" height="16" rx="4" fill="#295de2"/>
+<text x="28" y="369" font-size="17" font-weight="600" fill="#11294c" text-anchor="start">JogakCloud · Repeat</text>
+<text x="836" y="369" font-size="20" font-weight="700" fill="#295de2" text-anchor="end">18,657</text>
+<rect x="232" y="391" width="498" height="16" rx="4" fill="#edf2f9"/>
+<rect x="232" y="391" width="64.255" height="16" rx="4" fill="#677f9e"/>
+<text x="28" y="405" font-size="17" font-weight="500" fill="#11294c" text-anchor="start">PRoot · Server only</text>
+<text x="836" y="405" font-size="20" font-weight="700" fill="#11294c" text-anchor="end">4,129</text>
+<rect x="28" y="430" width="808" height="1" rx="0" fill="#d9e3f1"/>
+<text x="28" y="465" font-size="19" font-weight="700" fill="#11294c" text-anchor="start">App · Power source</text>
+<text x="836" y="465" font-size="15" font-weight="550" fill="#506784" text-anchor="end">Persistence on</text>
+<rect x="232" y="487" width="498" height="16" rx="4" fill="#edf2f9"/>
+<rect x="232" y="487" width="364.559" height="16" rx="4" fill="#087e78"/>
+<text x="28" y="501" font-size="17" font-weight="500" fill="#11294c" text-anchor="start">USB connected</text>
+<text x="836" y="501" font-size="20" font-weight="700" fill="#087e78" text-anchor="end">23,426</text>
+<rect x="232" y="523" width="498" height="16" rx="4" fill="#edf2f9"/>
+<rect x="232" y="523" width="385.248" height="16" rx="4" fill="#087e78"/>
+<text x="28" y="537" font-size="17" font-weight="500" fill="#11294c" text-anchor="start">On battery</text>
+<text x="836" y="537" font-size="20" font-weight="700" fill="#087e78" text-anchor="end">24,755</text>
+<rect x="0" y="562" width="864" height="46" rx="0" fill="#eff5ff"/>
+<text x="28" y="591" font-size="15" font-weight="500" fill="#506784" text-anchor="start">QEMU used software emulation   ·   The client and Redis ran on the phone.</text>
+</g>
+<rect x=".5" y=".5" width="863" height="607" rx="15" fill="none" stroke="#7185a7" stroke-opacity=".25"/>
+</svg>

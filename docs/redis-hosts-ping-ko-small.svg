@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" lang="ko" viewBox="0 0 392 408" width="392" height="408" role="img" aria-labelledby="title desc">
+<title id="title">기기별 Redis PING 처리량 · 초당 요청 수  ·  6회 중앙값</title>
+<desc id="desc">기기별 참고값, 영속 저장 끔. Mac M4 · Docker Compose 120,499, Mac M4 · Docker Desktop 113,695, AWS EC2 · t4g.medium 42,735, Z 플립5 · 첫 측정 31,177, Z 플립5 · 재측정 19,013</desc>
+<style>@media (prefers-color-scheme:dark){rect[fill="#ffffff"]{fill:#121e31}[fill="#edf2f9"]{fill:#26364d}[fill="#d9e3f1"]{fill:#33465f}[fill="#eff5ff"]{fill:#1b2c45}[fill="#11294c"]{fill:#edf3ff}[fill="#506784"]{fill:#b7c8df}[fill="#295de2"]{fill:#7daaff}[fill="#677f9e"]{fill:#91a9cb}[fill="#087e78"]{fill:#49d8c2}[fill="#7158bc"]{fill:#c6aaff}}</style>
+<defs>
+<linearGradient id="sky"><stop stop-color="#10284f"/><stop offset="1" stop-color="#234fa9"/></linearGradient>
+<clipPath id="frame"><rect width="392" height="408" rx="15"/></clipPath>
+</defs>
+<g clip-path="url(#frame)" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,Apple SD Gothic Neo,Malgun Gothic,sans-serif" style="font-variant-numeric:tabular-nums">
+<rect width="392" height="408" fill="#ffffff"/>
+<path fill="url(#sky)" d="M0 0H392V80H0Z"/>
+<g transform="translate(332 23) scale(1.05)">
+<path fill="#9bc7ff" d="M1 13h5V8h6V3h15v5h5v5h6v11h-5v4H6v-4H1z"/>
+<path fill="#ecf6ff" d="M1 13h5V8h6V3h15v4H14v5H8v5H1z"/>
+<path fill="#18397a" d="M12 14h3v5h-3zm12 0h3v5h-3zm-7 6h5v2h-5z"/></g>
+<text x="18" y="34" font-size="21" font-weight="720" fill="#ffffff" text-anchor="start">기기별 Redis PING 처리량</text>
+<text x="18" y="58" font-size="13" font-weight="500" fill="#d0e3ff" text-anchor="start">초당 요청 수  ·  6회 중앙값  ·  기기 내부 TCP</text>
+<text x="18" y="108" font-size="16" font-weight="700" fill="#11294c" text-anchor="start">기기별 참고값</text>
+<text x="374" y="108" font-size="13" font-weight="550" fill="#506784" text-anchor="end">영속 저장 끔</text>
+<rect x="18" y="144" width="356" height="9" rx="4" fill="#edf2f9"/>
+<rect x="18" y="144" width="343.182" height="9" rx="4" fill="#677f9e"/>
+<text x="18" y="136" font-size="15" font-weight="500" fill="#11294c" text-anchor="start">Mac M4 · Docker Compose</text>
+<text x="374" y="136" font-size="17" font-weight="700" fill="#11294c" text-anchor="end">120,499</text>
+<rect x="18" y="186" width="356" height="9" rx="4" fill="#edf2f9"/>
+<rect x="18" y="186" width="323.804" height="9" rx="4" fill="#677f9e"/>
+<text x="18" y="178" font-size="15" font-weight="500" fill="#11294c" text-anchor="start">Mac M4 · Docker Desktop</text>
+<text x="374" y="178" font-size="17" font-weight="700" fill="#11294c" text-anchor="end">113,695</text>
+<rect x="18" y="228" width="356" height="9" rx="4" fill="#edf2f9"/>
+<rect x="18" y="228" width="121.709" height="9" rx="4" fill="#7158bc"/>
+<text x="18" y="220" font-size="15" font-weight="500" fill="#11294c" text-anchor="start">AWS EC2 · t4g.medium</text>
+<text x="374" y="220" font-size="17" font-weight="700" fill="#7158bc" text-anchor="end">42,735</text>
+<rect x="18" y="270" width="356" height="9" rx="4" fill="#edf2f9"/>
+<rect x="18" y="270" width="88.793" height="9" rx="4" fill="#295de2"/>
+<text x="18" y="262" font-size="15" font-weight="600" fill="#11294c" text-anchor="start">Z 플립5 · 첫 측정</text>
+<text x="374" y="262" font-size="17" font-weight="700" fill="#295de2" text-anchor="end">31,177</text>
+<rect x="18" y="312" width="356" height="9" rx="4" fill="#edf2f9"/>
+<rect x="18" y="312" width="54.148" height="9" rx="4" fill="#295de2"/>
+<text x="18" y="304" font-size="15" font-weight="600" fill="#11294c" text-anchor="start">Z 플립5 · 재측정</text>
+<text x="374" y="304" font-size="17" font-weight="700" fill="#295de2" text-anchor="end">19,013</text>
+<rect x="0" y="344" width="392" height="64" rx="0" fill="#eff5ff"/>
+<text x="18" y="368" font-size="13" font-weight="500" fill="#506784" text-anchor="start">EC2는 2 vCPU 중 하나에서 Redis 6.0.16 실행</text>
+<text x="18" y="387" font-size="13" font-weight="500" fill="#506784" text-anchor="start">Mac과 폰은 Redis 8.0.4 사용</text>
+</g>
+<rect x=".5" y=".5" width="391" height="407" rx="15" fill="none" stroke="#7185a7" stroke-opacity=".25"/>
+</svg>

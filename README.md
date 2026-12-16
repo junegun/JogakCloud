@@ -1,16 +1,34 @@
 # JogakCloud ☁️
 
-[한국어](README.ko.md) · [Compare tools](COMPARISON.md#english) · [Build the app](android/README.md#build) · [Security](SECURITY.md) · [Release notes](CHANGELOG.md)
+[한국어](README.ko.md) · **[Quickstart](docs/Quickstart.md#english)** · [Phone setup](docs/Phone-Setup.md#english) · [AI and MCP](docs/AI.md#english) · [EC2 and Mac comparison](#what-has-been-measured)
 
-**Run nginx, Redis, PostgreSQL and MySQL on a spare ARM64 Android phone without root.** Start a disposable Redis instance from your laptop with `jogak run redis`, or build the Android app to keep your databases on the phone after you disconnect.
+**Run nginx, Redis, PostgreSQL and MySQL on an unrooted ARM64 Android phone.** Try a temporary database over USB or use the phone app to keep your data and run unplugged.
 
-**v2.0.0-alpha.4 · Source only.** Best for local development and test data. The Android app and CLI have different storage lifetimes. No APK or bundled server binaries are attached to this release.
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/redis-phone-get-en-small.svg">
+  <img width="100%" src="docs/redis-phone-get-en.svg" alt="Redis GET on Galaxy Z Flip5 · Requests/sec  ·  Median of 6 runs. Runtime comparison, Persistence off. JogakCloud USB 29,830, Termux PRoot 2,754, QEMU + Compose 585, QEMU + Docker 577. Same Android client, Persistence off. JogakCloud · Repeat 18,657, PRoot · Server only 4,129. App · Power source, Persistence on. USB connected 23,426, On battery 24,755">
+</picture>
 
-**[First installation](docs/Quickstart.md#english) · [Phone setup without a permanent USB connection](docs/Phone-Setup.md#english) · [AI and MCP setup](docs/AI.md#english)**
+**24,755 reads per second on battery.** The same Redis process with persistence enabled handled 23,426 reads per second with USB connected. The ranges overlapped in this single sequence, so the difference cannot be attributed to power alone.
 
-![JogakCloud web dashboard with four running services and local addresses, using demo data](docs/dashboard-en.png)
+[Method and samples](benchmarks/RESULTS.md#english) · [USB disconnect test](benchmarks/RESULTS.md#battery-test-with-usb-disconnected) · [Compare tools](COMPARISON.md#english)
 
-*The phone-hosted dashboard, shown through the USB viewer with sample data.*
+<details>
+<summary><strong>Compare SET and PING on the phone</strong></summary>
+
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/redis-phone-set-en-small.svg">
+  <img width="100%" src="docs/redis-phone-set-en.svg" alt="Redis SET on Galaxy Z Flip5 · Requests/sec  ·  Median of 6 runs. Runtime comparison, Persistence off. JogakCloud USB 29,448, Termux PRoot 2,802, QEMU + Compose 588, QEMU + Docker 567. Same Android client, Persistence off. JogakCloud · Repeat 18,383, PRoot · Server only 4,102. App · Power source, Persistence on. USB connected 18,706, On battery 19,771">
+</picture>
+
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/redis-phone-ping-en-small.svg">
+  <img width="100%" src="docs/redis-phone-ping-en.svg" alt="Redis PING on Galaxy Z Flip5 · Requests/sec  ·  Median of 6 runs. Runtime comparison, Persistence off. JogakCloud USB 31,177, Termux PRoot 2,800, QEMU + Compose 603, QEMU + Docker 588. Same Android client, Persistence off. JogakCloud · Repeat 19,013, PRoot · Server only 4,134. App · Power source, Persistence on. USB connected 24,097, On battery 26,111">
+</picture>
+
+</details>
+
+**v2.0.0-alpha.4 · Source only.** For development and test data. Build the APK locally. [Changes](CHANGELOG.md) · [Security](SECURITY.md)
 
 ## Pick a workflow
 
@@ -49,6 +67,10 @@ For MCP support, run `sh setup.sh --mcp` and follow the [client instructions](do
 
 ## Keep data on the phone
 
+![JogakCloud web dashboard with four running services and local addresses, using demo data](docs/dashboard-en.png)
+
+*The phone-hosted dashboard, shown through the USB viewer with sample data.*
+
 [Build the APK from source](docs/Phone-Setup.md#english), install your signed build and open it once. The phone can run all four services on its own. The app offers encrypted service backups, optional startup after the first unlock, a web terminal, a workspace and Ubuntu, Debian and Alpine shells. Select **EN** or **한국어** in the dashboard.
 
 For owner access on a trusted private Wi-Fi network, install OpenSSH on the computer. Run the first command once over authorized USB. The other commands use the saved Ed25519 key.
@@ -71,15 +93,33 @@ The four service profiles use selected Linux ARM64 executables and libraries fro
 
 ## What has been measured?
 
-Both Redis and its load generator ran on the Galaxy Z Flip5. USB carried setup commands and results. Requests stayed on the phone. We measured battery operation separately with persistence enabled.
+Each device ran both Redis and its load generator. **Mac and EC2 provide context.** The Mac used one Docker Desktop CPU. The EC2 test shared one of two vCPUs with other work. Redis versions and load differed, so these measurements cannot rank the devices' overall performance.
 
-The temporary CLI delivered **29,830 Redis GET/s** in the main set and **18,657 GET/s** in a later direct control. With the same Redis 8.0.4 build and the load generator running alongside the server, Termux PRoot delivered 2,754 GET/s and Docker inside a software-emulated ARM64 guest delivered 577 GET/s. These short loopback tests include client execution costs. They do not establish native Docker overhead or persistent app performance.
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/redis-hosts-get-en-small.svg">
+  <img width="100%" src="docs/redis-hosts-get-en.svg" alt="Redis GET across devices · Requests/sec  ·  Median of 6 runs. Reference measurements, Persistence off. Mac M4 · Docker Compose 113,695, Mac M4 · Docker Desktop 113,636, AWS EC2 · t4g.medium 41,842, Z Flip5 · First set 29,830, Z Flip5 · Repeat 18,657">
+</picture>
 
-**USB disconnect test.** A separate instance of the app’s packaged Redis with persistence enabled measured 23,426 GET/s while plugged in and **24,755 GET/s on battery**. Wi-Fi SSH and the app’s nginx health endpoint remained accessible. [Test conditions and limits](benchmarks/RESULTS.md#battery-test-with-usb-disconnected)
+<details>
+<summary><strong>Compare SET and PING across devices</strong></summary>
 
-For context, a separate **AWS EC2 t4g.medium** test measured **41,842 GET/s** with Redis 6.0.16 on one of two vCPUs. Redis versions and background loads differed.
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/redis-hosts-set-en-small.svg">
+  <img width="100%" src="docs/redis-hosts-set-en.svg" alt="Redis SET across devices · Requests/sec  ·  Median of 6 runs. Reference measurements, Persistence off. Mac M4 · Docker Compose 113,636, Mac M4 · Docker Desktop 113,636, AWS EC2 · t4g.medium 41,842, Z Flip5 · First set 29,448, Z Flip5 · Repeat 18,383">
+</picture>
 
-[Full results, Compose timings, EC2 and Mac comparisons](benchmarks/RESULTS.md#english) · [Compare tools](COMPARISON.md#english) · [Device test history](android/README.md#device-checks) · [Earlier Redis results](benchmarks/README.md#english)
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/redis-hosts-ping-en-small.svg">
+  <img width="100%" src="docs/redis-hosts-ping-en.svg" alt="Redis PING across devices · Requests/sec  ·  Median of 6 runs. Reference measurements, Persistence off. Mac M4 · Docker Compose 120,499, Mac M4 · Docker Desktop 113,695, AWS EC2 · t4g.medium 42,735, Z Flip5 · First set 31,177, Z Flip5 · Repeat 19,013">
+</picture>
+
+</details>
+
+- **Runtimes.** JogakCloud USB measured 29,830 GET/s in the first set and 18,657 GET/s after the VM tests. Both the client and server ran inside PRoot in the first comparison and inside QEMU for Docker and Compose. The QEMU results include software emulation and cannot estimate native Docker overhead.
+- **Same Android client.** Keeping the load generator on Android gave 18,657 GET/s for direct execution and 4,129 GET/s when only the server used PRoot.
+- **Power test.** The alpha.2 app's packaged Redis ran separately with AOF synced every second. Wi-Fi SSH and the app's nginx health endpoint remained accessible while unplugged. The chart measures phone-local TCP throughput.
+
+[Throughput, latency and method](benchmarks/RESULTS.md#english) · [Power test CSV](benchmarks/usb-power.csv) · [Device checks](android/README.md#device-checks) · [Earlier measurements](benchmarks/README.md#english)
 
 ## Contribute
 

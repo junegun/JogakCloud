@@ -13,6 +13,8 @@ ALLOWED = re.compile(
     r"|\.github/(?:workflows/check\.yml|ISSUE_TEMPLATE/bug\.md|pull_request_template\.md)"
     r"|jogak/(?:[a-z_0-9]+\.py|dashboard\.html)"
     r"|docs/(?:[A-Za-z_-]+\.md|dashboard-(?:ko|en)\.png)"
+    r"|docs/redis-(?:phone|hosts)-(?:get|set|ping)-(?:ko|en)(?:-small)?\.svg"
+    r"|benchmarks/charts\.py"
     r"|tools/(?:[a-z_]+\.py|JogakCloud (?:Dashboard|Files|Phone)\.command)"
     r"|tests/test_[a-z_0-9]+\.py"
     r"|benchmarks/(?:RESULTS\.md|compare\.py|phone_proot\.py|mac_docker\.py|mac-docker\.json|usb-power\.csv|phone-(?:proot|server|vm)\.json)"

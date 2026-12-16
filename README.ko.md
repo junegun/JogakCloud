@@ -1,16 +1,34 @@
 # JogakCloud · 조각구름 ☁️
 
-[English](README.md) · [유사 프로젝트 비교](COMPARISON.md#한국어) · [Android 빌드](android/README.md#직접-빌드하기) · [보안 안내](SECURITY.md#한국어) · [변경 기록](CHANGELOG.md)
+[English](README.md) · **[빠른 시작](docs/Quickstart.md#한국어)** · [폰 설치](docs/Phone-Setup.md#한국어) · [AI · MCP](docs/AI.md#한국어) · [EC2 · Mac 비교](#성능은-어느-정도인가요)
 
-**루팅하지 않은 ARM64 안드로이드 폰에서 nginx, Redis, PostgreSQL, MySQL을 실행합니다.** 잠깐 쓸 Redis가 필요하면 컴퓨터에서 `jogak run redis`를 실행하세요. 다음 날에도 같은 DB를 쓰려면 Android 앱으로 시작하세요. 앱은 USB를 뽑아도 폰에서 동작합니다.
+**루팅 없이 ARM64 안드로이드 폰에서 nginx, Redis, PostgreSQL, MySQL을 실행하세요.** USB로 잠깐 테스트하거나, 앱에 데이터를 보관하고 케이블을 뽑은 뒤에도 쓸 수 있습니다.
 
-**v2.0.0-alpha.4 · 소스 공개판**입니다. 개발과 테스트 데이터용이며 APK와 서버 실행 파일은 포함하지 않습니다.
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/redis-phone-get-ko-small.svg">
+  <img width="100%" src="docs/redis-phone-get-ko.svg" alt="Z 플립5의 Redis GET 처리량 · 초당 요청 수  ·  6회 중앙값. 실행 방식 비교, 영속 저장 끔. JogakCloud USB 29,830, Termux PRoot 2,754, QEMU + Compose 585, QEMU + Docker 577. 동일한 클라이언트로 재시험, 영속 저장 끔. JogakCloud 재측정 18,657, 서버만 PRoot 4,129. 폰 앱 · USB 연결과 분리, 영속 저장 켬. USB 연결 23,426, 배터리 · USB 분리 24,755">
+</picture>
 
-**[처음 설치하기](docs/Quickstart.md#한국어) · [USB 없이 폰 단독으로 쓰기](docs/Phone-Setup.md#한국어) · [AI와 MCP 연결하기](docs/AI.md#한국어)**
+영속 저장을 켠 Redis의 읽기 처리량은 USB를 연결했을 때 초당 23,426건, **케이블을 뽑았을 때 초당 24,755건**이었습니다. 두 구간의 측정 범위가 겹쳐 전원만으로 차이를 설명하기는 어렵습니다.
 
-![예시 데이터로 표시한 조각구름 대시보드와 실행 중인 네 서비스](docs/dashboard-ko.png)
+[시험 조건과 원자료](benchmarks/RESULTS.md#한국어) · [USB 분리 시험](benchmarks/RESULTS.md#usb-분리-실측) · [유사 프로젝트 비교](COMPARISON.md#한국어)
 
-*폰에서 제공하는 대시보드를 USB로 연결한 예시 화면입니다. 상태 수치는 설명용입니다.*
+<details>
+<summary><strong>Z 플립5의 SET · PING 그래프 보기</strong></summary>
+
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/redis-phone-set-ko-small.svg">
+  <img width="100%" src="docs/redis-phone-set-ko.svg" alt="Z 플립5의 Redis SET 처리량 · 초당 요청 수  ·  6회 중앙값. 실행 방식 비교, 영속 저장 끔. JogakCloud USB 29,448, Termux PRoot 2,802, QEMU + Compose 588, QEMU + Docker 567. 동일한 클라이언트로 재시험, 영속 저장 끔. JogakCloud 재측정 18,383, 서버만 PRoot 4,102. 폰 앱 · USB 연결과 분리, 영속 저장 켬. USB 연결 18,706, 배터리 · USB 분리 19,771">
+</picture>
+
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/redis-phone-ping-ko-small.svg">
+  <img width="100%" src="docs/redis-phone-ping-ko.svg" alt="Z 플립5의 Redis PING 처리량 · 초당 요청 수  ·  6회 중앙값. 실행 방식 비교, 영속 저장 끔. JogakCloud USB 31,177, Termux PRoot 2,800, QEMU + Compose 603, QEMU + Docker 588. 동일한 클라이언트로 재시험, 영속 저장 끔. JogakCloud 재측정 19,013, 서버만 PRoot 4,134. 폰 앱 · USB 연결과 분리, 영속 저장 켬. USB 연결 24,097, 배터리 · USB 분리 26,111">
+</picture>
+
+</details>
+
+**v2.0.0-alpha.4 · 소스 전용**　개발과 테스트용입니다. APK는 직접 빌드합니다. [변경 기록](CHANGELOG.md) · [보안 안내](SECURITY.md#한국어)
 
 ## 데이터를 어디에 둘지 먼저 정하세요
 
@@ -49,6 +67,10 @@ MCP를 쓰려면 `sh setup.sh --mcp --lang ko`로 설치한 뒤 [연결 안내](
 
 ## 폰에 데이터를 남기려면
 
+![예시 데이터로 표시한 조각구름 대시보드와 실행 중인 네 서비스](docs/dashboard-ko.png)
+
+*폰에서 제공하는 대시보드를 USB로 연결한 예시 화면입니다. 상태 수치는 설명용입니다.*
+
 [APK를 직접 빌드](docs/Phone-Setup.md#한국어)해 설치하고 폰에서 한 번 엽니다. 암호화 백업, 재부팅 후 첫 잠금 해제 시 자동 시작, 웹 터미널, 파일 관리자와 Ubuntu·Debian·Alpine 셸을 사용할 수 있습니다.
 
 컴퓨터에서 OpenSSH를 준비하고 신뢰하는 사설 Wi-Fi에 폰과 함께 연결하세요. 첫 줄은 USB로 한 번만 실행합니다. 이후에는 USB 없이 저장한 Ed25519 키로 접속할 수 있습니다.
@@ -71,15 +93,33 @@ jogak sftp
 
 ## 성능은 어느 정도인가요?
 
-Z 플립5에서 Redis 8.0.4와 부하 생성기를 함께 실행했습니다. USB는 준비와 결과 수집에 썼고 요청은 폰 내부에서 처리했습니다. 케이블을 뺀 뒤에는 앱의 저장 설정으로 별도 측정했습니다.
+각 기기 안에서 Redis와 부하 생성기를 함께 실행했습니다. **Mac과 EC2는 참고용**입니다. Mac은 Docker Desktop의 CPU 하나를 썼고 EC2는 2 vCPU 중 하나에서 다른 작업과 함께 측정했습니다. Redis 버전과 부하가 달라 기기 전체의 성능 순위로 해석하기 어렵습니다.
 
-**JogakCloud USB 임시 실행은 첫 세트에서 초당 29,830건, 나중에 반복한 대조 시험에서 18,657건**이었습니다. 첫 세트에서 Termux의 PRoot는 2,754건, QEMU 소프트웨어 가상 머신 안의 Docker는 577건이었습니다. 각 환경에서 함께 실행한 부하 생성기 비용이 포함된 단기 시험입니다. 이 결과로 일반 Linux의 Docker 비용이나 폰의 영속 앱 성능을 추정할 수 없습니다.
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/redis-hosts-get-ko-small.svg">
+  <img width="100%" src="docs/redis-hosts-get-ko.svg" alt="기기별 Redis GET 처리량 · 초당 요청 수  ·  6회 중앙값. 기기별 참고값, 영속 저장 끔. Mac M4 · Docker Compose 113,695, Mac M4 · Docker Desktop 113,636, AWS EC2 · t4g.medium 41,842, Z 플립5 · 첫 측정 29,830, Z 플립5 · 재측정 18,657">
+</picture>
 
-**USB 분리 시험**에서는 앱에 포함된 Redis의 영속 저장을 켜고 별도 폴더를 사용했습니다. 연결 시 GET 중앙값은 초당 23,426건, 케이블을 뺀 상태에서는 **초당 24,755건**이었습니다. 분리 중 Wi-Fi SSH로 접속해 앱의 nginx 응답도 확인했습니다. [분리 시험 조건과 한계](benchmarks/RESULTS.md#usb-분리-실측)
+<details>
+<summary><strong>EC2 · Mac · Z 플립5의 SET과 PING 그래프 보기</strong></summary>
 
-참고로 **AWS EC2 t4g.medium**에서 2 vCPU 중 하나에 Redis 6.0.16과 부하 생성기를 고정해 측정한 GET 중앙값은 **초당 41,842건**이었습니다. 폰과 Redis 버전 및 백그라운드 부하가 다릅니다.
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/redis-hosts-set-ko-small.svg">
+  <img width="100%" src="docs/redis-hosts-set-ko.svg" alt="기기별 Redis SET 처리량 · 초당 요청 수  ·  6회 중앙값. 기기별 참고값, 영속 저장 끔. Mac M4 · Docker Compose 113,636, Mac M4 · Docker Desktop 113,636, AWS EC2 · t4g.medium 41,842, Z 플립5 · 첫 측정 29,448, Z 플립5 · 재측정 18,383">
+</picture>
 
-[전체 실측과 Compose 기동 시간, EC2 및 Mac 비교](benchmarks/RESULTS.md#한국어) · [유사 프로젝트 비교](COMPARISON.md#한국어) · [실기기 검증 기록](android/README.md#device-checks) · [이전 Redis 측정](benchmarks/README.md)
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/redis-hosts-ping-ko-small.svg">
+  <img width="100%" src="docs/redis-hosts-ping-ko.svg" alt="기기별 Redis PING 처리량 · 초당 요청 수  ·  6회 중앙값. 기기별 참고값, 영속 저장 끔. Mac M4 · Docker Compose 120,499, Mac M4 · Docker Desktop 113,695, AWS EC2 · t4g.medium 42,735, Z 플립5 · 첫 측정 31,177, Z 플립5 · 재측정 19,013">
+</picture>
+
+</details>
+
+- **실행 방식**　Z 플립5의 JogakCloud USB는 첫 측정에서 초당 29,830건, 가상 머신 시험 후 재측정에서 18,657건이었습니다. PRoot 첫 측정과 QEMU에서는 요청을 보내는 프로그램도 같은 환경에서 실행했습니다. QEMU의 소프트웨어 에뮬레이션 비용이 포함돼 일반 Linux의 Docker 성능과 다를 수 있습니다.
+- **같은 클라이언트로 재시험**　요청을 보내는 프로그램을 두 경우 모두 Android에서 직접 실행했습니다. Redis를 직접 실행했을 때 18,657건, 서버만 PRoot에서 실행했을 때 4,129건이었습니다.
+- **USB 분리 시험**　alpha.2 앱에 포함된 Redis만 별도 폴더에서 실행하고 쓰기 로그를 매초 동기화했습니다. USB가 빠진 동안 Wi-Fi SSH로 접속해 nginx 응답을 확인했습니다. 그래프는 폰 내부 TCP 처리량입니다.
+
+[처리량·지연 시간과 측정 방법](benchmarks/RESULTS.md#한국어) · [USB 분리 시험 CSV](benchmarks/usb-power.csv) · [실기기 기록](android/README.md#device-checks) · [이전 측정](benchmarks/README.md)
 
 ## 참여와 라이선스
 

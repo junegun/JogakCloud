@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" lang="ko" viewBox="0 0 864 380" width="864" height="380" role="img" aria-labelledby="title desc">
+<title id="title">기기별 Redis PING 처리량 · 초당 요청 수  ·  6회 중앙값</title>
+<desc id="desc">기기별 참고값, 영속 저장 끔. Mac M4 · Docker Compose 120,499, Mac M4 · Docker Desktop 113,695, AWS EC2 · t4g.medium 42,735, Z 플립5 · 첫 측정 31,177, Z 플립5 · 재측정 19,013</desc>
+<style>@media (prefers-color-scheme:dark){rect[fill="#ffffff"]{fill:#121e31}[fill="#edf2f9"]{fill:#26364d}[fill="#d9e3f1"]{fill:#33465f}[fill="#eff5ff"]{fill:#1b2c45}[fill="#11294c"]{fill:#edf3ff}[fill="#506784"]{fill:#b7c8df}[fill="#295de2"]{fill:#7daaff}[fill="#677f9e"]{fill:#91a9cb}[fill="#087e78"]{fill:#49d8c2}[fill="#7158bc"]{fill:#c6aaff}}</style>
+<defs>
+<linearGradient id="sky"><stop stop-color="#10284f"/><stop offset="1" stop-color="#234fa9"/></linearGradient>
+<clipPath id="frame"><rect width="864" height="380" rx="15"/></clipPath>
+</defs>
+<g clip-path="url(#frame)" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,Apple SD Gothic Neo,Malgun Gothic,sans-serif" style="font-variant-numeric:tabular-nums">
+<rect width="864" height="380" fill="#ffffff"/>
+<path fill="url(#sky)" d="M0 0H864V94H0Z"/>
+<g transform="translate(768 22) scale(1.55)">
+<path fill="#9bc7ff" d="M1 13h5V8h6V3h15v5h5v5h6v11h-5v4H6v-4H1z"/>
+<path fill="#ecf6ff" d="M1 13h5V8h6V3h15v4H14v5H8v5H1z"/>
+<path fill="#18397a" d="M12 14h3v5h-3zm12 0h3v5h-3zm-7 6h5v2h-5z"/></g>
+<rect x="735" y="58" width="6" height="6" rx="1" fill="#83b5fb"/>
+<rect x="755" y="33" width="9" height="9" rx="1" fill="#83b5fb"/>
+<rect x="743" y="41" width="4" height="4" rx="1" fill="#83b5fb"/>
+<rect x="715" y="33" width="4" height="4" rx="1" fill="#83b5fb"/>
+<rect x="766" y="64" width="4" height="4" rx="1" fill="#83b5fb"/>
+<rect x="832" y="24" width="5" height="5" rx="1" fill="#83b5fb"/>
+<text x="28" y="42" font-size="28" font-weight="720" fill="#ffffff" text-anchor="start">기기별 Redis PING 처리량</text>
+<text x="28" y="70" font-size="16" font-weight="500" fill="#d0e3ff" text-anchor="start">초당 요청 수  ·  6회 중앙값  ·  기기 내부 TCP</text>
+<text x="28" y="129" font-size="19" font-weight="700" fill="#11294c" text-anchor="start">기기별 참고값</text>
+<text x="836" y="129" font-size="15" font-weight="550" fill="#506784" text-anchor="end">영속 저장 끔</text>
+<rect x="284" y="151" width="446" height="16" rx="4" fill="#edf2f9"/>
+<rect x="284" y="151" width="429.942" height="16" rx="4" fill="#677f9e"/>
+<text x="28" y="165" font-size="17" font-weight="500" fill="#11294c" text-anchor="start">Mac M4 · Docker Compose</text>
+<text x="836" y="165" font-size="20" font-weight="700" fill="#11294c" text-anchor="end">120,499</text>
+<rect x="284" y="187" width="446" height="16" rx="4" fill="#edf2f9"/>
+<rect x="284" y="187" width="405.664" height="16" rx="4" fill="#677f9e"/>
+<text x="28" y="201" font-size="17" font-weight="500" fill="#11294c" text-anchor="start">Mac M4 · Docker Desktop</text>
+<text x="836" y="201" font-size="20" font-weight="700" fill="#11294c" text-anchor="end">113,695</text>
+<rect x="284" y="223" width="446" height="16" rx="4" fill="#edf2f9"/>
+<rect x="284" y="223" width="152.478" height="16" rx="4" fill="#7158bc"/>
+<text x="28" y="237" font-size="17" font-weight="500" fill="#11294c" text-anchor="start">AWS EC2 · t4g.medium</text>
+<text x="836" y="237" font-size="20" font-weight="700" fill="#7158bc" text-anchor="end">42,735</text>
+<rect x="284" y="259" width="446" height="16" rx="4" fill="#edf2f9"/>
+<rect x="284" y="259" width="111.24" height="16" rx="4" fill="#295de2"/>
+<text x="28" y="273" font-size="17" font-weight="600" fill="#11294c" text-anchor="start">Z 플립5 · 첫 측정</text>
+<text x="836" y="273" font-size="20" font-weight="700" fill="#295de2" text-anchor="end">31,177</text>
+<rect x="284" y="295" width="446" height="16" rx="4" fill="#edf2f9"/>
+<rect x="284" y="295" width="67.837" height="16" rx="4" fill="#295de2"/>
+<text x="28" y="309" font-size="17" font-weight="600" fill="#11294c" text-anchor="start">Z 플립5 · 재측정</text>
+<text x="836" y="309" font-size="20" font-weight="700" fill="#295de2" text-anchor="end">19,013</text>
+<rect x="0" y="334" width="864" height="46" rx="0" fill="#eff5ff"/>
+<text x="28" y="363" font-size="15" font-weight="500" fill="#506784" text-anchor="start">EC2는 2 vCPU 중 하나에서 Redis 6.0.16 실행   ·   Mac과 폰은 Redis 8.0.4 사용</text>
+</g>
+<rect x=".5" y=".5" width="863" height="379" rx="15" fill="none" stroke="#7185a7" stroke-opacity=".25"/>
+</svg>
