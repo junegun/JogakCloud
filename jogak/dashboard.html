@@ -49,6 +49,34 @@ button:focus-visible,a:focus-visible{outline:3px solid #6892f5;outline-offset:3p
 .label svg{width:17px;height:17px;stroke:#467af0;stroke-width:1.8;stroke-linecap:round;fill:none}
 .value{display:block;font-size:23px;font-variant-numeric:tabular-nums;font-weight:670;margin-top:7px;letter-spacing:-.5px}
 #total{color:#305fde}
+#deviceStats,#accessBar,.addressLine,.accessActions,.accessCodes,.netFields{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#deviceStats{border-top:1px solid #e5ecfa;background:#f8faff;padding:11px clamp(17px,3vw,36px);gap:6px 24px;font-size:12px;color:var(--hint)}
+#deviceStats strong{margin-left:6px;font-variant-numeric:tabular-nums;color:#334f77}
+#accessBar{justify-content:space-between;background:white;border:1px solid var(--line);border-radius:15px;margin-top:16px;padding:14px 18px}
+#accessBar strong{font-size:15px}
+#accessBar p{font-size:13px;color:var(--hint);line-height:1.45;margin-top:3px}
+#accessBar button,#dashboardAccess button{font-size:13px;padding:9px 12px}
+#accessBar .label{gap:10px;color:var(--text);min-width:0;flex:1 1 210px}
+#accessBar .label svg{width:22px;height:22px}
+.accessActions{margin-left:auto;gap:7px}
+.addressLine{justify-content:space-between;gap:6px}
+.addressLine code,#accessBar code{user-select:all;-webkit-user-select:all;font-weight:600;color:#1c50af}
+.netFields{margin-top:13px;align-items:flex-end}
+.netFields label{font-size:13px;font-weight:600;flex:1 1 170px}
+.netFields label:first-child{flex:0 1 100px}
+.netFields input{display:block;margin-top:6px;background:#fff;border:1px solid #c6d7eb;border-radius:8px;width:100%;font:15px var(--mono);color:var(--text);padding:10px 8px}
+.netFields input:disabled{background:#f6f9ff;color:#506589}
+.netFields input:focus-visible{outline:2px solid #6892f5;outline-offset:1px}
+#networkHint{margin:7px 0}
+#dashboardAccess{margin:12px 0;border:1px solid #ccdcfc;background:#f6f9ff;border-radius:12px;padding:14px}
+#dashboardAccess h3{margin:0 0 7px}
+#dashboardAccess p{margin:7px 0 9px}
+.accessCodes{gap:7px}
+#dashboardAccess .accessCodes button{flex:1 1 auto}
+#oneTime{margin:11px 0;border-top:1px solid var(--line);padding-top:11px}
+#accessCode{font-size:24px;line-height:1.5;letter-spacing:3px;font-weight:700}
+#codeFingerprint{font-size:12px;display:block;margin-top:5px}
+#dashboardAccess .sessionList{margin-top:12px;border-top:1px solid var(--line);padding-top:10px;gap:8px;flex-wrap:wrap;color:var(--hint);font-size:13px}
 h2{font-size:20px;letter-spacing:-.6px}
 .subhead{margin:23px 0 12px}
 .time{font-size:12px;color:#627a9d}
@@ -116,7 +144,7 @@ dialog p,.switch small{font-size:13px;color:var(--hint);line-height:1.5;font-wei
 #settingsNote:not(:empty){padding:10px 22px;background:#eef5ff;color:#2457c7;position:sticky;bottom:0}
 #settingsNote.warning{background:#fff6e5;color:#8b510c;border-radius:0}
 #ask{width:min(385px,92%);padding:22px}
-#ask p{margin:13px 0 20px;font-size:14px}
+#ask p{margin:13px 0 20px;font-size:14px;white-space:pre-line}
 .sheetActions{justify-content:flex-end;gap:10px;padding:0}
 .sheetActions button{min-height:42px}
 @media(max-width:940px){
@@ -345,6 +373,10 @@ dialog p,.switch small{font-size:13px;color:var(--hint);line-height:1.5;font-wei
 <div class="stat"><div class="label"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></svg><span data-i18n="memory"></span></div><strong class="value" id="mem">—</strong></div>
 <div class="stat"><div class="label"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="17" height="12" rx="2"/><path d="M22 10v4M6 10v4m4-4v4m4-4v4"/></svg><span data-i18n="battery"></span></div><strong class="value" id="battery">—</strong></div>
 <div class="stat"><div class="label"><svg viewBox="0 0 24 24"><path d="M9 13V5a3 3 0 0 1 6 0v8a5 5 0 1 1-6 0zM12 10v7"/></svg><span data-i18n="temperature"></span></div><strong class="value" id="temp">—</strong></div>
+</div>
+<div id="deviceStats" hidden>
+<span id="diskStat" hidden><span data-i18n="diskFree"></span><strong id="disk"></strong></span>
+<span id="uptimeStat" hidden><span data-i18n="uptime"></span><strong id="uptime"></strong></span>
 </div></section>
 <nav class="deck" id="deck" hidden>
 <button id="toHome" aria-controls="home"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6" rx="1.6"/><rect x="3" y="14" width="18" height="6" rx="1.6"/><path d="M7 7h.3M7 17h.3"/></svg><span data-i18n="home"></span></button>
@@ -355,6 +387,17 @@ dialog p,.switch small{font-size:13px;color:var(--hint);line-height:1.5;font-wei
 <button id="toLab" aria-controls="lab"><svg viewBox="0 0 24 24"><path d="M9 3h6m-5 0v6L3.5 18q-1.5 3 2 3h13q3.5 0 2-3L14 9V3M7 14h10"/></svg><span data-i18n="lab"></span></button>
 </nav>
 <div id="home">
+<section id="accessBar" hidden aria-labelledby="accessTitle">
+<div class="label">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8a16 16 0 0 1 20 0M5 12a11 11 0 0 1 14 0M8.5 16a5.5 5.5 0 0 1 7 0"/><circle cx="12" cy="20" r=".8"/></svg>
+<div><strong id="accessTitle" data-i18n="dashboardAccess"></strong><p id="accessInfo"></p><code id="homeUrl" hidden></code></div>
+</div>
+<div class="accessActions">
+<button id="homeCopy" data-i18n="copyAddressBtn" hidden></button>
+<button id="manageAccess" class="start" aria-haspopup="dialog" aria-controls="prefs" hidden></button>
+<button id="logout" data-i18n="logout" hidden></button>
+</div>
+</section>
 <section class="flex split subhead"><h2 data-i18n="services"></h2><div class="flex refresh"><span class="time" id="time"></span>
 <button id="prefsButton" hidden aria-haspopup="dialog" aria-controls="prefs"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg><span data-i18n="settings"></span></button>
 <button id="refresh"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 11a8 8 0 1 0-1 5M20 4v7h-7"/></svg></button></div></section><section class="list" id="list"><div class="row"><span data-i18n="service"></span><span data-i18n="status"></span><span id="column"></span><span class="ctrl" data-i18n="control"></span></div></section>
@@ -429,7 +472,27 @@ dialog p,.switch small{font-size:13px;color:var(--hint);line-height:1.5;font-wei
 <button id="prefsClose" autofocus><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 5l14 14M5 19 19 5"/></svg></button></div>
 <div class="sheetBody">
 <h3 data-i18n="sharing"></h3><p id="network"></p>
+<div id="dashboardOptions" hidden>
+<div class="netFields">
+<label><span data-i18n="dashboardPort"></span><input id="dashboardPort" type="text" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="18443"></label>
+<label><span data-i18n="allowedNetwork"></span><input id="allowedNetwork" type="text" maxlength="18" spellcheck="false" autocapitalize="none" autocomplete="off" placeholder="192.168.2.0/24" aria-describedby="networkHint"></label>
+</div>
+<p id="networkHint" data-i18n="networkHint"></p>
+</div>
 <button role="switch" class="switch" id="wifi" aria-checked="false" disabled><span><span data-i18n="wifi"></span><small data-i18n="wifiInfo"></small></span><i></i></button>
+<div id="dashboardAccess" hidden>
+<h3 data-i18n="dashboardAddress"></h3>
+<div class="addressLine"><code id="dashboardUrl"></code><button id="copyDashboard" data-i18n="copyAddressBtn"></button></div>
+<p data-i18n="codeGuide"></p>
+<div class="accessCodes"><button id="viewCode" class="start" data-i18n="createViewer"></button><button id="controlCode" data-i18n="createController"></button></div>
+<div id="oneTime" hidden>
+<div class="addressLine"><strong id="codeState"></strong><button id="revealCode" aria-controls="codeDetails" aria-expanded="false"></button></div>
+<div id="codeDetails" hidden><code id="accessCode"></code>
+<p data-i18n="codeVerify"></p>
+<code id="codeFingerprint"></code></div>
+</div>
+<div class="sessionList flex split"><span id="sessionCount"></span><button id="revokeAccess" class="stop" data-i18n="revokeAccess"></button></div>
+</div>
 <div id="invite" hidden>
 <button id="reveal" aria-controls="credentials" aria-expanded="false"></button>
 <div id="credentials" hidden>
@@ -438,6 +501,7 @@ dialog p,.switch small{font-size:13px;color:var(--hint);line-height:1.5;font-wei
 <label data-i18n="fingerprint"></label><code id="fingerprint"></code>
 <button id="copyUrl" data-i18n="copyLink"></button></div></div>
 <h3 data-i18n="ports"></h3><p class="warning" data-i18n="plaintext"></p>
+<p id="sessionWarning" data-i18n="sessionWarning" hidden></p>
 <button role="switch" class="switch" id="share-nginx" aria-checked="false" disabled><span>nginx</span><code id="port-nginx"></code><i></i></button>
 <button role="switch" class="switch" id="share-redis" aria-checked="false" disabled><span>Redis</span><code id="port-redis"></code><i></i></button>
 <button role="switch" class="switch" id="share-postgres" aria-checked="false" disabled><span>PostgreSQL</span><code id="port-postgres"></code><i></i></button>
@@ -476,9 +540,23 @@ const messages={
   phoneAddress:'Address on phone',phoneOnly:'Addresses work only on the phone. Data stays on the phone when services stop. Android may stop background services.',
   settings:'Settings',close:'Close',cancel:'Cancel',enable:'Enable',sharing:'Wi-Fi sharing',lan:'Wi-Fi · HTTPS',
   localNetwork:'Only this phone can reach services unless you share them on a trusted Wi-Fi network.',
-  wifi:'Share dashboard over HTTPS',wifiInfo:'Anyone with the private link on your Wi-Fi can start and stop services.',
-  reveal:'Show private link and fingerprint',conceal:'Hide private link and fingerprint',copyLink:'Copy private link',
-  verify:'This certificate is self-signed. Compare its fingerprint with the one below before connecting. Keep this link private.',
+  diskFree:'Storage free / total',uptime:'Device uptime',day:'d',hour:'h',minute:'m',
+  dashboardAccess:'Dashboard access',accessHelp:'Open this dashboard on another device over Wi-Fi.',
+  shareDashboard:'Share dashboard',manageAccess:'Manage access',copyAddressBtn:'Copy URL',logout:'Sign out',
+  wifi:'Share dashboard over HTTPS',wifiInfo:'Open the sign-in page on trusted Wi-Fi. Service ports stay unchanged. Sharing stops if Wi-Fi changes.',
+  dashboardPort:'HTTPS port',allowedNetwork:'Extra private network (optional)',networkHint:'Leave blank for this Wi-Fi only. For another routed network, enter a private IPv4 CIDR from /16 to /32. This applies only to the dashboard.',
+  badPort:'Choose an unused port from 1024 to 65535. Ports 17861 and 18222 are reserved.',
+  badNetwork:'Enter a private IPv4 network such as 192.168.2.0/24, or leave it blank.',
+  wifiChanged:'The network changed. Check your Wi-Fi and turn sharing back on.',tlsFailed:'The phone could not start HTTPS. Check the Android app.',
+  portBusy:'Could not open the port. Check for conflicts and try again.',
+  dashboardAddress:'Dashboard URL',codeGuide:'Open this URL on the other device. Each code works once within 5 minutes. Signing in lasts up to 8 hours.',
+  createViewer:'New view code',createController:'New control code',viewer:'View only',controller:'Service control',
+  controlPrompt:'Allow service control?',controlInfo:'Anyone who signs in with this code can start and stop services. The new code replaces any unused code.',
+  showCode:'Show code',hideCode:'Hide code',codeVerify:'Check this SHA-256 fingerprint against the browser’s self-signed certificate before entering the code.',
+  sessionCount:'Sessions · {count} / 8',revokeAccess:'Revoke access',revokeInfo:'Sign out all dashboard sessions, cancel unused codes and replace the private link. Sharing stays on.',
+  sessionWarning:'Changing service sharing ends dashboard sessions and replaces the private link.',
+  reveal:'Show private control link',conceal:'Hide private control link',copyLink:'Copy private link',
+  verify:'Anyone with this link on the same Wi-Fi subnet can start and stop services without a code. Check the certificate fingerprint before connecting.',
   fingerprint:'Certificate fingerprint',copyManually:'Select the link and copy it manually.',
   ports:'Share service ports',plaintext:'Service ports stay separate from dashboard HTTPS. Traffic and passwords may travel in plain text while a service runs. Use only trusted Wi-Fi.',
   sharePrompt:'Share {name} on Wi-Fi?',disableSharing:'Turn off all Wi-Fi sharing',disableInfo:'Other devices will lose access to the shared dashboard and services. The services will keep running on your phone.',
@@ -510,9 +588,23 @@ const messages={
   phoneAddress:'폰 내부 주소',phoneOnly:'표시된 주소는 폰에서만 사용할 수 있습니다. 서비스를 종료해도 데이터는 폰에 남습니다. Android에서 백그라운드 서비스를 중지할 수 있습니다.',
   settings:'설정',close:'닫기',cancel:'취소',enable:'켜기',sharing:'Wi-Fi 공유',lan:'Wi-Fi · HTTPS',
   localNetwork:'기본적으로 폰에서만 접속할 수 있습니다. 신뢰하는 Wi-Fi에서만 공유하세요.',
-  wifi:'HTTPS로 대시보드 공유',wifiInfo:'같은 Wi-Fi에서 비공개 링크를 가진 사람은 누구나 서비스를 시작하고 종료할 수 있습니다.',
-  reveal:'비공개 링크와 인증서 지문 보기',conceal:'링크와 인증서 지문 숨기기',copyLink:'비공개 링크 복사',
-  verify:'자체 서명 인증서입니다. 접속 전에 인증서 지문이 아래와 같은지 확인하세요. 링크는 비공개로 관리하세요.',
+  diskFree:'남은 공간 / 전체 용량',uptime:'기기 가동 시간',day:'일',hour:'시간',minute:'분',
+  dashboardAccess:'대시보드 접속',accessHelp:'같은 Wi-Fi의 다른 기기에서 이 화면을 열어 보세요.',
+  shareDashboard:'대시보드 공유',manageAccess:'접속 관리',copyAddressBtn:'URL 복사',logout:'로그아웃',
+  wifi:'HTTPS로 대시보드 공유',wifiInfo:'신뢰하는 Wi-Fi에서 로그인 화면을 엽니다. 서비스 포트 설정은 유지되고 Wi-Fi가 바뀌면 공유가 꺼집니다.',
+  dashboardPort:'HTTPS 포트',allowedNetwork:'추가 사설망 (선택)',networkHint:'비워 두면 같은 Wi-Fi에서만 접속할 수 있습니다. 라우팅된 다른 망도 허용하려면 사설 IPv4 대역을 /16~32로 입력하세요. 대시보드에만 적용됩니다.',
+  badPort:'1024~65535 중 사용하지 않는 포트를 입력하세요. 17861과 18222는 예약된 포트입니다.',
+  badNetwork:'192.168.2.0/24와 같은 사설 IPv4 대역을 입력하거나 비워 두세요.',
+  wifiChanged:'네트워크가 변경됐습니다. Wi-Fi를 확인하고 공유를 다시 켜세요.',tlsFailed:'HTTPS를 시작할 수 없습니다. 폰 앱을 확인하세요.',
+  portBusy:'포트를 열 수 없습니다. 다른 서비스와 포트가 겹치는지 확인하세요.',
+  dashboardAddress:'대시보드 URL',codeGuide:'다른 기기에서 이 주소를 여세요. 코드는 5분 안에 한 번만 쓸 수 있고 로그인은 최대 8시간 유지됩니다.',
+  createViewer:'조회 코드 발급',createController:'제어 코드 발급',viewer:'조회 전용',controller:'서비스 제어',
+  controlPrompt:'서비스 제어를 허용할까요?',controlInfo:'이 코드로 로그인하면 서비스를 시작하고 종료할 수 있습니다. 사용하지 않은 이전 코드는 만료됩니다.',
+  showCode:'코드 보기',hideCode:'코드 숨기기',codeVerify:'코드를 입력하기 전에 브라우저의 자체 서명 인증서에서 SHA-256 지문이 아래와 같은지 확인하세요.',
+  sessionCount:'로그인 · {count} / 8',revokeAccess:'접속 권한 회수',revokeInfo:'대시보드에서 모두 로그아웃하고 미사용 코드를 취소한 뒤 비공개 링크를 교체합니다. 공유는 유지됩니다.',
+  sessionWarning:'서비스 공유를 바꾸면 대시보드 로그인이 종료되고 비공개 링크가 변경됩니다.',
+  reveal:'비공개 제어 링크 보기',conceal:'비공개 제어 링크 숨기기',copyLink:'비공개 링크 복사',
+  verify:'같은 Wi-Fi 대역에서 이 링크가 있으면 누구나 코드 없이 서비스를 시작하고 종료할 수 있습니다. 접속 전에 인증서 지문을 확인하세요.',
   fingerprint:'인증서 지문',copyManually:'링크를 선택해 직접 복사하세요.',
   ports:'서비스 포트 공유',plaintext:'서비스 포트는 대시보드의 HTTPS와 별개입니다. 실행 중인 서비스의 데이터와 비밀번호가 평문으로 전송될 수 있습니다. 신뢰하는 Wi-Fi에서만 공유하세요.',
   sharePrompt:'{name} 서비스를 Wi-Fi로 공유할까요?',disableSharing:'Wi-Fi 공유 모두 끄기',disableInfo:'다른 기기에서 대시보드와 공유한 서비스에 접속할 수 없게 됩니다. 폰에서는 서비스가 계속 실행됩니다.',
@@ -643,18 +735,77 @@ function notice(text){
  $('msg').textContent=text;$('msg').style.display='block';
  expiry=setTimeout(()=>$('msg').style.display='none',3400);
 }
-async function api(route,method='GET'){
- const response=await fetch(route,{method,headers:{'X-JogakCloud':'1'},cache:'no-store'});
+async function api(route,method='GET',headers={}){
+ const response=await fetch(route,{method,headers:{...headers,'X-JogakCloud':'1'},cache:'no-store',credentials:'same-origin',redirect:'error'});
+ if(response.status===401&&(settings()?.session||globalThis.location?.protocol==='https:'&&location.pathname==='/'))location.replace('/');
  if(!response.ok)throw Error(t('retry'));
  return method==='GET'?response.json():null;
 }
-let saving=false,request=null,feedback='';
+let saving=false,request=null,feedback='',codeUntil=0,wasSharing=false;
 const settings=()=>latest?.standalone===true?latest.settings:null;
 const remote=()=>settings()?.remote===true||globalThis.location?.protocol==='https:';
 const editable=()=>!!settings()&&!remote()&&!offline;
 const locked=()=>saving||settings()?.busy===true||settings()?.maintenance===true;
 const shared=n=>settings()?.services?.includes(n)===true;
 const sharing=()=>settings()?.lan||settings()?.services?.length>0||latest?.studio?.key?.enabled;
+// Never infer a shareable URL from the private control link.
+function dashboardAddress(){
+ const s=settings();
+ return editable()&&s.lan&&s.dashboardUrl==='https://'+s.host+':'+s.dashboardPort+'/'&&
+  /^\d{1,3}(?:\.\d{1,3}){3}$/.test(s.host)&&Number.isInteger(s.dashboardPort)?s.dashboardUrl:'';
+}
+function accessState(){
+ const s=settings(),session=!!(remote()&&s?.session),owner=editable()&&Number.isInteger(s.dashboardPort);
+ const url=dashboardAddress();
+ $('accessBar').hidden=!session&&!owner;
+ $('accessInfo').textContent=session?t(s.readOnly?'viewer':'controller'):url?'':t('accessHelp');
+ $('homeUrl').hidden=!url;$('homeUrl').textContent=url;
+ $('homeCopy').hidden=!url;
+ $('manageAccess').hidden=!owner;
+ $('manageAccess').textContent=t(url?'manageAccess':'shareDashboard');
+ $('logout').hidden=!session;
+ $('dashboardOptions').hidden=!owner;
+ $('dashboardAccess').hidden=!url;
+ $('sessionWarning').hidden=!url;
+ $('dashboardUrl').textContent=url;
+ if(!owner||s.lan||!$('prefs').open||wasSharing){
+  $('dashboardPort').value=owner?String(s.dashboardPort):'';
+  $('allowedNetwork').value=owner?s.allowedNetwork||'':'';
+ }
+ wasSharing=!!url;
+ $('dashboardPort').disabled=$('allowedNetwork').disabled=!owner||s.lan||locked();
+ $('viewCode').disabled=$('controlCode').disabled=!url||locked()||s.sessionCount>=8;
+ $('revokeAccess').disabled=!url||locked();
+ $('sessionCount').textContent=url?t('sessionCount').replace('{count}',s.sessionCount||0):'';
+ drawCode();
+}
+function drawCode(reveal=!$('codeDetails').hidden){
+ const s=settings(),seconds=Math.ceil((codeUntil-Date.now())/1000);
+ const active=!!(dashboardAddress()&&$('prefs').open&&!document.hidden&&seconds>0&&/^\d{8}$/.test(s.accessCode)&&s.fingerprint);
+ const show=active&&reveal;
+ $('oneTime').hidden=!active;
+ $('codeState').textContent=active?t(s.codeControl?'controller':'viewer')+' · '+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0'):'';
+ $('revealCode').setAttribute('aria-expanded',String(show));
+ $('revealCode').textContent=t(show?'hideCode':'showCode');
+ $('codeDetails').hidden=!show;
+ $('accessCode').textContent=show?s.accessCode:'';
+ $('codeFingerprint').textContent=show?s.fingerprint:'';
+}
+$('revealCode').onclick=()=>drawCode($('codeDetails').hidden);
+setInterval(()=>{if(!$('oneTime').hidden)drawCode()},1000);
+$('logout').onclick=async()=>{
+ if(!remote()||!settings()?.session)return;
+ $('logout').disabled=true;
+ try{await api('logout','POST');location.replace('/')}
+ catch{notice(t('retry'));$('logout').disabled=false}
+};
+$('copyDashboard').onclick=$('homeCopy').onclick=async()=>{
+ const url=dashboardAddress();
+ if(!url)return;
+ let key;
+ try{await navigator.clipboard.writeText(url);key='copied'}catch{key='copyManually'}
+ if($('prefs').open){feedback=key;sheetState()}else notice(t(key));
+};
 function setInvite(show){
  const s=settings();
  show=!!(show&&editable()&&s.lan&&s.url&&s.fingerprint&&$('prefs').open);
@@ -666,6 +817,7 @@ function setInvite(show){
 }
 function sheetState(){
  const s=settings();
+ accessState();
  $('prefsButton').hidden=!s||remote();
  $('prefsButton').disabled=offline;
  $('prefsButton').classList.toggle('active',!!sharing());
@@ -694,17 +846,18 @@ function sheetState(){
  $('apply').disabled=wait;
  $('invite').hidden=!(s.lan&&s.url&&s.fingerprint);
  if($('credentials').hidden||$('privateUrl').textContent!==s.url||$('fingerprint').textContent!==s.fingerprint)setInvite(false);
- const key=['wifi','busy','boot','backup','restore'].includes(s.error)?s.error+'Error':s.error?'retry':'';
- const message=s.maintenance?'maintenance':wait?'saving':key||feedback;
+ const wifi={wifi_changed:'wifiChanged',tls_failed:'tlsFailed',port_unavailable:'portBusy',listener_failed:'portBusy',wifi_unavailable:'wifiError'}[s.wifiError];
+ const key=wifi||(['wifi','busy','boot','backup','restore'].includes(s.error)?s.error+'Error':s.error?'retry':'');
+ const message=s.maintenance?'maintenance':wait?'saving':['badPort','badNetwork'].includes(feedback)?feedback:key||feedback;
  $('settingsNote').textContent=message?t(message):'';
- $('settingsNote').className=!wait&&(key||feedback==='retry')?'warning':'';
+ $('settingsNote').className=!wait&&(key||['retry','badNetwork','badPort'].includes(feedback))?'warning':'';
 }
-$('prefsButton').onclick=()=>{
+$('manageAccess').onclick=$('prefsButton').onclick=()=>{
  if(!editable())return;
- feedback='';setInvite(false);sheetState();$('prefs').showModal();$('prefs').scrollTop=0;
+ feedback='';setInvite(false);sheetState();$('prefs').showModal();$('prefs').scrollTop=0;drawCode(false);
 };
-$('prefsClose').onclick=()=>{setInvite(false);$('prefs').close()};
-$('prefs').onclose=()=>{setInvite(false);request=null};
+$('prefsClose').onclick=()=>{setInvite(false);drawCode(false);$('prefs').close()};
+$('prefs').onclose=()=>{setInvite(false);drawCode(false);request=null};
 $('reveal').onclick=()=>setInvite($('credentials').hidden);
 $('copyUrl').onclick=async()=>{
  if(!editable()||$('credentials').hidden||!$('prefs').open)return;
@@ -712,38 +865,64 @@ $('copyUrl').onclick=async()=>{
  catch{feedback='copyManually'}
  sheetState();
 };
-document.onvisibilitychange=()=>{if(document.hidden)setInvite(false);else update()};
-function ask(route,title,body,disable=false){
+document.onvisibilitychange=()=>{if(document.hidden){setInvite(false);drawCode(false)}else update()};
+function ask(route,title,body,action='enable',headers={}){
  if(locked()||!editable()||!$('prefs').open)return;
- request=route;
+ request={route,headers};
  $('question').textContent=title;
  $('explanation').textContent=t(body);
+ if(headers['X-Jogak-Port'])$('explanation').textContent+='\n\n'+[t('dashboardPort')+' '+headers['X-Jogak-Port'],headers['X-Jogak-Network']].filter(Boolean).join(' · ');
  $('explanation').className=body==='plaintext'?'warning':'';
- $('apply').textContent=t(disable?'disableSharing':'enable');
- $('apply').className=disable?'stop':'start';
+ $('apply').textContent=t(action);
+ $('apply').className=['disableSharing','revokeAccess'].includes(action)?'stop':'start';
  $('ask').showModal();
 }
 $('cancel').onclick=()=>{request=null;$('ask').close()};
 $('ask').oncancel=()=>{request=null};
 $('apply').onclick=()=>{
- const route=request;request=null;$('ask').close();
- if(route)return save(route);
+ const action=request;request=null;$('ask').close();
+ if(action)return save(action.route,action.headers);
 };
-async function save(route){
+async function save(route,headers){
  if(!editable()||locked()||!$('prefs').open)return;
- saving=true;feedback='';setInvite(false);sheetState();
- try{await api(route,'POST');feedback='saved'}catch{feedback='retry'}
+ saving=true;feedback='';setInvite(false);drawCode(false);sheetState();
+ try{await api(route,'POST',headers);feedback='saved'}catch{feedback=route==='wifi/on'?'portBusy':'retry'}
  finally{saving=false;await update()}
 }
-$('wifi').onclick=()=>settings()?.lan?save('wifi/off'):ask('wifi/on',t('wifi'),'wifiInfo');
+function privateNetwork(cidr){
+ const match=/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})\/(1[6-9]|2\d|3[0-2])$/.exec(cidr);
+ if(!match)return false;
+ const octets=match.slice(1,5);
+ if(octets.some(v=>+v>255||String(+v)!==v))return false;
+ const [a,b,c,d]=octets.map(Number);
+ return (a===10||a===172&&b>=16&&b<=31||a===192&&b===168)&&(256*c+d)%2**(32-Number(match[5]))===0;
+}
+$('wifi').onclick=()=>{
+ if(!editable()||!$('prefs').open||locked())return;
+ if(settings().lan)return save('wifi/off');
+ const headers={};
+ if(Number.isInteger(settings().dashboardPort)){
+  const port=$('dashboardPort').value.trim(),cidr=$('allowedNetwork').value.trim();
+  if(!/^[1-9]\d{3,4}$/.test(port)||+port<1024||+port>65535||[17861,18222].includes(+port))feedback='badPort';
+  else if(cidr&&!privateNetwork(cidr))feedback='badNetwork';
+  else feedback='';
+  if(feedback){sheetState();return}
+  headers['X-Jogak-Port']=port;
+  if(cidr)headers['X-Jogak-Network']=cidr;
+ }
+ ask('wifi/on',t('wifi'),'wifiInfo','enable',headers);
+};
+$('viewCode').onclick=()=>dashboardAddress()&&!$('viewCode').disabled&&save('wifi/invite/view');
+$('controlCode').onclick=()=>dashboardAddress()&&!$('controlCode').disabled&&ask('wifi/invite/control',t('controlPrompt'),'controlInfo','createController');
+$('revokeAccess').onclick=()=>dashboardAddress()&&ask('wifi/revoke',t('revokeAccess'),'revokeInfo','revokeAccess');
 $('boot').onclick=()=>settings()?.boot?save('boot/off'):ask('boot/on',t('boot'),'bootInfo');
-$('disableSharing').onclick=()=>ask('wifi/disable',t('disableSharing'),'disableInfo',true);
+$('disableSharing').onclick=()=>ask('wifi/disable',t('disableSharing'),'disableInfo','disableSharing');
 for(const [name,[label]] of Object.entries(labels)){
  $('share-'+name).onclick=()=>shared(name)?save('share/'+name+'/off'):
   ask('share/'+name+'/on',t('sharePrompt').replace('{name}',label),'plaintext');
 }
 async function change(n,active,button,standalone){
- if(offline||locked())return;
+ if(offline||locked()||settings()?.readOnly)return;
  if(active&&!standalone&&!confirm(t('confirm').replace('{name}',labels[n][0])))return;
  button.disabled=true;
  try{await api((active?'stop/':'start/')+n,'POST');previous='';await update()}
@@ -788,7 +967,7 @@ function connectionDetail(detail,r,standalone,ready){
 }
 function draw(list,online,standalone){
  const s=settings();
- const stamp=JSON.stringify([list,online,standalone,lang,s?.host,s?.services,remote(),locked()]);if(previous===stamp)return;previous=stamp;
+ const stamp=JSON.stringify([list,online,standalone,lang,s?.host,s?.services,remote(),s?.readOnly,locked()]);if(previous===stamp)return;previous=stamp;
  document.querySelectorAll('.service').forEach(e=>e.remove());
  for(const r of list){
   const n=r.name;
@@ -803,7 +982,7 @@ function draw(list,online,standalone){
   if(ready&&!standalone&&!r.owned)ctrl.textContent=t('terminal');
   else{
    const button=document.createElement('button'),action=ready?'stop':'start';
-   button.disabled=locked()||pending||(!online&&!ready);button.className=action;
+   button.disabled=!!s?.readOnly||locked()||pending||(!online&&!ready);button.className=action;
    const shape=ready?'<rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/>':'<path d="M6 4v16l13-8z" fill="currentColor"/>';
    button.innerHTML=pending?t(r.state):svg(shape,13)+t(action);
    button.setAttribute('aria-label',named(pending?r.state:action,name));
@@ -1366,10 +1545,20 @@ const studio=(()=>{
  return {refresh};
 })();
 
+function deviceStats(phone){
+ const space=Number.isFinite(phone?.storageFree)&&phone?.storageTotal>0,up=Number.isInteger(phone?.uptimeSeconds);
+ $('deviceStats').hidden=!space&&!up;
+ $('diskStat').hidden=!space;
+ $('uptimeStat').hidden=!up;
+ $('disk').textContent=space?(phone.storageFree/2**30).toFixed(1)+' / '+(phone.storageTotal/2**30).toFixed(1)+' GiB':'';
+ const minutes=Math.floor((phone?.uptimeSeconds||0)/60),days=Math.floor(minutes/1440);
+ $('uptime').textContent=up?[days?days+t('day'):'',Math.floor(minutes/60)%24+t('hour'),minutes%60+t('minute')].filter(Boolean).join(' '):'';
+}
 function render(){
  const standalone=latest?.standalone===true,p=latest?.phone,online=standalone||!!p;
  const lan=standalone&&remote(),ports=settings()?.services?.length>0;
  sheetState();
+ deviceStats(p);
  studio.refresh();
  $('connection').classList.toggle('connected',online&&!offline);
  $('connected').textContent=t(offline?'offline':!latest?'checking':lan?'lan':standalone&&viaKey?'keyTunnel':standalone&&!viaUSB?'onDevice':online?'connected':'waiting');
@@ -1400,8 +1589,10 @@ async function update(){
  try{
   const data=await api('status');
   if(!Array.isArray(data.services))throw Error(t('retry'));
+  if($('accessCode').textContent!==data.settings?.accessCode||$('codeFingerprint').textContent!==data.settings?.fingerprint)drawCode(false);
+  codeUntil=Date.now()+1000*(data.settings?.codeSeconds||0);
   latest=data;offline=false;updated=new Date().toLocaleTimeString('en-GB',{hour12:false});
- }catch{offline=true}
+ }catch{offline=true;codeUntil=0}
  finally{busy=false;render()}
 }
 $('refresh').onclick=update;

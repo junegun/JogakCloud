@@ -77,6 +77,8 @@ For MCP support, run `sh setup.sh --mcp` and follow the [client instructions](do
 
 [Follow the phone setup guide](docs/Phone-Setup.md#english), then open **JogakCloud** and tap **Start** next to a service. The app offers encrypted service backups, optional startup after the first unlock, a web terminal, a workspace and Ubuntu, Debian and Alpine shells. Select **EN** or **한국어** in the dashboard.
 
+**LAN dashboard in development builds** · Choose **Share dashboard** on the phone or in `jogak phone`. Open `https://PHONE_IP:18443/`, verify the certificate fingerprint and sign in with a one-time view or control code. See [routed networks and revocation](android/README.md#connecting-over-wi-fi). Published alpha.5 uses the existing private link.
+
 For owner access on a trusted private Wi-Fi network, install OpenSSH on the computer. Run the first command once over authorized USB. The other commands use the saved Ed25519 key.
 
 ```sh

@@ -60,10 +60,16 @@ JogakCloud는 Android의 기존 Linux 커널에서 ARM64 서버 프로그램을 
 
 ### 집 Wi-Fi에서 다른 기기로 접속하기
 
-1. 두 기기를 신뢰하는 같은 Wi-Fi의 사설 IPv4 서브넷에 연결합니다. 폰 또는 `jogak phone`의 **설정**을 엽니다. 대시보드와 각 서비스는 개별적으로 공유할 수 있습니다.
-2. **HTTPS로 대시보드 공유**를 켭니다. DB 클라이언트나 웹 브라우저로 서비스에 직접 접속할 때만 **서비스 포트 공유**에서 해당 서비스를 추가로 켭니다. 다른 기기에서는 위 표의 127.0.0.1을 설정에 표시된 폰의 Wi-Fi 주소로 바꿉니다. 서비스 포트에는 대시보드의 HTTPS가 적용되지 않습니다. 서비스에 따라 비밀번호와 데이터가 평문으로 전송될 수 있습니다.
-3. **비공개 링크와 인증서 지문 보기**를 누릅니다. 다른 기기에서 먼저 `https://폰의IP:18443/`의 자체 서명 인증서 SHA-256 지문을 폰이나 USB 화면과 비교하세요. 루트 주소만 열면 접근이 거부되는 것이 정상입니다. 지문이 일치할 때만 전체 비공개 링크를 사용합니다. 지문 확인이 불가능하면 USB를 이용하세요.
-4. 링크를 가진 같은 네트워크 사용자는 네 서비스를 시작하거나 종료할 수 있습니다. 원격 화면에서는 공유와 부팅 설정 변경, 백업·복원이 차단됩니다. 공유 항목을 변경하면 링크가 바뀝니다. 접속을 끊으려면 **Wi-Fi 공유 모두 끄기**를 누릅니다. 대시보드 공유만 끄면 서비스 포트 공유는 유지됩니다. 네트워크 변경, 앱 서비스 재시작, 재부팅 또는 복원 시 공유가 해제됩니다.
+**개발판의 브라우저 로그인** · 공개된 alpha.5는 전체 비공개 링크를 사용합니다. 아래 주소와 일회용 코드는 새 개발판에서 지원합니다.
+
+1. 신뢰할 수 있는 Wi-Fi에 폰을 연결하세요. 폰 또는 승인된 컴퓨터의 `jogak phone`에서 **대시보드 공유**를 누릅니다. **설정 → Wi-Fi 공유**에서도 열 수 있습니다.
+2. HTTPS 포트는 기본 `18443`입니다. 사용 중이지 않은 1024~65535 포트를 지정할 수 있습니다. 앱 관리 포트 17861, 18222와 앱의 서비스 포트는 제외됩니다. **추가 사설망**을 비우고 **HTTPS로 대시보드 공유 → 켜기**를 선택하세요. 홈 화면에서 로그인 주소를 복사합니다.
+3. **조회 코드 발급 → 코드 보기**를 누릅니다. 다른 기기에서 `https://폰의IP:18443/`처럼 표시된 주소를 열고, 브라우저의 자체 서명 인증서 SHA-256 지문이 폰 또는 USB 화면과 일치하는지 확인한 다음 8자리 코드를 입력하세요. 지문을 확인할 수 없다면 USB를 사용하세요. **제어 코드 발급**은 네 서비스의 시작과 종료까지 허용합니다. 두 권한 모두 터미널, 파일, 백업, 공유 설정에 접근할 수 없습니다.
+4. 코드는 5분 동안 한 번만 유효합니다. 새 코드를 발급하거나 5회 틀리면 이전 코드가 무효가 됩니다. 같은 브라우저와 IP에서 최대 8시간 로그인되며 동시 세션은 8개까지입니다. **로그아웃**은 현재 세션을 종료합니다. **접속 권한 회수**는 모든 코드와 세션을 폐기하고 기존 비공개 제어 링크도 변경합니다.
+
+**다른 사설망에서 접속** · 두 망 사이에 이미 라우팅이 되고 방화벽이 접속을 허용해야 합니다. 공유를 켜기 전 **추가 사설망**에 예를 들어 `192.168.2.25/32`로 한 기기만 또는 `192.168.2.0/24`로 한 망을 허용할 수 있습니다. 사설 IPv4 대역 하나만 지원합니다(`/16`~`/32`). 이 허용 범위는 HTTPS 코드 로그인에만 적용됩니다. 외부 인터넷 포트 포워딩은 하지 마세요.
+
+**공유 종료** · 서비스 공유 항목 변경 시 다시 로그인하세요. 공유를 끄거나 Wi-Fi가 변경되거나 앱 서비스가 다시 시작되면 추가 사설망과 세션이 사라집니다. 포트 번호만 기억하며 자동으로 열지 않습니다. 별도의 **서비스 포트 공유**와 SSH는 대시보드만 꺼도 유지됩니다. 서비스에 따라 평문으로 통신할 수 있으니 필요할 때만 켜세요. 모두 종료하려면 **Wi-Fi 공유 모두 끄기**를 선택합니다.
 
 ### 재부팅 후 자동 시작
 
@@ -131,10 +137,16 @@ Optional USB access from a trusted computer with USB debugging authorized is ava
 
 ### Connecting over Wi-Fi
 
-1. Connect both devices to the same private IPv4 subnet on a trusted Wi-Fi network. Open **Settings** on the phone or in the USB dashboard.
-2. Enable **Share dashboard over HTTPS**. Select individual service ports only if you also need direct client access. Substitute the displayed Wi-Fi address for 127.0.0.1 in the table above. Dashboard TLS does not cover those ports. Depending on the protocol, traffic and credentials may travel in clear text.
-3. Select **Show private link and fingerprint**. On the second device, compare the SHA-256 fingerprint of the self-signed certificate at `https://PHONE_IP:18443/` with the value on the phone or the trusted USB viewer. Access to the bare root is denied by design. Use the full private link only after the fingerprints match. Use USB if you cannot check the fingerprint.
-4. Anyone on that network with the link can start and stop the four services. Remote users cannot change sharing or startup settings or access backups. Changing the shared items rotates the link. **Turn off all Wi-Fi sharing** disconnects all remote clients. Disabling just the dashboard leaves shared service ports open. Changing networks, restarting the app service, rebooting or restoring a backup turns sharing off.
+**Browser sign-in in development builds** · Published alpha.5 uses the full private link. The root URL and one-time codes below require the new development build.
+
+1. Connect the phone to trusted Wi-Fi. Choose **Share dashboard** on the phone or in the authorized USB viewer (`jogak phone`). This opens **Settings → Wi-Fi sharing**.
+2. Use the default HTTPS port `18443` or another free port from 1024 to 65535, excluding 17861, 18222 and the app’s service ports. Leave the extra network empty, enable **Share dashboard over HTTPS** and copy the address from the home screen.
+3. Select **New view code → Show code**. On another device open the displayed URL, such as `https://PHONE_IP:18443/`. Compare the self-signed certificate's SHA-256 fingerprint with the value on the phone or the trusted USB viewer before entering the eight digits. Use USB if you cannot verify it. A **New control code** also grants start and stop access to the four services. Neither role grants terminal, file, backup or sharing access.
+4. Codes expire after five minutes, one use, five errors or a replacement code. Up to eight browser sessions can stay signed in for eight hours from their original IP address. Sign out to end one session. Revoke access to clear codes and sessions and rotate the private control link.
+
+**Routed networks** · First check that routing and firewall rules already permit traffic. Before enabling sharing enter one extra private IPv4 range (`/16` through `/32`). Use `192.168.2.25/32` for a single device or `192.168.2.0/24` for a subnet. This permission is limited to HTTPS code sign-in. Avoid internet port forwarding.
+
+**Stop sharing** · Changing shared services requires signing in again. Disabling sharing, switching networks or restarting the app service clears the extra network and the sessions. The app remembers the port number and leaves sharing off. Direct service ports and SSH are separate and stay enabled when only dashboard sharing stops. Some services transmit plaintext. Enable only what you need. Use **Turn off all Wi-Fi sharing** to close them all.
 
 ### Restart after reboot
 

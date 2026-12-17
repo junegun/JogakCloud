@@ -171,23 +171,32 @@ public final class CloudService extends Service {
         return keys.control(op);
     }
 
-    synchronized boolean setting(String[] path) {
+    synchronized boolean manageLan(String action) {
+        return !closing && !maintenance && !configuring && lan != null && lan.manage(action);
+    }
+
+    synchronized boolean setting(String[] path, String requestedPort, String requestedNetwork) {
         if(maintenance || configuring || closing)return false;
         if(path[0].equals("boot")) {
             boolean ok=settings.edit().putBoolean("boot",path[1].equals("on")).remove("bootFailed").commit();
             problem=ok?"":"boot"; return ok;
         }
+        boolean enable = "wifi".equals(path[0]) && "on".equals(path[1]);
+        final int port;
+        final DashboardNetwork extra;
+        try {
+            if (enable && requestedPort != null && !requestedPort.matches("[1-9][0-9]{3,4}")) return false;
+            port = enable && requestedPort != null ? Integer.parseInt(requestedPort)
+                : settings.getInt("dashboardPort", Lan.HTTPS);
+            if (enable && !lan.availablePort(port)) return false;
+            extra = enable ? DashboardNetwork.parse(requestedNetwork) : DashboardNetwork.LOCAL;
+        } catch (IllegalArgumentException invalid) { return false; }
         configuring=true;
         queue.execute(()->{
             try {
-                boolean dashboard=lan.dashboard();
-                Set<String> names=new LinkedHashSet<>(lan.services());
-                if(path[0].equals("wifi")) {
-                    dashboard=path[1].equals("on");
-                    if(path[1].equals("disable")){names.clear();keys.disable();}
-                } else if(path[2].equals("on"))names.add(path[1]);
-                else names.remove(path[1]);
-                lan.configure(dashboard,names);
+                if ("wifi".equals(path[0]) && "disable".equals(path[1])) keys.disable();
+                lan.change(path,port,extra);
+                if (enable) settings.edit().putInt("dashboardPort",port).apply();
                 problem="";
             } catch(Exception failed) {
                 problem="wifi";
@@ -208,7 +217,7 @@ public final class CloudService extends Service {
             job=queue.submit(()->{
                 Set<String> restart=new LinkedHashSet<>();
                 try {
-                    if(restore){keys.disable();lan.configure(false,Collections.emptySet());}
+                    if(restore){keys.disable();lan.close();}
                     for(Engine e:engines.values()) {
                         if(e.child!=null && e.child.isAlive()) {
                             restart.add(e.name);
@@ -248,7 +257,9 @@ public final class CloudService extends Service {
             .put("kernel",android.system.Os.uname().release).put("arch",Build.SUPPORTED_ABIS[0]);
         ActivityManager.MemoryInfo mem=new ActivityManager.MemoryInfo();
         getSystemService(ActivityManager.class).getMemoryInfo(mem);
-        phone.put("MemAvailable",mem.availMem/1024).put("MemTotal",mem.totalMem/1024);
+        phone.put("MemAvailable",mem.availMem/1024).put("MemTotal",mem.totalMem/1024)
+            .put("storageTotal",getFilesDir().getTotalSpace()).put("storageFree",getFilesDir().getUsableSpace())
+            .put("uptimeSeconds",android.os.SystemClock.elapsedRealtime()/1000);
         Intent battery=registerReceiver(null,new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
         if(battery!=null) {
             phone.put("level",battery.getIntExtra(BatteryManager.EXTRA_LEVEL,0))
@@ -265,7 +276,7 @@ public final class CloudService extends Service {
             .put("lan",link.dashboard()).put("services",new JSONArray(link.services()))
             .put("host",link.host()).put("busy",configuring).put("maintenance",maintenance)
             .put("error",error);
-        if(!remote)config.put("url",link.url()).put("fingerprint",link.fingerprint());
+        if(!remote)link.describe(config,settings.getInt("dashboardPort",Lan.HTTPS));
         JSONObject result=new JSONObject().put("standalone",true).put("phone",phone).put("services",rows).put("settings",config);
         if(!remote)result.put("studio",studio.status(mem).put("key",keys.status()));
         return result;

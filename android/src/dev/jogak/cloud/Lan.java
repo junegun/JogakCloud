@@ -48,7 +48,7 @@ import javax.security.auth.x500.X500Principal;
 
 /** One explicit sharing session, bound to the Wi-Fi connection selected at opt-in. */
 final class Lan implements Closeable {
-    private static final int HTTPS = 18443;
+    static final int HTTPS = 18443;
     private static final String KEY = "JogakCloud.WiFi.P256";
     private static final Set<String> NAMES = new HashSet<>(
         Arrays.asList("nginx", "redis", "postgres", "mysql"));
@@ -79,19 +79,67 @@ final class Lan implements Closeable {
         return s == null || s.tls == null ? "" : s.tls.fingerprint;
     }
 
-    /** Call off the UI thread. A failed update leaves every LAN port closed. */
-    void configure(boolean dashboard, Set<String> services) throws IOException {
-        configure(dashboard,services,null,0);
+    synchronized boolean manage(String action) {
+        Session s = current;
+        if (s == null || s.tls == null) return false;
+        if ("revoke".equals(action)) {
+            s.access.revoke();
+            s.prefix = "/" + Engine.token() + "/";
+            return true;
+        }
+        if (!"view".equals(action) && !"control".equals(action)) return false;
+        s.access.issue("control".equals(action));
+        return !s.access.code().isEmpty();
+    }
+
+    synchronized void describe(org.json.JSONObject config, int preferredPort) throws org.json.JSONException {
+        Session s = current;
+        boolean active = s != null && s.tls != null;
+        config.put("url", url()).put("fingerprint", fingerprint()).put("wifiError", lastError)
+            .put("dashboardUrl", active ? "https://" + s.authority + "/" : "")
+            .put("dashboardPort", active ? s.port : preferredPort)
+            .put("allowedNetwork", active ? s.extra.cidr : "")
+            .put("accessCode", active ? s.access.code() : "")
+            .put("codeSeconds", active ? s.access.remaining() : 0)
+            .put("codeControl", active && s.access.control())
+            .put("sessionCount", active ? s.access.count() : 0);
+    }
+
+    boolean availablePort(int port) {
+        if (port < 1024 || port > 65535 || port == KeyAccess.PORT || port == 17861) return false;
+        for (Engine engine : engines.values()) if (port == engine.port) return false;
+        return true;
+    }
+
+    /** Keep all inherited permissions bound to the site where the owner granted them. */
+    void change(String[] path, int port, DashboardNetwork extra) throws IOException {
+        Session old = current;
+        Set<String> names = old == null ? new HashSet<>() : new HashSet<>(old.names);
+        boolean dashboard = old != null && old.tls != null;
+        if ("wifi".equals(path[0])) {
+            dashboard = "on".equals(path[1]);
+            if ("disable".equals(path[1])) names.clear();
+        } else {
+            if ("on".equals(path[2])) names.add(path[1]);
+            else names.remove(path[1]);
+            if (dashboard) {
+                port = old.port;
+                extra = old.extra;
+            }
+        }
+        if (dashboard && !availablePort(port)) throw new IllegalArgumentException();
+        configure(dashboard, names, null, 0, port, dashboard ? extra : DashboardNetwork.LOCAL,
+            old == null ? null : old.site);
     }
 
     // An independent session on a second Lan instance. This listener has no
     // web token and sends bytes only to the exact live SSH child we launched.
     void ssh(Process child,int upstream) throws IOException {
         if(child==null||!child.isAlive()||upstream<1024||upstream>65535)throw new IOException();
-        configure(false,Collections.emptySet(),child,upstream);
+        configure(false,Collections.emptySet(),child,upstream,HTTPS,DashboardNetwork.LOCAL,null);
     }
 
-    private void configure(boolean dashboard,Set<String> services,Process ssh,int upstream) throws IOException {
+    private void configure(boolean dashboard,Set<String> services,Process ssh,int upstream,int port,DashboardNetwork extra,Site previous) throws IOException {
         Set<String> selected = Collections.unmodifiableSet(new HashSet<>(services));
         if (!NAMES.containsAll(selected) || !engines.keySet().containsAll(selected))
             throw new IllegalArgumentException("Unknown service");
@@ -104,19 +152,21 @@ final class Lan implements Closeable {
         String reason = "wifi_unavailable";
         try {
             Site site = activeSite();
+            reason = "wifi_changed";
+            if (previous != null && !previous.matches(site)) throw new IOException(reason);
             reason = "tls_failed";
             Tls tls = dashboard ? new Tls() : null;
             synchronized (this) {
                 if (ticket != generation) throw new IOException("cancelled");
                 reason = "wifi_changed";
                 if (!site.matches(activeSite())) throw new IOException(reason);
-                Session s = new Session(site, selected, tls);
+                Session s = new Session(site, selected, tls, port, extra);
                 try {
                     manager.registerDefaultNetworkCallback(s);
                     s.registered = true;
                     if (!site.matches(activeSite())) throw new IOException(reason);
                     reason = "port_unavailable";
-                    if (dashboard) s.listeners.put("panel", new Listener(s, HTTPS, null, null));
+                    if (dashboard) s.listeners.put("panel", new Listener(s, port, null, null));
                     if (ssh!=null) {
                         s.ssh=ssh;
                         s.upstream=upstream;
@@ -280,7 +330,10 @@ final class Lan implements Closeable {
         final Set<String> names;
         final Tls tls;
         final String authority;
-        final String prefix = "/" + Engine.token() + "/";
+        final int port;
+        final DashboardNetwork extra;
+        final LanAccess access = new LanAccess(android.os.SystemClock::elapsedRealtime);
+        volatile String prefix = "/" + Engine.token() + "/";
         final Map<String, Listener> listeners = new HashMap<>();
         final ScheduledThreadPoolExecutor timer = new ScheduledThreadPoolExecutor(1);
         final ThreadPoolExecutor pages = pool(4), traffic = pool(8), reverse = pool(8);
@@ -288,12 +341,14 @@ final class Lan implements Closeable {
         int upstream;
         boolean registered;
 
-        Session(Site site, Set<String> names, Tls tls) {
+        Session(Site site, Set<String> names, Tls tls, int port, DashboardNetwork extra) {
+            this.port = port;
+            this.extra = extra;
             this.site = site;
             this.names = names;
             this.tls = tls;
             timer.setRemoveOnCancelPolicy(true);
-            authority = site.ip.getHostAddress() + ":" + HTTPS;
+            authority = site.ip.getHostAddress() + ":" + port;
         }
 
         @Override public void onAvailable(Network n) {
@@ -332,6 +387,7 @@ final class Lan implements Closeable {
         }
 
         void stop() {
+            access.close();
             if (registered) {
                 try { manager.unregisterNetworkCallback(this); } catch (RuntimeException ignored) {}
             }
@@ -385,7 +441,8 @@ final class Lan implements Closeable {
                 while (!socket.isClosed()) {
                     try {
                         Socket peer = socket.accept();
-                        if (!valid() || !allowed(session.site.ip, session.site.bits, peer.getInetAddress())) {
+                        boolean local = allowed(session.site.ip, session.site.bits, peer.getInetAddress());
+                        if (!valid() || !(local || (owner == null && session.extra.accepts(peer.getInetAddress())))) {
                             release(peer);
                             continue;
                         }
@@ -417,7 +474,9 @@ final class Lan implements Closeable {
                         tls.setUseClientMode(false);
                         tls.setEnabledProtocols(new String[]{"TLSv1.3", "TLSv1.2"});
                         tls.startHandshake();
-                        if (valid()) panel.handleLan(tls, session.authority, session.prefix);
+                        // A routed network may use one-time codes, never the private control link.
+                        boolean local = allowed(session.site.ip, session.site.bits, peer.getInetAddress());
+                        if (valid()) panel.handleLan(tls, session.authority, () -> local ? session.prefix : null, session.access);
                     } finally {
                         expiry.cancel(false);
                     }

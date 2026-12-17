@@ -212,7 +212,7 @@ public final class MainActivity extends Activity {
                     if (dashboard && !r.isForMainFrame()) {
                         if ("GET".equals(r.getMethod()) && path.equals("status")) return null;
                         if ("POST".equals(r.getMethod())
-                            && path.matches("studio/(open|poll|input|interrupt|close|list|read|write|delete|mkdir|rename|install|compose|probe|key)|(start|stop)/(nginx|redis|postgres|mysql)|boot/(on|off)|wifi/(on|off|disable)|share/(nginx|redis|postgres|mysql)/(on|off)")) return null;
+                            && path.matches("studio/(open|poll|input|interrupt|close|list|read|write|delete|mkdir|rename|install|compose|probe|key)|(start|stop)/(nginx|redis|postgres|mysql)|boot/(on|off)|wifi/(on|off|disable|invite/(view|control)|revoke)|share/(nginx|redis|postgres|mysql)/(on|off)")) return null;
                     }
                 }
                 return new WebResourceResponse("text/plain", "UTF-8", new ByteArrayInputStream(new byte[0]));

@@ -6,19 +6,19 @@ import java.net.*;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.concurrent.*;
+import java.util.function.Supplier;
 
-/** The owner panel and Wi-Fi viewer have separate tokens. Only the owner has studio access. */
+/** Loopback owner, private LAN link and browser sessions have separate authorization paths. */
 final class Panel {
     private final CloudService service;
     private final ServerSocket server;
     private final String prefix="/"+Engine.token()+"/";
-    private final String nonce=Engine.token();
     private final String page;
     private final ThreadPoolExecutor workers=new ThreadPoolExecutor(2,4,10,TimeUnit.SECONDS,new ArrayBlockingQueue<>(8));
 
     Panel(CloudService app) throws Exception {
         service=app;
-        page=Engine.asset(app,"dashboard.html").replace("@SCRIPT_NONCE@",nonce);
+        page=Engine.asset(app,"dashboard.html");
         server=new ServerSocket();
         server.setReuseAddress(true);
         InetAddress local=InetAddress.getByName("127.0.0.1");
@@ -31,7 +31,7 @@ final class Panel {
             while(!server.isClosed()) {
                 try {
                     Socket s=server.accept();
-                    try {workers.execute(()->handle(s,null,prefix));}
+                    try {workers.execute(()->handle(s,null,()->prefix,null));}
                     catch(RejectedExecutionException full){s.close();}
                 } catch(IOException stopped){break;}
             }
@@ -44,21 +44,42 @@ final class Panel {
     }
 
     private void reply(Socket s,int code,String body,boolean html)throws IOException {
+        reply(s,code,body,html,null);
+    }
+
+    private static final String COOKIE="__Host-JogakSession=";
+
+    private static String sessionToken(String cookies) {
+        String token=null;
+        if(cookies!=null)for(String item:cookies.split(";")) {
+            String field=item.trim();
+            if(field.startsWith(COOKIE)){
+                if(token!=null)return null;
+                token=field.substring(COOKIE.length());
+            }
+        }
+        return token;
+    }
+
+    private void reply(Socket s,int code,String body,boolean html,String cookie)throws IOException {
+        String nonce=html?Engine.token():"";
+        if(html)body=body.replace("@SCRIPT_NONCE@",nonce);
         byte[] bytes=body.getBytes(StandardCharsets.UTF_8);
         String head="HTTP/1.1 "+code+" "+(code==200?"OK":code==202?"Accepted":"Rejected")+
             "\r\nConnection: close\r\nCache-Control: no-store\r\nReferrer-Policy: no-referrer\r\nX-Content-Type-Options: nosniff"+
-            "\r\nContent-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; script-src 'nonce-"+nonce+
-            "'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"+
+            "\r\nContent-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; script-src "+(html?"'nonce-"+nonce+"'":"'none'")+
+            "; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"+
+            (cookie==null?"":"\r\nSet-Cookie: "+COOKIE+cookie+"; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age="+(cookie.isEmpty()?0:28800))+
             "\r\nContent-Type: "+(html?"text/html":"application/json")+"; charset=utf-8\r\nContent-Length: "+bytes.length+"\r\n\r\n";
         OutputStream out=s.getOutputStream();
         out.write(head.getBytes(StandardCharsets.US_ASCII));out.write(bytes);out.flush();
     }
 
-    void handleLan(Socket tls,String authority,String tokenPath) {
-        if(authority!=null)handle(tls,authority,tokenPath);
+    void handleLan(Socket tls,String authority,Supplier<String> link,LanAccess access) {
+        if(authority!=null && access!=null)handle(tls,authority,link,access);
     }
 
-    private void handle(Socket client,String authority,String tokenPath){
+    private void handle(Socket client,String authority,Supplier<String> link,LanAccess access){
         boolean remote=authority!=null;
         try(Socket s=client) {
             s.setSoTimeout(4000);
@@ -84,15 +105,47 @@ final class Panel {
             }
             String host=headers.get("host"),origin=headers.get("origin");
             boolean post=first[0].equals("POST");
-            if(first.length!=3 || !first[1].startsWith(tokenPath) || host==null ||
+            if(first.length!=3 || !first[1].startsWith("/") || host==null ||
                 (remote ? !authority.equals(host) : !host.matches("127[.]0[.]0[.]1:[0-9]{1,5}")) || (origin!=null || post) && !((remote?"https://":"http://")+host).equals(origin)) {
                 reply(s,403,"{}",false);return;
             }
-            String route=first[1].substring(tokenPath.length());
-            if(first[0].equals("GET") && route.isEmpty()){ reply(s,200,page,true);return; }
-            if(!"1".equals(headers.get("x-jogakcloud"))){reply(s,403,"{}",false);return;}
-            if(first[0].equals("GET") && route.equals("status")){
-                reply(s,200,service.status(remote).toString(),false);return;
+            // Read the private link after the request arrives so revocation applies to open sockets.
+            String tokenPath=link.get();
+            boolean session=tokenPath==null || !first[1].startsWith(tokenPath);
+            if(session && !remote){reply(s,403,"{}",false);return;}
+            String route=first[1].substring(session?1:tokenPath.length());
+            boolean get=first[0].equals("GET");
+            boolean home=get && route.isEmpty();
+            if(!home && !"1".equals(headers.get("x-jogakcloud"))){reply(s,403,"{}",false);return;}
+            int role=2;
+            if(session){
+                if(headers.containsKey("transfer-encoding") || !"0".equals(headers.getOrDefault("content-length","0"))){
+                    reply(s,400,"{}",false);return;
+                }
+                String peer=client.getInetAddress().getHostAddress();
+                String token=sessionToken(headers.get("cookie"));
+                if(post && route.equals("login")){
+                    String issued=access.login(peer,headers.get("x-jogak-code"));
+                    if(issued==null){reply(s,403,"{}",false);return;}
+                    access.logout(peer,token);
+                    reply(s,200,"{}",false,issued);return;
+                }
+                if(post && route.equals("logout")){
+                    access.logout(peer,token);
+                    reply(s,200,"{}",false,"");return;
+                }
+                role=access.role(peer,token);
+                if(role==0){
+                    if(home)reply(s,200,LanLogin.template(),true);
+                    else reply(s,401,"{}",false);
+                    return;
+                }
+            }
+            if(home){reply(s,200,page,true);return;}
+            if(get && route.equals("status")){
+                JSONObject status=service.status(remote);
+                if(session)status.getJSONObject("settings").put("session",true).put("readOnly",role==1);
+                reply(s,200,status.toString(),false);return;
             }
             if(post && !remote && route.startsWith("studio/")) {
                 JSONObject result;
@@ -106,8 +159,11 @@ final class Panel {
                 }
                 reply(s,200,result.toString(),false);return;
             }
+            if(post && !remote && route.matches("wifi/(invite/(view|control)|revoke)")){
+                reply(s,service.manageLan(route.substring(route.lastIndexOf('/')+1))?202:409,"{}",false);return;
+            }
             if(post && !remote && route.matches("boot/(on|off)|wifi/(on|off|disable)|share/(nginx|redis|postgres|mysql)/(on|off)")){
-                reply(s,service.setting(route.split("/"))?202:409,"{}",false);return;
+                reply(s,service.setting(route.split("/"),headers.get("x-jogak-port"),headers.getOrDefault("x-jogak-network",""))?202:409,"{}",false);return;
             }
             if(post && !remote && route.matches("archive/(save|restore|verify)")){
                 if(!PairProvider.consume(headers.get("x-jogak-archive"))){reply(s,403,"{}",false);return;}
@@ -116,6 +172,7 @@ final class Panel {
                 return;
             }
             if(post && route.matches("(start|stop)/(nginx|redis|postgres|mysql)")){
+                if(role!=2){reply(s,403,"{}",false);return;}
                 String[] parts=route.split("/");
                 reply(s,service.action(parts[0],parts[1])?202:409,"{}",false);return;
             }

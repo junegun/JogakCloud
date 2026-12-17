@@ -24,6 +24,7 @@ ALLOWED = re.compile(
     r"|setup/(?:AndroidManifest\.xml|LICENSE\.xz|(?:SetupActivity|PackageProvider|Provision|Downloads)\.java|test/SetupTest\.java)"
     r"|native/[a-z]+\.c|res/[\w-]+/[a-z]+\.xml"
     r"|src/dev/jogak/cloud/[A-Za-z]+\.java|tests/[A-Za-z]+Test\.java"
+    r"|tests/host/(?:JSONObject|PanelDoubles|PanelLanTest)\.java"
     r"|ssh/(?:[a-z_]+\.go|go\.(?:mod|sum)|[a-z_]+\.py|LICENSE\.[a-z]+)))"
 )
 SENSITIVE = re.compile(
