@@ -58,6 +58,16 @@ final class KeyAccess implements Closeable {
             .put("fingerprint",fingerprint(owner())).put("hostFingerprint",fingerprint(host()))
             .put("host",ip).put("port",PORT);
     }
+    synchronized boolean registered() { return publicBlob(owner()) && publicBlob(host()); }
+    synchronized boolean enabled() { return lan.enabled(); }
+    synchronized boolean pinned() { return lan.pinned(); }
+    synchronized void unpin() { lan.unpin(); }
+    synchronized boolean resume(String required) {
+        if (closed || !registered() || required.isEmpty()) return false;
+        if (lan.enabled()) return lan.pin(required, null);
+        return control("on", required).startsWith("ok.");
+    }
+
     synchronized void disable(){lan.close();}
     @Override public synchronized void close(){closed=true;disable();}
 
@@ -78,7 +88,9 @@ final class KeyAccess implements Closeable {
         return shells.toString();
     }
 
-    synchronized String control(String op) {
+    synchronized String control(String op) { return control(op,""); }
+
+    private String control(String op, String required) {
         if(closed||op==null||CloudService.url==null)return "unavailable";
         if(op.equals("status"))return reply();
         if(op.equals("revoke")||op.equals("off")){
@@ -120,7 +132,7 @@ final class KeyAccess implements Closeable {
             int upstream=Integer.parseInt(line.substring(0,dot));
             String server=line.substring(dot+1).replace('+','-').replace('/','_');
             if(!publicBlob(server)||(!host().equals("none")&&!host().equals(server)))return "conflict";
-            try {lan.ssh(child,upstream);}catch(IOException unavailable){return "wifi";}
+            try {lan.ssh(child,upstream,required);}catch(IOException unavailable){return "wifi";}
             if(!prefs.edit().putString("owner",key).putString("host",server).commit())return "unavailable";
             complete=true;
             return reply();

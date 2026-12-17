@@ -141,6 +141,12 @@ dialog p,.switch small{font-size:13px;color:var(--hint);line-height:1.5;font-wei
 #invite code{display:block;margin:7px 0 12px;user-select:all;-webkit-user-select:all}
 #invite label{font-size:12px;color:var(--hint)}
 #disableSharing{margin-top:12px;width:100%}
+#recovery{scroll-margin-top:84px}
+#recoveryStatus{background:#f1f6ff;color:#2457c7;border-radius:10px;padding:10px 12px;margin-top:12px}
+#recoveryState{display:block;font-size:14px}
+#restartCount,#rememberedCount{font-variant-numeric:tabular-nums}
+#identificationHelp,#rememberedHelp,#rememberGuide{margin-top:8px}
+#forgetBrowsers{font-size:13px;margin-top:8px}
 #settingsNote:not(:empty){padding:10px 22px;background:#eef5ff;color:#2457c7;position:sticky;bottom:0}
 #settingsNote.warning{background:#fff6e5;color:#8b510c;border-radius:0}
 #ask{width:min(385px,92%);padding:22px}
@@ -319,7 +325,7 @@ dialog p,.switch small{font-size:13px;color:var(--hint);line-height:1.5;font-wei
 <path fill="#4073ed" d="M1 13h5V8h6V3h15v5h5v5h6v11h-5v4H6v-4H1z"/>
 <path fill="#75bcff" d="M1 13h5V8h6V3h15v4H14v5H8v5H1z"/>
 <path fill="white" d="M12 14h3v5h-3zm12 0h3v5h-3zm-7 6h5v2h-5z"/></svg>
-<span>Jogak<span class="blue">Cloud</span></span><small>v2.0.0-alpha.6</small></div>
+<span>Jogak<span class="blue">Cloud</span></span><small>v2.0.0-alpha.7</small></div>
 <div class="flex tools">
 <div class="end" id="connection" role="status"><i class="dot"></i><span id="connected"></span></div>
 <div class="flex languages" id="languages" role="group">
@@ -394,6 +400,7 @@ dialog p,.switch small{font-size:13px;color:var(--hint);line-height:1.5;font-wei
 </div>
 <div class="accessActions">
 <button id="homeCopy" data-i18n="copyAddressBtn" hidden></button>
+<button id="manageRecovery" data-i18n="autoRecovery" aria-haspopup="dialog" aria-controls="prefs" hidden></button>
 <button id="manageAccess" class="start" aria-haspopup="dialog" aria-controls="prefs" hidden></button>
 <button id="logout" data-i18n="logout" hidden></button>
 </div>
@@ -484,6 +491,7 @@ dialog p,.switch small{font-size:13px;color:var(--hint);line-height:1.5;font-wei
 <h3 data-i18n="dashboardAddress"></h3>
 <div class="addressLine"><code id="dashboardUrl"></code><button id="copyDashboard" data-i18n="copyAddressBtn"></button></div>
 <p data-i18n="codeGuide"></p>
+<p id="rememberGuide" data-i18n="rememberGuide" hidden></p>
 <div class="accessCodes"><button id="viewCode" class="start" data-i18n="createViewer"></button><button id="controlCode" data-i18n="createController"></button></div>
 <div id="oneTime" hidden>
 <div class="addressLine"><strong id="codeState"></strong><button id="revealCode" aria-controls="codeDetails" aria-expanded="false"></button></div>
@@ -507,8 +515,20 @@ dialog p,.switch small{font-size:13px;color:var(--hint);line-height:1.5;font-wei
 <button role="switch" class="switch" id="share-postgres" aria-checked="false" disabled><span>PostgreSQL</span><code id="port-postgres"></code><i></i></button>
 <button role="switch" class="switch" id="share-mysql" aria-checked="false" disabled><span>MySQL</span><code id="port-mysql"></code><i></i></button>
 <button id="disableSharing" class="stop" data-i18n="disableSharing" hidden></button>
-<h3 data-i18n="device"></h3>
+<section id="recovery" aria-labelledby="recoveryTitle">
+<h3 id="recoveryTitle" data-i18n="device"></h3>
 <button role="switch" class="switch" id="boot" aria-checked="false" disabled><span><span data-i18n="boot"></span><small data-i18n="bootInfo"></small></span><i></i></button>
+<div id="recoveryOptions" hidden>
+<button role="switch" class="switch" id="recover-updates" aria-checked="false" disabled><span><span data-i18n="recoverUpdates"></span><small data-i18n="updatesInfo"></small></span><i></i></button>
+<button role="switch" class="switch" id="recover-watchdog" aria-checked="false" disabled><span><span data-i18n="recoverWatchdog"></span><small data-i18n="watchdogInfo"></small><small id="restartCount"></small></span><i></i></button>
+<div id="recoveryStatus" role="status"><strong id="recoveryState"></strong><p id="rememberedCount"></p></div>
+<p id="identificationHelp" class="warning" data-i18n="identificationHelp" hidden></p>
+<button role="switch" class="switch" id="recover-network" aria-checked="false" disabled><span><span data-i18n="recoverNetwork"></span><small data-i18n="networkInfo"></small></span><i></i></button>
+<button role="switch" class="switch" id="recover-ssh" aria-checked="false" disabled><span><span data-i18n="recoverSsh"></span><small id="sshRecoveryHint"></small></span><i></i></button>
+<p id="rememberedHelp" data-i18n="rememberedHelp" hidden></p>
+<button id="forgetBrowsers" class="stop" data-i18n="forgetBrowsers" hidden></button>
+</div>
+</section>
 <h3 data-i18n="backup"></h3><p id="archiveGuide" data-i18n="backupInfo"></p>
 </div><p role="status" id="settingsNote"></p></dialog>
 <dialog id="ask" aria-labelledby="question" aria-describedby="explanation">
@@ -549,18 +569,18 @@ const messages={
   badNetwork:'Enter a private IPv4 network such as 192.168.2.0/24, or leave it blank.',
   wifiChanged:'The network changed. Check your Wi-Fi and turn sharing back on.',tlsFailed:'The phone could not start HTTPS. Check the Android app.',
   portBusy:'Could not open the port. Check for conflicts and try again.',
-  dashboardAddress:'Dashboard URL',codeGuide:'Open this URL on the other device. Each code works once within 5 minutes. Signing in lasts up to 8 hours.',
+  dashboardAddress:'Dashboard URL',codeGuide:'Open this URL on the other device. Each code works once within 5 minutes. A standard session lasts up to 8 hours.',
   createViewer:'New view code',createController:'New control code',viewer:'View only',controller:'Service control',
   controlPrompt:'Allow service control?',controlInfo:'Anyone who signs in with this code can start and stop services. The new code replaces any unused code.',
   showCode:'Show code',hideCode:'Hide code',codeVerify:'Check this SHA-256 fingerprint against the browser’s self-signed certificate before entering the code.',
-  sessionCount:'Sessions · {count} / 8',revokeAccess:'Revoke access',revokeInfo:'Sign out all dashboard sessions, cancel unused codes and replace the private link. Sharing stays on.',
-  sessionWarning:'Changing service sharing ends dashboard sessions and replaces the private link.',
+  sessionCount:'Sessions · {count} / 8',revokeAccess:'Revoke access',revokeInfo:'Sign out all sessions, forget remembered browsers, cancel unused codes and replace the private link. Sharing stays on.',
+  sessionWarning:'Changing service sharing ends standard sessions and replaces the private link. Remembered browsers retain access.',
   reveal:'Show private control link',conceal:'Hide private control link',copyLink:'Copy private link',
   verify:'Anyone with this link on the same Wi-Fi subnet can start and stop services without a code. Check the certificate fingerprint before connecting.',
   fingerprint:'Certificate fingerprint',copyManually:'Select the link and copy it manually.',
   ports:'Share service ports',plaintext:'Service ports stay separate from dashboard HTTPS. Traffic and passwords may travel in plain text while a service runs. Use only trusted Wi-Fi.',
-  sharePrompt:'Share {name} on Wi-Fi?',disableSharing:'Turn off all Wi-Fi sharing',disableInfo:'Other devices will lose access to the shared dashboard and services. The services will keep running on your phone.',
-  boot:'Restart after reboot',bootInfo:'After the first unlock, restart the dashboard and previously running services. Wi-Fi sharing stays off.',
+  sharePrompt:'Share {name} on Wi-Fi?',disableSharing:'Turn off all Wi-Fi sharing',disableInfo:'Close all Wi-Fi access, forget the trusted network and remembered browsers, and cancel dashboard and SSH recovery. Local services will keep running.',
+  boot:'Restart after reboot',bootInfo:'Start JogakCloud and previously running services after you first unlock the phone. Wi-Fi recovery is a separate setting.',
   backup:'Backup and restore',backupInfo:'Tap Backup at the bottom of the Android app. Use a passphrase with at least 12 characters.',
   usbBackup:'On your computer, run jogak backup snapshot.jogak. Check it with jogak verify snapshot.jogak. Restoring replaces all four services’ data.',
   saving:'Applying settings…',saved:'Settings updated.',maintenance:'Working on a backup or restore…',
@@ -597,18 +617,18 @@ const messages={
   badNetwork:'192.168.2.0/24와 같은 사설 IPv4 대역을 입력하거나 비워 두세요.',
   wifiChanged:'네트워크가 변경됐습니다. Wi-Fi를 확인하고 공유를 다시 켜세요.',tlsFailed:'HTTPS를 시작할 수 없습니다. 폰 앱을 확인하세요.',
   portBusy:'포트를 열 수 없습니다. 다른 서비스와 포트가 겹치는지 확인하세요.',
-  dashboardAddress:'대시보드 URL',codeGuide:'다른 기기에서 이 주소를 여세요. 코드는 5분 안에 한 번만 쓸 수 있고 로그인은 최대 8시간 유지됩니다.',
+  dashboardAddress:'대시보드 URL',codeGuide:'다른 기기에서 이 주소를 여세요. 코드는 5분 안에 한 번만 쓸 수 있고 기본 로그인은 최대 8시간 유지됩니다.',
   createViewer:'조회 코드 발급',createController:'제어 코드 발급',viewer:'조회 전용',controller:'서비스 제어',
   controlPrompt:'서비스 제어를 허용할까요?',controlInfo:'이 코드로 로그인하면 서비스를 시작하고 종료할 수 있습니다. 사용하지 않은 이전 코드는 만료됩니다.',
   showCode:'코드 보기',hideCode:'코드 숨기기',codeVerify:'코드를 입력하기 전에 브라우저의 자체 서명 인증서에서 SHA-256 지문이 아래와 같은지 확인하세요.',
-  sessionCount:'로그인 · {count} / 8',revokeAccess:'접속 권한 회수',revokeInfo:'대시보드에서 모두 로그아웃하고 미사용 코드를 취소한 뒤 비공개 링크를 교체합니다. 공유는 유지됩니다.',
-  sessionWarning:'서비스 공유를 바꾸면 대시보드 로그인이 종료되고 비공개 링크가 변경됩니다.',
+  sessionCount:'로그인 · {count} / 8',revokeAccess:'접속 권한 회수',revokeInfo:'모두 로그아웃하고 기억한 브라우저를 삭제합니다. 미사용 코드를 취소하고 비공개 링크를 교체합니다. 공유는 유지됩니다.',
+  sessionWarning:'서비스 공유를 바꾸면 일반 로그인이 종료되고 비공개 링크가 변경됩니다. 기억한 브라우저는 계속 이용할 수 있습니다.',
   reveal:'비공개 제어 링크 보기',conceal:'비공개 제어 링크 숨기기',copyLink:'비공개 링크 복사',
   verify:'같은 Wi-Fi 대역에서 이 링크가 있으면 누구나 코드 없이 서비스를 시작하고 종료할 수 있습니다. 접속 전에 인증서 지문을 확인하세요.',
   fingerprint:'인증서 지문',copyManually:'링크를 선택해 직접 복사하세요.',
   ports:'서비스 포트 공유',plaintext:'서비스 포트는 대시보드의 HTTPS와 별개입니다. 실행 중인 서비스의 데이터와 비밀번호가 평문으로 전송될 수 있습니다. 신뢰하는 Wi-Fi에서만 공유하세요.',
-  sharePrompt:'{name} 서비스를 Wi-Fi로 공유할까요?',disableSharing:'Wi-Fi 공유 모두 끄기',disableInfo:'다른 기기에서 대시보드와 공유한 서비스에 접속할 수 없게 됩니다. 폰에서는 서비스가 계속 실행됩니다.',
-  boot:'재부팅 후 자동 시작',bootInfo:'처음 잠금을 해제하면 대시보드와 이전에 실행 중이던 서비스를 다시 시작합니다. Wi-Fi 공유는 꺼진 상태로 유지됩니다.',
+  sharePrompt:'{name} 서비스를 Wi-Fi로 공유할까요?',disableSharing:'Wi-Fi 공유 모두 끄기',disableInfo:'모든 Wi-Fi 접속을 닫고 신뢰 네트워크와 기억한 브라우저를 삭제합니다. 대시보드와 SSH의 Wi-Fi 자동 복구도 꺼집니다. 폰의 서비스는 계속 실행됩니다.',
+  boot:'재부팅 후 자동 시작',bootInfo:'폰의 잠금을 처음 해제하면 앱과 이전에 실행 중이던 서비스를 시작합니다. Wi-Fi 자동 복구는 따로 설정하세요.',
   backup:'백업 및 복원',backupInfo:'Android 앱 하단의 백업·복원을 누르세요. 백업 암호는 12자 이상이어야 합니다.',
   usbBackup:'Mac 터미널에서 jogak backup snapshot.jogak으로 백업하고 jogak verify snapshot.jogak으로 검증하세요. 복원하면 네 서비스의 데이터가 모두 교체됩니다.',
   saving:'설정을 적용하는 중입니다.',saved:'설정을 적용했습니다.',maintenance:'데이터를 백업하거나 복원하는 중입니다.',
@@ -629,7 +649,7 @@ Object.assign(messages.en,{
  webShell:'Web terminal',env:'Shell environment',sessionStart:'Start session',sessionStop:'End session',
  sshConnect:'SSH & keys',sshActive:'USB SSH session active',sshIdle:'USB · Temporary key',
  keyButton:'SSH key',keyTitle:'Wi-Fi · Ed25519 owner key',keyUnpaired:'Pair over USB first',keyOff:'Paired · Wi-Fi off',keyOn:'Wi-Fi access',
- keyHelp:'Run jogak key pair on your trusted computer over USB. The private key stays there. Its owner can use the shell, SFTP and full dashboard on this private Wi-Fi network.',
+ keyHelp:'Run jogak key pair on your trusted computer over USB. The private key stays there. Its owner can use the shell, SFTP and full dashboard on this private Wi-Fi network. Stopping Wi-Fi SSH or revoking the key cancels SSH recovery.',
  keyStart:'Enable Wi-Fi SSH',keyStop:'Turn off Wi-Fi SSH',revoke:'Revoke key',
  keyPrompt:'Allow the paired computer to access SSH and files over this trusted Wi-Fi network?',revokePrompt:'Disconnect Wi-Fi SSH and remove the authorized public key from this phone?',
  keyGone:'Manage access from the phone or USB dashboard.',keyFailure:'Check the Wi-Fi connection and retry.',keyTunnel:'SSH tunnel',
@@ -666,7 +686,7 @@ Object.assign(messages.ko,{
  webShell:'웹 터미널',env:'셸 환경',sessionStart:'세션 시작',sessionStop:'세션 종료',
  sshConnect:'SSH 및 키',sshActive:'USB SSH 연결 중',sshIdle:'USB · 임시 키',
  keyButton:'SSH 키',keyTitle:'Wi-Fi · Ed25519 소유자 키',keyUnpaired:'먼저 USB로 등록하세요',keyOff:'키 등록됨 · Wi-Fi 꺼짐',keyOn:'Wi-Fi 접속',
- keyHelp:'신뢰하는 컴퓨터에서 USB로 연결한 뒤 jogak key pair를 실행하세요. 개인키는 컴퓨터에만 저장됩니다. 키 소유자는 같은 사설 Wi-Fi에서 셸과 SFTP, 전체 대시보드를 사용할 수 있습니다.',
+ keyHelp:'신뢰하는 컴퓨터에서 USB로 연결한 뒤 jogak key pair를 실행하세요. 개인키는 컴퓨터에만 저장됩니다. 키 소유자는 같은 사설 Wi-Fi에서 셸과 SFTP, 전체 대시보드를 사용할 수 있습니다. Wi-Fi SSH를 끄거나 키를 삭제하면 SSH 자동 복구도 꺼집니다.',
  keyStart:'Wi-Fi SSH 켜기',keyStop:'Wi-Fi SSH 끄기',revoke:'키 등록 해제',
  keyPrompt:'현재 Wi-Fi에서 등록한 컴퓨터의 SSH와 파일 접근을 허용할까요?',revokePrompt:'Wi-Fi SSH 연결을 끊고 폰에 등록된 공개키를 삭제할까요?',
  keyGone:'폰이나 USB 대시보드에서 설정할 수 있습니다.',keyFailure:'Wi-Fi 연결을 확인하고 다시 시도해 주세요.',keyTunnel:'SSH 터널',
@@ -697,6 +717,44 @@ Object.assign(messages.ko,{
  arch:'아키텍처',ram:'사용 가능 메모리',kvm:'KVM 접근',available:'가능',unavailable:'불가',
  probeTitle:'QEMU 펌웨어 시험',probeInfo:'소프트웨어 에뮬레이션으로 ARM64 가상 머신을 최대 30초간 실행합니다. 메모리 192 MiB와 읽기 전용 부팅 이미지를 사용하며 네트워크 연결은 차단됩니다.',
  probe:'시험 실행',probing:'시험 중…',probePassed:'펌웨어 시험을 통과했습니다.',probeFailed:'펌웨어 시험에 실패했습니다.',lowMemory:'시험에 필요한 여유 메모리가 부족합니다.',uefi:'UEFI 부팅에 성공했습니다.'
+});
+Object.assign(messages.en,{
+ autoRecovery:'Auto-recovery',recoverUpdates:'Restart after an app update',
+ updatesInfo:'Start JogakCloud and resume previously running services when Android updates this app.',
+ recoverWatchdog:'Restart failed services',watchdogInfo:'Retry with increasing delays if a service stops unexpectedly. Services you stop stay off.',
+ restartCount:'Restart attempts since startup · {count}',
+ recoverNetwork:'Restore the dashboard on trusted Wi-Fi',
+ networkInfo:'Save the current Wi-Fi and reopen HTTPS when the phone reconnects. Additional networks and service ports stay out of recovery.',
+ networkConfirm:'Trust the current Wi-Fi and open the dashboard on saved port {port}, even if sharing is off? JogakCloud will reopen it on this Wi-Fi only. Service ports and additional networks will not reopen automatically.',
+ forgetNetwork:'Forget trusted Wi-Fi',forgetNetworkInfo:'Cancel dashboard and SSH recovery and forget all remembered browsers. Current sharing may stay open. Use “Turn off all Wi-Fi sharing” to close it.',
+ stopDashboard:'Stop dashboard sharing',stopDashboardInfo:'Close the dashboard, forget trusted Wi-Fi and remembered browsers, and cancel dashboard and SSH recovery.',
+ recoverSsh:'Restore Wi-Fi SSH',sshInfo:'Reopen SSH for the paired key on trusted Wi-Fi. Stopping Wi-Fi SSH or revoking the key cancels recovery.',
+ sshConfirm:'Open SSH with the existing key, even if SSH is off? Its owner can use the shell, files and full dashboard whenever the phone returns to trusted Wi-Fi.',
+ sshNetwork:'First enable dashboard recovery and connect to the trusted Wi-Fi.',sshPair:'Pair an SSH key over USB with jogak key pair first.',
+ networkOff:'Wi-Fi recovery is off',networkWaiting:'Waiting for trusted Wi-Fi',networkActive:'Trusted Wi-Fi connected',networkRetrying:'Retrying Wi-Fi recovery',networkPermission:'Wi-Fi identification required',
+ identificationHelp:'Connect to Wi-Fi and turn on Location in Android settings. In the phone app, tap Connections → Wi-Fi identification. Select “Allow all the time” and enable precise location so the app can identify the network and access point (SSID and BSSID). Then return here to enable recovery.',
+ rememberGuide:'On trusted Wi-Fi, a user can remember this browser at sign-in for up to 30 days. It keeps the same permissions, including service control if granted.',
+ rememberedCount:'Remembered browsers · {count}',rememberedHelp:'Use “Revoke access” above to sign out all sessions and forget remembered browsers.',
+ forgetBrowsers:'Forget all browsers',forgetBrowsersInfo:'All remembered browsers will need a new code to sign in again.'
+});
+Object.assign(messages.ko,{
+ autoRecovery:'자동 복구',recoverUpdates:'앱 업데이트 후 자동 시작',
+ updatesInfo:'Android에서 이 앱을 업데이트하면 JogakCloud와 이전에 실행 중이던 서비스를 다시 시작합니다.',
+ recoverWatchdog:'서비스 오류 시 자동 재시작',watchdogInfo:'서비스가 예기치 않게 종료되면 간격을 늘려 가며 재시도합니다. 직접 중지한 서비스는 다시 켜지 않습니다.',
+ restartCount:'앱 시작 후 재시작 시도 · {count}회',
+ recoverNetwork:'신뢰하는 Wi-Fi에서 대시보드 복구',
+ networkInfo:'현재 Wi-Fi를 저장하고 다시 연결되면 HTTPS 공유를 복구합니다. 추가 사설망과 서비스 포트는 자동으로 열지 않습니다.',
+ networkConfirm:'현재 Wi-Fi를 신뢰하고 저장된 {port}번 포트로 대시보드를 열까요? 지금 공유가 꺼져 있어도 열립니다. 이 Wi-Fi에 다시 연결될 때만 자동으로 열며 추가 사설망과 서비스 포트는 복구하지 않습니다.',
+ forgetNetwork:'신뢰 Wi-Fi 삭제',forgetNetworkInfo:'대시보드와 SSH의 Wi-Fi 자동 복구를 끄고 기억한 브라우저를 모두 삭제합니다. 현재 공유는 유지될 수 있습니다. 접속도 차단하려면 “Wi-Fi 공유 모두 끄기”를 선택하세요.',
+ stopDashboard:'대시보드 공유 끄기',stopDashboardInfo:'대시보드를 닫고 신뢰 Wi-Fi와 기억한 브라우저를 삭제합니다. 대시보드와 SSH의 Wi-Fi 자동 복구도 꺼집니다.',
+ recoverSsh:'Wi-Fi SSH 자동 복구',sshInfo:'신뢰하는 Wi-Fi에서 등록된 키로 SSH를 다시 엽니다. Wi-Fi SSH를 끄거나 키를 삭제하면 자동 복구도 꺼집니다.',
+ sshConfirm:'지금 SSH가 꺼져 있어도 기존 키로 접속을 허용할까요? 신뢰하는 Wi-Fi에 다시 연결될 때마다 키 소유자가 셸과 파일, 전체 대시보드에 접근할 수 있습니다.',
+ sshNetwork:'먼저 대시보드 자동 복구를 켜고 신뢰하는 Wi-Fi에 연결하세요.',sshPair:'먼저 USB로 연결한 뒤 jogak key pair로 SSH 키를 등록하세요.',
+ networkOff:'Wi-Fi 자동 복구 꺼짐',networkWaiting:'신뢰하는 Wi-Fi 연결 대기 중',networkActive:'신뢰하는 Wi-Fi 연결됨',networkRetrying:'Wi-Fi 자동 복구 재시도 중',networkPermission:'Wi-Fi 식별 권한 필요',
+ identificationHelp:'Wi-Fi에 연결하고 Android 설정에서 위치를 켜세요. 폰 앱에서 접속 정보 → Wi-Fi 식별 권한을 누르세요. 네트워크 이름과 공유기(SSID·BSSID)를 식별할 수 있도록 위치를 “항상 허용”으로 설정하고 정확한 위치를 켜세요. 그런 다음 여기서 자동 복구를 켜세요.',
+ rememberGuide:'신뢰하는 Wi-Fi에서 로그인할 때 브라우저를 최대 30일간 기억할 수 있습니다. 서비스 제어를 허용했다면 그 권한도 유지됩니다.',
+ rememberedCount:'기억한 브라우저 · {count}개',rememberedHelp:'위의 “접속 권한 회수”를 누르면 모두 로그아웃하고 기억한 브라우저를 삭제합니다.',
+ forgetBrowsers:'기억한 브라우저 모두 삭제',forgetBrowsersInfo:'기억한 모든 브라우저에서 다시 로그인하려면 새 코드가 필요합니다.'
 });
 const preference='jogakcloud.language';
 // The desktop tunnel forwards only the panel. An nginx link would point at the computer.
@@ -748,6 +806,42 @@ const editable=()=>!!settings()&&!remote()&&!offline;
 const locked=()=>saving||settings()?.busy===true||settings()?.maintenance===true;
 const shared=n=>settings()?.services?.includes(n)===true;
 const sharing=()=>settings()?.lan||settings()?.services?.length>0||latest?.studio?.key?.enabled;
+const recovery=()=>editable()?settings().recovery:null;
+const recoveryActions={
+ updates:['recoverUpdates','updatesInfo'],watchdog:['recoverWatchdog','watchdogInfo'],
+ network:['recoverNetwork','networkConfirm'],ssh:['recoverSsh','sshConfirm']
+};
+function canRecover(name,enable){
+ const r=recovery();
+ if(!r||locked())return false;
+ if(name==='browsers')return !enable&&!settings().lan&&r.trustedBrowsers>0;
+ if(!Object.hasOwn(recoveryActions,name)||r[name]===enable)return false;
+ if(!enable)return true;
+ if(name==='network')return r.available&&Number.isInteger(settings().dashboardPort);
+ if(name==='ssh')return r.network&&r.matched&&latest?.studio?.key?.paired===true;
+ return true;
+}
+function drawRecovery(){
+ const r=recovery(),s=settings();
+ $('recoveryTitle').textContent=t(r?'autoRecovery':'device');
+ $('manageRecovery').hidden=$('recoveryOptions').hidden=!r;
+ $('rememberGuide').hidden=!(r?.network&&r.matched&&dashboardAddress());
+ for(const name of Object.keys(recoveryActions)){
+  const button=$('recover-'+name);
+  button.setAttribute('aria-checked',String(!!r?.[name]));
+  button.disabled=!canRecover(name,!r?.[name]);
+ }
+ $('forgetBrowsers').hidden=!(r?.trustedBrowsers>0&&!s.lan);
+ $('forgetBrowsers').disabled=!canRecover('browsers',false);
+ $('rememberedHelp').hidden=!(r?.trustedBrowsers>0&&s.lan);
+ $('identificationHelp').hidden=!r||r.available;
+ const state={waiting:'networkWaiting',active:'networkActive',retrying:'networkRetrying',permission:'networkPermission'}[r?.state]||'networkOff';
+ $('recoveryState').textContent=r?t(state):'';
+ if(r?.network)$('accessInfo').textContent=t(state);
+ $('rememberedCount').textContent=r?t('rememberedCount').replace('{count}',r.trustedBrowsers||0):'';
+ $('restartCount').textContent=r?t('restartCount').replace('{count}',r.restarts||0):'';
+ $('sshRecoveryHint').textContent=r?t(r.ssh?'sshInfo':!r.network||!r.matched?'sshNetwork':latest?.studio?.key?.paired?'sshInfo':'sshPair'):'';
+}
 // Never infer a shareable URL from the private control link.
 function dashboardAddress(){
  const s=settings();
@@ -818,6 +912,7 @@ function setInvite(show){
 function sheetState(){
  const s=settings();
  accessState();
+ drawRecovery();
  $('prefsButton').hidden=!s||remote();
  $('prefsButton').disabled=offline;
  $('prefsButton').classList.toggle('active',!!sharing());
@@ -841,12 +936,12 @@ function sheetState(){
   $('share-'+name).hidden=!row;
   $('port-'+name).textContent=shared(name)&&row?.state==='running'&&s.host&&row.port?s.host+':'+row.port:'';
  }
- $('disableSharing').hidden=!sharing();
+ $('disableSharing').hidden=!sharing()&&!recovery()?.network;
  $('disableSharing').disabled=wait;
  $('apply').disabled=wait;
  $('invite').hidden=!(s.lan&&s.url&&s.fingerprint);
  if($('credentials').hidden||$('privateUrl').textContent!==s.url||$('fingerprint').textContent!==s.fingerprint)setInvite(false);
- const wifi={wifi_changed:'wifiChanged',tls_failed:'tlsFailed',port_unavailable:'portBusy',listener_failed:'portBusy',wifi_unavailable:'wifiError'}[s.wifiError];
+ const wifi={wifi_changed:recovery()?.network?'networkWaiting':'wifiChanged',tls_failed:'tlsFailed',port_unavailable:'portBusy',listener_failed:'portBusy',wifi_unavailable:'wifiError'}[s.wifiError];
  const key=wifi||(['wifi','busy','boot','backup','restore'].includes(s.error)?s.error+'Error':s.error?'retry':'');
  const message=s.maintenance?'maintenance':wait?'saving':['badPort','badNetwork'].includes(feedback)?feedback:key||feedback;
  $('settingsNote').textContent=message?t(message):'';
@@ -855,6 +950,10 @@ function sheetState(){
 $('manageAccess').onclick=$('prefsButton').onclick=()=>{
  if(!editable())return;
  feedback='';setInvite(false);sheetState();$('prefs').showModal();$('prefs').scrollTop=0;drawCode(false);
+};
+$('manageRecovery').onclick=()=>{
+ if(!recovery())return;
+ $('prefsButton').onclick();$('recovery').scrollIntoView?.({block:'start'});
 };
 $('prefsClose').onclick=()=>{setInvite(false);drawCode(false);$('prefs').close()};
 $('prefs').onclose=()=>{setInvite(false);drawCode(false);request=null};
@@ -868,23 +967,28 @@ $('copyUrl').onclick=async()=>{
 document.onvisibilitychange=()=>{if(document.hidden){setInvite(false);drawCode(false)}else update()};
 function ask(route,title,body,action='enable',headers={}){
  if(locked()||!editable()||!$('prefs').open)return;
- request={route,headers};
+ request={route,headers,port:settings().dashboardPort};
  $('question').textContent=title;
- $('explanation').textContent=t(body);
+ $('explanation').textContent=t(body).replace('{port}',request.port);
  if(headers['X-Jogak-Port'])$('explanation').textContent+='\n\n'+[t('dashboardPort')+' '+headers['X-Jogak-Port'],headers['X-Jogak-Network']].filter(Boolean).join(' · ');
  $('explanation').className=body==='plaintext'?'warning':'';
  $('apply').textContent=t(action);
- $('apply').className=['disableSharing','revokeAccess'].includes(action)?'stop':'start';
+ $('apply').className=['disableSharing','revokeAccess','forgetNetwork','forgetBrowsers','stopDashboard'].includes(action)?'stop':'start';
  $('ask').showModal();
 }
 $('cancel').onclick=()=>{request=null;$('ask').close()};
 $('ask').oncancel=()=>{request=null};
 $('apply').onclick=()=>{
  const action=request;request=null;$('ask').close();
+ if(action?.route==='recovery/network/on'&&action.port!==settings()?.dashboardPort)return;
  if(action)return save(action.route,action.headers);
 };
 async function save(route,headers){
  if(!editable()||locked()||!$('prefs').open)return;
+ if(route.startsWith('recovery/')){
+  const [,name,value]=route.split('/');
+  if(!canRecover(name,value==='on'))return;
+ }
  saving=true;feedback='';setInvite(false);drawCode(false);sheetState();
  try{await api(route,'POST',headers);feedback='saved'}catch{feedback=route==='wifi/on'?'portBusy':'retry'}
  finally{saving=false;await update()}
@@ -899,6 +1003,7 @@ function privateNetwork(cidr){
 }
 $('wifi').onclick=()=>{
  if(!editable()||!$('prefs').open||locked())return;
+ if(settings().lan&&recovery()?.network)return ask('wifi/off',t('stopDashboard'),'stopDashboardInfo','stopDashboard');
  if(settings().lan)return save('wifi/off');
  const headers={};
  if(Number.isInteger(settings().dashboardPort)){
@@ -916,6 +1021,17 @@ $('viewCode').onclick=()=>dashboardAddress()&&!$('viewCode').disabled&&save('wif
 $('controlCode').onclick=()=>dashboardAddress()&&!$('controlCode').disabled&&ask('wifi/invite/control',t('controlPrompt'),'controlInfo','createController');
 $('revokeAccess').onclick=()=>dashboardAddress()&&ask('wifi/revoke',t('revokeAccess'),'revokeInfo','revokeAccess');
 $('boot').onclick=()=>settings()?.boot?save('boot/off'):ask('boot/on',t('boot'),'bootInfo');
+for(const [name,[title,info]] of Object.entries(recoveryActions)){
+ $('recover-'+name).onclick=()=>{
+  const enable=!recovery()?.[name];
+  if(!canRecover(name,enable))return;
+  const route='recovery/'+name;
+  if(enable)return ask(route+'/on',t(title),info);
+  if(name==='network')return ask(route+'/off',t('forgetNetwork'),'forgetNetworkInfo','forgetNetwork');
+  return save(route+'/off');
+ };
+}
+$('forgetBrowsers').onclick=()=>canRecover('browsers',false)&&ask('recovery/browsers/off',t('forgetBrowsers'),'forgetBrowsersInfo','forgetBrowsers');
 $('disableSharing').onclick=()=>ask('wifi/disable',t('disableSharing'),'disableInfo','disableSharing');
 for(const [name,[label]] of Object.entries(labels)){
  $('share-'+name).onclick=()=>shared(name)?save('share/'+name+'/off'):

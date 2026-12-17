@@ -44,7 +44,7 @@ final class Panel {
     }
 
     private void reply(Socket s,int code,String body,boolean html)throws IOException {
-        reply(s,code,body,html,null);
+        reply(s,code,body,html,null,0);
     }
 
     private static final String COOKIE="__Host-JogakSession=";
@@ -61,7 +61,7 @@ final class Panel {
         return token;
     }
 
-    private void reply(Socket s,int code,String body,boolean html,String cookie)throws IOException {
+    private void reply(Socket s,int code,String body,boolean html,String cookie,int seconds)throws IOException {
         String nonce=html?Engine.token():"";
         if(html)body=body.replace("@SCRIPT_NONCE@",nonce);
         byte[] bytes=body.getBytes(StandardCharsets.UTF_8);
@@ -69,7 +69,7 @@ final class Panel {
             "\r\nConnection: close\r\nCache-Control: no-store\r\nReferrer-Policy: no-referrer\r\nX-Content-Type-Options: nosniff"+
             "\r\nContent-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; script-src "+(html?"'nonce-"+nonce+"'":"'none'")+
             "; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"+
-            (cookie==null?"":"\r\nSet-Cookie: "+COOKIE+cookie+"; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age="+(cookie.isEmpty()?0:28800))+
+            (cookie==null?"":"\r\nSet-Cookie: "+COOKIE+cookie+"; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age="+seconds)+
             "\r\nContent-Type: "+(html?"text/html":"application/json")+"; charset=utf-8\r\nContent-Length: "+bytes.length+"\r\n\r\n";
         OutputStream out=s.getOutputStream();
         out.write(head.getBytes(StandardCharsets.US_ASCII));out.write(bytes);out.flush();
@@ -124,19 +124,29 @@ final class Panel {
                 }
                 String peer=client.getInetAddress().getHostAddress();
                 String token=sessionToken(headers.get("cookie"));
+                // Lan withholds the private link on routed subnets. Never allow
+                // those peers to enroll or redeem persistent browser access.
+                boolean local=tokenPath!=null;
                 if(post && route.equals("login")){
-                    String issued=access.login(peer,headers.get("x-jogak-code"));
+                    boolean remember="1".equals(headers.get("x-jogak-remember"));
+                    if(remember && (!local || !access.canRemember())){
+                        reply(s,403,"{}",false);return;
+                    }
+                    String issued=access.login(peer,headers.get("x-jogak-code"),remember);
                     if(issued==null){reply(s,403,"{}",false);return;}
-                    access.logout(peer,token);
-                    reply(s,200,"{}",false,issued);return;
+                    if(!access.logout(peer,token,local)){
+                        access.logout(peer,issued,local);
+                        reply(s,503,"{}",false);return;
+                    }
+                    reply(s,200,"{}",false,issued,remember?TrustedBrowsers.MAX_AGE_SECONDS:28800);return;
                 }
                 if(post && route.equals("logout")){
-                    access.logout(peer,token);
-                    reply(s,200,"{}",false,"");return;
+                    if(!access.logout(peer,token,local)){reply(s,503,"{}",false);return;}
+                    reply(s,200,"{}",false,"",0);return;
                 }
-                role=access.role(peer,token);
+                role=access.role(peer,token,local);
                 if(role==0){
-                    if(home)reply(s,200,LanLogin.template(),true);
+                    if(home)reply(s,200,LanLogin.template(local && access.canRemember()),true);
                     else reply(s,401,"{}",false);
                     return;
                 }
@@ -162,7 +172,8 @@ final class Panel {
             if(post && !remote && route.matches("wifi/(invite/(view|control)|revoke)")){
                 reply(s,service.manageLan(route.substring(route.lastIndexOf('/')+1))?202:409,"{}",false);return;
             }
-            if(post && !remote && route.matches("boot/(on|off)|wifi/(on|off|disable)|share/(nginx|redis|postgres|mysql)/(on|off)")){
+            if(post && !remote && route.matches("boot/(on|off)|wifi/(on|off|disable)|share/(nginx|redis|postgres|mysql)/(on|off)"
+                    +"|recovery/(network|ssh|watchdog|updates)/(on|off)|recovery/browsers/off")){
                 reply(s,service.setting(route.split("/"),headers.get("x-jogak-port"),headers.getOrDefault("x-jogak-network",""))?202:409,"{}",false);return;
             }
             if(post && !remote && route.matches("archive/(save|restore|verify)")){

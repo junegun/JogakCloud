@@ -4,9 +4,11 @@
 
 **Run nginx, Redis, PostgreSQL and MySQL on an unrooted ARM64 Android phone.**
 
-**[Download JogakCloud Setup APK](https://github.com/junegun/JogakCloud/releases/download/v2.0.0-alpha.6/JogakCloud-Setup-2.0.0-alpha.6-arm64.apk)** · Android 10+ · ARM64 · About 473 MB more at first install
+**[Download JogakCloud Setup APK](https://github.com/junegun/JogakCloud/releases/download/v2.0.0-alpha.7/JogakCloud-Setup-2.0.0-alpha.7-arm64.apk)** · Android 10+ · ARM64 · About 473 MB more at first install
 
 Install **JogakCloud Setup**, tap **Start download**, then confirm the **JogakCloud** installation. No computer, USB or build tools needed.
+
+**New in alpha.7** · [Resume services after a reboot or app update](android/README.md#restart-after-reboot) and [stay signed in for up to 30 days on trusted Wi-Fi](android/README.md#restore-the-dashboard-on-trusted-wi-fi).
 
 <picture>
   <source media="(max-width: 600px)" srcset="docs/redis-phone-get-en-small.svg">
@@ -32,7 +34,7 @@ Install **JogakCloud Setup**, tap **Start download**, then confirm the **JogakCl
 
 </details>
 
-**v2.0.0-alpha.6** · For development and test data. [Build from source](android/README.md#build) · [Changes](CHANGELOG.md) · [Security](SECURITY.md)
+**v2.0.0-alpha.7** · For development and test data. [Build from source](android/README.md#build) · [Changes](CHANGELOG.md) · [Security](SECURITY.md)
 
 ## Pick a workflow
 
@@ -44,7 +46,7 @@ Install **JogakCloud Setup**, tap **Start download**, then confirm the **JogakCl
 
 ## Try Redis over USB
 
-Use macOS or Linux with Python 3.10+ and [ADB](https://developer.android.com/tools/releases/platform-tools) on PATH. No APK required. If you extracted the [source ZIP](https://github.com/junegun/JogakCloud/releases/tag/v2.0.0-alpha.6), start on line three in the folder containing `setup.sh`.
+Use macOS or Linux with Python 3.10+ and [ADB](https://developer.android.com/tools/releases/platform-tools) on PATH. No APK required. If you extracted the [source ZIP](https://github.com/junegun/JogakCloud/releases/tag/v2.0.0-alpha.7), start on line three in the folder containing `setup.sh`.
 
 ```sh
 git clone --depth 1 https://github.com/junegun/JogakCloud.git

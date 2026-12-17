@@ -1,4 +1,4 @@
-# JogakCloud for Android · 2.0.0-alpha.6
+# JogakCloud for Android · 2.0.0-alpha.7
 
 [터미널과 앱 설치, SSH, 파일, Compose, 실험실](STUDIO.md#한국어) · [Shells, SSH, files, apps, Compose and the ARM64 lab](STUDIO.md#english)
 
@@ -6,7 +6,7 @@
 
 ## 한국어
 
-**[JogakCloud Setup APK 다운로드](https://github.com/junegun/JogakCloud/releases/download/v2.0.0-alpha.6/JogakCloud-Setup-2.0.0-alpha.6-arm64.apk)** · [폰에서 설치하고 확인하기](../docs/Phone-Setup.md#한국어)
+**[JogakCloud Setup APK 다운로드](https://github.com/junegun/JogakCloud/releases/download/v2.0.0-alpha.7/JogakCloud-Setup-2.0.0-alpha.7-arm64.apk)** · [폰에서 설치하고 확인하기](../docs/Phone-Setup.md#한국어)
 
 Android 10 이상 ARM64 폰에 **JogakCloud Setup**을 설치하세요. **다운로드 시작**을 누르면 설치에 필요한 파일을 받아 검증합니다. **JogakCloud 설치**를 누르고 Android에서 승인한 뒤 [시작하기](#시작하기)로 이동하세요. 컴퓨터나 USB 연결은 필요 없습니다.
 
@@ -65,15 +65,31 @@ JogakCloud는 Android의 기존 Linux 커널에서 ARM64 서버 프로그램을 
 1. 신뢰할 수 있는 Wi-Fi에 폰을 연결하세요. 폰 또는 승인된 컴퓨터의 `jogak phone`에서 **대시보드 공유**를 누릅니다. **설정 → Wi-Fi 공유**에서도 열 수 있습니다.
 2. HTTPS 포트는 기본 `18443`입니다. 사용 중이지 않은 1024~65535 포트를 지정할 수 있습니다. 앱 관리 포트 17861, 18222와 앱의 서비스 포트는 제외됩니다. **추가 사설망**을 비우고 **HTTPS로 대시보드 공유 → 켜기**를 선택하세요. 홈 화면에서 로그인 주소를 복사합니다.
 3. **조회 코드 발급 → 코드 보기**를 누릅니다. 다른 기기에서 `https://폰의IP:18443/`처럼 표시된 주소를 열고, 브라우저의 자체 서명 인증서 SHA-256 지문이 폰 또는 USB 화면과 일치하는지 확인한 다음 8자리 코드를 입력하세요. 지문을 확인할 수 없다면 USB를 사용하세요. **제어 코드 발급**은 네 서비스의 시작과 종료까지 허용합니다. 두 권한 모두 터미널, 파일, 백업, 공유 설정에 접근할 수 없습니다.
-4. 코드는 5분 동안 한 번만 유효합니다. 새 코드를 발급하거나 5회 틀리면 이전 코드가 무효가 됩니다. 같은 브라우저와 IP에서 최대 8시간 로그인되며 동시 세션은 8개까지입니다. **로그아웃**은 현재 세션을 종료합니다. **접속 권한 회수**는 모든 코드와 세션을 폐기하고 기존 비공개 제어 링크도 변경합니다.
+4. 코드는 5분 동안 한 번만 유효합니다. 새 코드를 발급하거나 5회 틀리면 이전 코드가 무효가 됩니다. 기본 로그인은 같은 브라우저와 IP에서 최대 8시간 유지됩니다. 기억한 브라우저를 포함해 동시 로그인은 8개까지입니다.
 
 **다른 사설망에서 접속** · 두 망 사이에 이미 라우팅이 되고 방화벽이 접속을 허용해야 합니다. 공유를 켜기 전 **추가 사설망**에 예를 들어 `192.168.2.25/32`로 한 기기만 또는 `192.168.2.0/24`로 한 망을 허용할 수 있습니다. 사설 IPv4 대역 하나만 지원합니다(`/16`~`/32`). 이 허용 범위는 HTTPS 코드 로그인에만 적용됩니다. 외부 인터넷 포트 포워딩은 하지 마세요.
 
-**공유 종료** · 서비스 공유 항목 변경 시 다시 로그인하세요. 공유를 끄거나 Wi-Fi가 변경되거나 앱 서비스가 다시 시작되면 추가 사설망과 세션이 사라집니다. 포트 번호만 기억하며 자동으로 열지 않습니다. 별도의 **서비스 포트 공유**와 SSH는 대시보드만 꺼도 유지됩니다. 서비스에 따라 평문으로 통신할 수 있으니 필요할 때만 켜세요. 모두 종료하려면 **Wi-Fi 공유 모두 끄기**를 선택합니다.
+**공유 종료** · Wi-Fi 연결이 끊기거나 앱 서비스가 재시작되거나 서비스 포트 공유를 바꾸면 일반 로그인이 종료되고 비공개 제어 링크가 바뀝니다. 기억한 브라우저는 유지됩니다. 대시보드만 끄면 이미 열린 서비스 포트와 SSH는 유지될 수 있습니다. **Wi-Fi 공유 모두 끄기**는 로컬 서비스를 유지한 채 모든 Wi-Fi 접속을 닫습니다. 일부 서비스는 평문으로 통신하므로 필요할 때만 공유하세요.
 
 ### 재부팅 후 자동 시작
 
-**설정 → 재부팅 후 자동 시작**을 켜면 Android가 재부팅 후 처음 잠금 해제 시 부팅 완료 신호를 보냅니다. 앱이 대시보드와 직전에 실행 중이던 서버를 시작합니다. 새 설치에서는 꺼져 있습니다. Android 설정에서 강제 종료한 경우 앱을 다시 여세요. 기기의 절전 정책, 메모리와 온도에 따라 실행이 제한될 수 있습니다. 화면이 고장 난 폰에서는 첫 잠금 해제 가능 여부를 확인한 뒤 재부팅하세요.
+폰이나 소유자 대시보드의 **설정 → 자동 복구**를 여세요. Wi-Fi 공유용 조회·제어 코드로는 설정을 바꿀 수 없습니다.
+
+- **재부팅 후 자동 시작**은 새 설치에서 꺼져 있습니다. 켜면 재부팅 후 처음 잠금을 해제할 때 대시보드와 이전에 실행 중이던 서비스를 다시 시작합니다. 화면이 고장 났다면 재부팅 전에 잠금 해제 방법을 확보하세요.
+- **앱 업데이트 후 자동 시작**은 JogakCloud를 업데이트했을 때 적용됩니다. 기존 앱에서 alpha.7로 업데이트할 때는 재부팅 설정을 초기값으로 사용합니다. 이후 두 설정을 따로 바꿀 수 있습니다.
+- **서비스 오류 시 자동 재시작**은 기본으로 켜져 있습니다. 앱이 실행되는 동안 서비스가 예기치 않게 종료되면 재시작을 시도합니다. 오류 감지 후 첫 대기 시간은 3.5초이며 이후 112초까지 두 배씩 늘고 다음부터는 5분입니다. 직접 중지한 서비스는 꺼진 채로 유지됩니다.
+
+Android에서 강제 종료했다면 직접 앱을 다시 여세요. 절전·메모리·온도 제한 때문에 시작이 늦어지거나 실패할 수 있습니다. USB로 `jogak phone`을 열어 서비스 상태와 재시작 시도 횟수를 확인할 수 있습니다.
+
+### 신뢰하는 Wi-Fi에서 대시보드 복구
+
+**Wi-Fi 자동 복구는 기본으로 꺼져 있습니다.** 위치 권한을 거절해도 로컬 서버를 사용할 수 있습니다. 앱은 GPS 좌표를 수집하지 않습니다. Wi-Fi 식별용으로 네트워크 이름(SSID), 액세스 포인트 주소(BSSID), IPv4 서브넷을 조합한 지문만 폰에 저장합니다.
+
+1. 신뢰하는 Wi-Fi에 연결하고 Android에서 위치를 켜세요. 폰 앱의 **접속 정보 → Wi-Fi 식별 권한**에서 먼저 앱 사용 중에 정확한 위치를 허용하세요. 이어서 **앱 설정 → 권한 → 위치 → 항상 허용**을 선택해 백그라운드에서도 공유기를 식별할 수 있게 하세요.
+2. **설정 → 자동 복구 → 신뢰하는 Wi-Fi에서 대시보드 복구**를 켜세요. 승인 즉시 저장된 포트에서 HTTPS 대시보드가 열립니다. 다른 액세스 포인트로 옮기거나 지문을 확인할 수 없으면 복구를 보류합니다. 원래 Wi-Fi에 돌아오면 새 주소를 확인하세요. 추가 사설망과 개별 서비스 포트는 자동으로 복구하지 않습니다. [Wi-Fi SSH 자동 복구](STUDIO.md#wi-fi에서-소유자-키로-접속하기)는 키 등록 후 별도로 켭니다.
+3. **개인 기기에서만** 첫 코드 로그인 시 **이 브라우저에서 30일간 로그인 유지**를 선택하세요. 신뢰한 Wi-Fi의 같은 서브넷에서만 기존 조회 또는 제어 권한을 최대 30일간 유지합니다. 브라우저 기기의 IP는 바뀌어도 됩니다. 폰 주소가 바뀌거나 쿠키가 사라지면 새 코드가 필요합니다. 추가 사설망에서는 이 옵션이 표시되지 않습니다.
+
+**로그아웃**은 현재 브라우저의 권한을 없앱니다. **접속 권한 회수**는 공유를 유지하면서 모든 로그인과 미사용 코드를 취소하고 비공개 제어 링크를 바꿉니다. 연결이 끊겼을 때는 **기억한 브라우저 모두 삭제**를 사용하세요. 신뢰 Wi-Fi 삭제, 대시보드 공유 끄기, **모두 종료** 또는 실제 백업 복원 시 저장된 브라우저 권한과 대시보드·SSH 자동 복구도 해제됩니다. 열린 연결까지 모두 닫으려면 **Wi-Fi 공유 모두 끄기**를 누르세요.
 
 ### 암호화 백업과 복원
 
@@ -93,7 +109,7 @@ jogak verify ./snapshot.jogak
 
 ## English
 
-**[Download JogakCloud Setup APK](https://github.com/junegun/JogakCloud/releases/download/v2.0.0-alpha.6/JogakCloud-Setup-2.0.0-alpha.6-arm64.apk)** · [Phone setup and verification](../docs/Phone-Setup.md#english)
+**[Download JogakCloud Setup APK](https://github.com/junegun/JogakCloud/releases/download/v2.0.0-alpha.7/JogakCloud-Setup-2.0.0-alpha.7-arm64.apk)** · [Phone setup and verification](../docs/Phone-Setup.md#english)
 
 Install **JogakCloud Setup** on an ARM64 phone with Android 10 or newer. Tap **Start download** and wait for verification. Choose **Install JogakCloud**, confirm in Android and continue to [Getting started](#getting-started). No computer or USB connection is required.
 
@@ -142,15 +158,31 @@ Optional USB access from a trusted computer with USB debugging authorized is ava
 1. Connect the phone to trusted Wi-Fi. Choose **Share dashboard** on the phone or in the authorized USB viewer (`jogak phone`). This opens **Settings → Wi-Fi sharing**.
 2. Use the default HTTPS port `18443` or another free port from 1024 to 65535, excluding 17861, 18222 and the app’s service ports. Leave the extra network empty, enable **Share dashboard over HTTPS** and copy the address from the home screen.
 3. Select **New view code → Show code**. On another device open the displayed URL, such as `https://PHONE_IP:18443/`. Compare the self-signed certificate's SHA-256 fingerprint with the value on the phone or the trusted USB viewer before entering the eight digits. Use USB if you cannot verify it. A **New control code** also grants start and stop access to the four services. Neither role grants terminal, file, backup or sharing access.
-4. Codes expire after five minutes, one use, five errors or a replacement code. Up to eight browser sessions can stay signed in for eight hours from their original IP address. Sign out to end one session. Revoke access to clear codes and sessions and rotate the private control link.
+4. Codes expire after five minutes, one use, five errors or a replacement code. Ordinary sessions last up to eight hours in the same browser at its original IP address. The eight-session limit includes remembered browsers.
 
 **Routed networks** · First check that routing and firewall rules already permit traffic. Before enabling sharing enter one extra private IPv4 range (`/16` through `/32`). Use `192.168.2.25/32` for a single device or `192.168.2.0/24` for a subnet. This permission is limited to HTTPS code sign-in. Avoid internet port forwarding.
 
-**Stop sharing** · Changing shared services requires signing in again. Disabling sharing, switching networks or restarting the app service clears the extra network and the sessions. The app remembers the port number and leaves sharing off. Direct service ports and SSH are separate and stay enabled when only dashboard sharing stops. Some services transmit plaintext. Enable only what you need. Use **Turn off all Wi-Fi sharing** to close them all.
+**Stop sharing** · A Wi-Fi disconnect, app service restart or change to shared service ports ends ordinary sessions and rotates the private control link. Remembered browsers retain access. Turning off only the dashboard can leave existing service ports and SSH open. **Turn off all Wi-Fi sharing** closes all Wi-Fi access and leaves local services running. Some services can transmit plaintext. Share only what you need.
 
 ### Restart after reboot
 
-Enable **Settings → Restart after reboot** to start the dashboard and previously running services when Android sends the boot-completed event after the first unlock. This is off on fresh installs. Reopen the app manually after a force stop. Device power policies may restrict startup. If the display is broken, make sure you can unlock the phone before restarting it.
+Open **Settings → Auto-recovery** on the phone or owner dashboard. Wi-Fi view and control codes cannot change these settings.
+
+- **Restart after reboot** is off on new installs. Turn it on to resume the dashboard and previously running services after the first unlock. If the screen is broken, make sure you can unlock the phone before rebooting.
+- **Restart after an app update** applies when Android updates JogakCloud. For existing installations, it initially follows the reboot preference. You can then set each option separately.
+- **Restart failed services** is on by default. While JogakCloud is running, it retries services that exit unexpectedly. The delay after detection starts at 3.5 seconds, doubles through 112 seconds and then stays at five minutes. Services you stop manually stay off.
+
+Reopen the app yourself after an Android force stop. Power, memory and thermal limits can delay or prevent startup. Check service status and restart attempts over USB with `jogak phone`.
+
+### Restore the dashboard on trusted Wi-Fi
+
+**Wi-Fi recovery is off by default.** Local services work if you decline location access. JogakCloud does not collect GPS coordinates. For Wi-Fi identification it stores only a fingerprint of the network name (SSID), access point address (BSSID) and IPv4 subnet on the phone.
+
+1. Connect to trusted Wi-Fi and switch on Location in Android. On the phone tap **Connections → Wi-Fi identification**. First allow precise location while using the app. Then choose **App settings → Permissions → Location → Allow all the time** for background access.
+2. Enable **Settings → Auto-recovery → Restore the dashboard on trusted Wi-Fi**. Approval opens HTTPS on the saved port immediately. Recovery pauses on a different access point or when identification is unavailable. Check the current address after reconnecting. Additional private networks and direct service ports stay out of recovery. [Restore Wi-Fi SSH](STUDIO.md#sign-in-over-wi-fi-with-an-owner-key) separately after pairing a key.
+3. **On a personal device only**, select **Stay signed in for 30 days** at code sign-in. The browser keeps the original view or control role for up to 30 days on the trusted Wi-Fi subnet, even if the client IP changes. A different phone address or a lost cookie requires a new code. Routed clients do not get this option.
+
+**Sign out** removes access for this browser. **Revoke access** ends all sessions, cancels unused codes and rotates the private control link while keeping sharing active. When disconnected, use **Forget all browsers**. Forgetting trusted Wi-Fi, disabling dashboard sharing, using **Stop all** or performing a live restore clears remembered browsers and cancels both HTTPS and SSH recovery. Choose **Turn off all Wi-Fi sharing** to close current connections too.
 
 ### Backup and restore
 
@@ -192,6 +224,18 @@ The build downloads digest-verified official ARM64 image layers when needed and 
 Android-specific startup and data files are in `src/dev/jogak/cloud`. Services share one app UID and do not provide Docker-style isolation. Avoid production data and untrusted input. Before any public redistribution, review all upstream binary licenses and corresponding source obligations for this exact build.
 
 ### Device checks
+
+**2026-12-17 · alpha.7 public installer** · On an Android 15 ARM64 emulator, we updated the public alpha.6 Setup and used it to download 99 inputs for alpha.7. The system installer updated the existing server app. Its SHA-256 matched the signed reference. The workspace file survived, nginx resumed automatically, and the three previously stopped services stayed off. After starting those services, we rebooted the emulator. All four resumed without opening the app and the file still matched. Wi-Fi sharing remained off.
+
+**2026-12-17 · alpha.7 공개 설치 도우미** · Android 15 ARM64 에뮬레이터에서 공개 alpha.6 설치 도우미를 업데이트하고 원본 99개를 내려받았습니다. Android 설치 창에서 기존 서버 앱을 업데이트한 뒤 설치된 APK의 SHA-256이 서명된 원본과 일치했습니다. 작업 폴더 파일이 유지됐고 nginx가 자동으로 시작됐습니다. 중지 상태가 유지된 나머지 세 서비스를 켠 뒤 에뮬레이터를 재부팅했습니다. 앱을 열지 않아도 서비스 4개가 모두 다시 실행됐고 파일 내용도 같았습니다. Wi-Fi 공유는 계속 꺼져 있었습니다.
+
+**2026-12-17 · alpha.7 development build** · A Galaxy Z Flip5 on Android 15 received a same-key update from alpha.6 after a verified encrypted backup. JogakCloud started automatically on package replacement. The four services were stopped for the file comparison. Hashes matched for all readable files in the workspace, three distributions and four service directories. Three restricted entries were compared by metadata only. The four services were then started for the reboot test.
+
+After a clean service stop that retained the desired running set, the phone rebooted once on USB power without a PIN or a manual app launch. The saved viewer cookie worked over certificate-pinned Wi-Fi HTTPS about 90 seconds after the reboot request. Within 94 seconds the boot receiver had restored all four services and existing-key SSH. nginx health, Redis PING and authenticated PostgreSQL and MySQL `SELECT 1` checks passed. Logging out prevented reuse of the saved cookie. Additional networks and service ports stayed closed. On an ARM64 emulator we also checked service recovery after an update, Wi-Fi loss and reconnection, nginx process exit and manual stop. This run did not simulate a power cut, a system upgrade, a PIN-protected boot or 30 days of elapsed time.
+
+**2026-12-17 · alpha.7 개발판** · Android 15가 설치된 Z 플립5에서 암호화 백업을 검증한 후 기존 키로 서명한 alpha.7을 alpha.6 위에 설치했습니다. 앱 교체 직후 JogakCloud가 자동으로 시작됐습니다. 파일 비교 중에는 서버 4개를 중지했습니다. 작업 폴더와 배포판 3개, 서비스 4개의 디렉터리에서 읽을 수 있는 파일은 해시가 일치했습니다. 읽기가 제한된 3개 항목은 메타데이터만 대조했습니다. 비교 후 서버 4개를 다시 실행했습니다.
+
+실행할 서비스 목록을 유지한 채 정상 종료한 뒤 USB 전원으로 폰을 한 번 재부팅했습니다. 잠금 PIN이 없는 상태에서 앱을 직접 열지 않았습니다. 재부팅 요청 약 90초 후 기존 조회용 쿠키로 Wi-Fi HTTPS 응답을 받았고 인증서를 대조했습니다. 94초 안에 부팅 이벤트로 서버 4개와 기존 키 SSH까지 복구됐습니다. nginx 상태 확인, Redis PING, PostgreSQL과 MySQL의 인증 후 `SELECT 1`을 통과했습니다. 로그아웃한 쿠키의 재사용은 차단됐습니다. 추가 사설망이나 서비스 포트는 열리지 않았습니다. ARM64 에뮬레이터에서는 앱 업데이트 후 서비스 복구, Wi-Fi 단절과 재연결, nginx 프로세스 종료와 수동 중지를 확인했습니다. 갑작스러운 전원 차단, OS 업그레이드, PIN이 있는 기기의 부팅과 실제 30일 경과는 이번 시험에 포함하지 않았습니다.
 
 **2026-12-17 · alpha.6** · On an Android 15 ARM64 emulator with 4 KiB pages, Setup downloaded 99 inputs and updated the public alpha.5 app through the Android installer. The installed APK matched the reference SHA-256. A workspace file survived the update. Sharing stayed off. All four services ran together with nginx HTTP 200, Redis PONG and TCP connections to PostgreSQL and MySQL.
 

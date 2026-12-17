@@ -1,11 +1,15 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="dev.jogak.cloud" android:versionCode="25" android:versionName="2.0.0-alpha.6">
+    package="dev.jogak.cloud" android:versionCode="26" android:versionName="2.0.0-alpha.7">
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE"/>
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION"/>
     <application android:label="JogakCloud" android:icon="@drawable/cloud"
         android:allowBackup="false" android:debuggable="false" android:extractNativeLibs="true"
         android:localeConfig="@xml/locales" android:theme="@android:style/Theme.Material.Light.NoActionBar"
@@ -17,7 +21,10 @@
             </intent-filter>
         </activity>
         <receiver android:name=".BootReceiver" android:enabled="true" android:exported="false">
-            <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/></intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+            </intent-filter>
         </receiver>
         <service android:name=".CloudService" android:foregroundServiceType="specialUse"
             android:exported="false" android:stopWithTask="false">

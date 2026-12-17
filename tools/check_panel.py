@@ -14,7 +14,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix="jogak-panel-") as classes:
         subprocess.run([
             jdk / "javac", "--release", "8", "-encoding", "UTF-8", "-d", classes,
-            SRC / "Panel.java", SRC / "LanAccess.java", SRC / "LanLogin.java",
+            SRC / "Panel.java", SRC / "LanAccess.java", SRC / "LanLogin.java", SRC / "TrustedBrowsers.java",
             *sorted(HOST.glob("*.java")),
         ], check=True)
         subprocess.run([jdk / "java", "-ea", "-cp", classes, "dev.jogak.cloud.PanelLanTest"],

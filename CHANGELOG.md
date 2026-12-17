@@ -1,5 +1,19 @@
 # JogakCloud · Release notes
 
+## v2.0.0-alpha.7 · Automatic recovery and remembered browsers
+
+[Install or update with JogakCloud Setup](docs/Phone-Setup.md#english). Keep the existing app installed to preserve its data.
+
+- [Configure recovery](android/README.md#restart-after-reboot) for first unlock after reboot, app updates and unexpected service exits. Retries begin after 3.5 seconds and back off to five minutes.
+- [Trust one Wi-Fi access point](android/README.md#restore-the-dashboard-on-trusted-wi-fi) to reopen HTTPS. Owner SSH requires separate approval. Additional networks and service ports stay out of recovery.
+- A personal browser on that subnet can keep the original view or control role for up to 30 days after code sign-in. Sign out or revoke access to end it earlier.
+
+[설치 도우미로 설치하거나 업데이트](docs/Phone-Setup.md#한국어)하세요. 데이터를 유지하려면 기존 앱을 삭제하지 마세요.
+
+- [자동 복구](android/README.md#재부팅-후-자동-시작)에서 재부팅 후 첫 잠금 해제, 앱 업데이트, 서비스 오류 시 재시작을 설정합니다. 오류 시 재시도 간격은 3.5초부터 최대 5분까지 늘어납니다.
+- [신뢰하는 Wi-Fi에서 대시보드 복구](android/README.md#신뢰하는-wi-fi에서-대시보드-복구)를 켜면 해당 액세스 포인트에서 HTTPS를 다시 엽니다. SSH는 별도 승인이 필요합니다. 추가 사설망과 서비스 포트는 자동 복구 대상에서 제외됩니다.
+- 같은 서브넷의 개인 브라우저에서 코드 로그인 후 조회 또는 제어 권한을 최대 30일간 유지할 수 있습니다. 로그아웃하거나 접속 권한을 회수하면 즉시 종료됩니다.
+
 ## v2.0.0-alpha.6 · Wi-Fi dashboard
 
 - Open the phone's HTTPS address on a trusted network. The default port is 18443. The owner can issue one-time codes for viewing or controlling services and revoke access from the dashboard.

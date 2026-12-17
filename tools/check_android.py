@@ -45,7 +45,8 @@ def main():
         run(jdk / "javac" if jdk else "javac", "-encoding", "UTF-8", "-cp", platform,
             "-d", classes, *sorted((ANDROID / "src").rglob("*.java")),
             *sorted((ANDROID / "tests").glob("*.java")), *sorted((work / "gen").rglob("R.java")))
-        for name, args in (("BackupTest", [work]), ("LanTest", []), ("LanAccessTest", []), ("ComposeTest", []),
+        for name, args in (("BackupTest", [work]), ("LanTest", []), ("LanAccessTest", []),
+                           ("TrustedBrowsersTest", []), ("WifiStampTest", []), ("RestartPolicyTest", []), ("ComposeTest", []),
                            ("WorkspaceTest", []), ("DistroTest", [apk, work])):
             run(jdk / "java" if jdk else "java", *(["-Xmx40m"] if name == "BackupTest" else []),
                 "-cp", os.pathsep.join([str(classes), str(platform)]),

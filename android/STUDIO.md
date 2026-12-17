@@ -1,4 +1,4 @@
-# JogakCloud 2.0.0-alpha.6 · Android
+# JogakCloud 2.0.0-alpha.7 · Android
 
 [한국어](#한국어) · [English](#english) · [APK 설치 및 기본 사용법 / APK setup](README.md)
 
@@ -69,8 +69,12 @@ jogak sftp
 
 - `jogak files`는 SSH 터널로 브라우저에서 **파일** 탭을 엽니다. Mac에서 `JogakCloud Files.command`를 더블 클릭해도 됩니다. 터미널에서 Ctrl+C를 누르면 해당 터널만 닫힙니다. 큰 파일은 OpenSSH의 SFTP로 작업 폴더에 전송하세요.
 - 컴퓨터의 기본 개인키는 `~/.config/jogak/keys/id_ed25519`입니다. 암호문구 없이 저장하므로 디렉터리 권한 0700과 파일 권한 0600을 유지하세요. 기존 Ed25519 개인키는 `jogak key pair --identity PATH`로 지정합니다. 키를 교체하려면 먼저 기존 등록을 해제하세요.
-- 같은 사설 Wi-Fi 서브넷에서만 TCP 18222로 접속할 수 있습니다. 비밀번호 로그인은 지원하지 않습니다. 네트워크 변경이나 재시작 후에는 폰에서 다시 켜거나 USB로 `jogak key on`을 실행하세요. 새 주소는 `jogak key status`로 갱신하거나 접속 명령에 `--host PRIVATE_IP`를 붙입니다.
+- 같은 사설 Wi-Fi 서브넷에서만 TCP 18222로 접속할 수 있습니다. 비밀번호 로그인은 지원하지 않습니다. 기본 설정에서는 네트워크 변경이나 재시작 후 폰에서 다시 켜거나 USB로 `jogak key on`을 실행하세요. 새 주소는 `jogak key status`로 갱신하거나 접속 명령에 `--host PRIVATE_IP`를 붙입니다.
 - USB에서 `jogak key off`로 연결을 끄거나 `jogak key revoke`로 폰의 공개키 등록까지 해제합니다. 컴퓨터의 키 파일은 유지됩니다. 폰과 USB 대시보드에서도 제어할 수 있습니다. 서비스 백업에는 SSH 키, 작업 파일, Linux 환경, 가상 디스크가 포함되지 않습니다.
+
+**Wi-Fi SSH 자동 복구 · alpha.7** · [신뢰하는 Wi-Fi에서 대시보드 복구](README.md#신뢰하는-wi-fi에서-대시보드-복구)를 먼저 설정하세요. 같은 Wi-Fi에서 소유자 키를 등록한 다음 **설정 → 자동 복구 → Wi-Fi SSH 자동 복구**를 켜면 현재 SSH가 꺼져 있어도 등록된 키로 접속할 수 있게 됩니다. 신뢰한 액세스 포인트와 서브넷이 일치할 때만 다시 엽니다. 재부팅 후에는 첫 잠금 해제와 앱 시작이 필요합니다.
+
+**SSH를 끄거나 키를 해제하면 SSH 자동 복구도 꺼집니다.** HTTPS 로그인이나 기억한 브라우저는 SSH 권한을 주지 않습니다. 반대로 대시보드에서 브라우저 권한을 회수해도 SSH 키는 유효합니다.
 
 ### 파일 관리와 보존 범위
 
@@ -193,8 +197,12 @@ jogak sftp
 
 - `jogak files` or the Mac launcher `JogakCloud Files.command` opens **Files** in a browser through an SSH tunnel. Ctrl+C closes this tunnel. Use OpenSSH SFTP for larger transfers to the workspace.
 - The default private key at `~/.config/jogak/keys/id_ed25519` has no passphrase. Keep the directory at 0700 and the key at 0600. To use an existing unencrypted Ed25519 key, run `jogak key pair --identity PATH`. Revoke the current registration before switching keys.
-- TCP port 18222 accepts public-key login on the local private Wi-Fi subnet only. After a restart or network change, enable SSH on the phone or run `jogak key on` over USB. Use `jogak key status` over USB to refresh the address, or add `--host PRIVATE_IP` to the connection command.
+- TCP port 18222 accepts public-key login on the local private Wi-Fi subnet only. By default, after a restart or network change you must enable SSH on the phone or run `jogak key on` over USB. Use `jogak key status` over USB to refresh the address, or add `--host PRIVATE_IP` to the connection command.
 - Over USB, `jogak key off` stops access. `jogak key revoke` also removes the phone's public-key registration and keeps local files. You can also control access on the phone or USB dashboard. Service backups exclude SSH keys, workspace files, Linux environments and VM disks.
+
+**Wi-Fi SSH recovery · alpha.7** · First [enable dashboard recovery on trusted Wi-Fi](README.md#restore-the-dashboard-on-trusted-wi-fi). With the owner key paired and the phone on that network, enable **Settings → Auto-recovery → Restore Wi-Fi SSH**. This opens SSH for the paired key even if SSH was off. It reopens only when the trusted access point and subnet match. After a reboot, the phone must be unlocked once and JogakCloud must start.
+
+**Stopping Wi-Fi SSH or revoking the key cancels SSH recovery.** A remembered HTTPS login grants no SSH access. Revoking browser access leaves the paired SSH key valid.
 
 ### Files and backup scope
 

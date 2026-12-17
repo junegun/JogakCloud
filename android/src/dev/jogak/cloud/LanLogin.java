@@ -4,7 +4,13 @@ package dev.jogak.cloud;
 final class LanLogin {
     private LanLogin() {}
 
-    static String template() { return HTML; }
+    static String template() { return template(false); }
+
+    static String template(boolean trustedNetwork) {
+        return HTML.replace("@TRUSTED_BROWSER@", trustedNetwork ?
+                "<label class='remember'><input id='remember' type='checkbox' autocomplete='off'>" +
+                "<span id='rememberTitle'></span></label><p id='rememberHelp'></p>" : "");
+    }
 
     private static final String HTML =
         "<!doctype html><html lang='en'><head><meta charset='utf-8'>\n" +
@@ -27,8 +33,10 @@ final class LanLogin {
         "h1{margin:0;font-size:26px;line-height:1.25;letter-spacing:-.04em}\n" +
         "p{margin:10px 0 0;color:#496182}\n" +
         "label{display:block;font-weight:650;margin:22px 0 7px}\n" +
-        "input{width:100%;border:1px solid #9db6d8;border-radius:11px;padding:13px 0 13px .3em;text-align:center;color:inherit;font:600 clamp(18px,6vw,24px) ui-monospace,monospace;letter-spacing:.3em}\n" +
+        "#code{width:100%;border:1px solid #9db6d8;border-radius:11px;padding:13px 0 13px .3em;text-align:center;color:inherit;font:600 clamp(18px,6vw,24px) ui-monospace,monospace;letter-spacing:.3em}\n" +
         "input[aria-invalid=true]{border-color:#b42335}#error{color:#a2182b;font-size:14px}#error:empty{margin:0}\n" +
+        ".remember{display:flex;align-items:center;gap:8px;margin:17px 0 0;cursor:pointer}\n" +
+        "#remember{width:18px;height:18px;margin:0;accent-color:#2862d9}#rememberHelp{font-size:13px;margin:3px 0 0 26px}\n" +
         "#submit{margin-top:16px;width:100%;padding:12px;background:#2862d9;color:#fff;border-radius:11px}\n" +
         "#submit:hover{background:#1d50be}#submit:disabled{opacity:.65;cursor:wait}\n" +
         "#verify{font-size:14px;padding:12px 15px;background:#eff5ff;border-radius:10px;margin-top:15px;color:#324f7e}\n" +
@@ -50,12 +58,14 @@ final class LanLogin {
         "<form id='login' method='post' novalidate hidden><h1 id='title'></h1><p id='guide'></p><p id='verify'></p>\n" +
         "<label id='label' for='code'></label><input id='code' type='password' autocomplete='one-time-code' " +
         "inputmode='numeric' pattern='[0-9]{8}' required aria-describedby='guide verify error'>\n" +
+        "@TRUSTED_BROWSER@" +
         "<p id='error' role='alert'></p><button id='submit' type='submit'></button></form></section></main>\n" +
         "<script nonce='@SCRIPT_NONCE@'>\n" +
         "'use strict';\n" +
         "const copy={en:{language:'Language',title:'Sign in to the dashboard',\n" +
         " guide:'On your phone, open JogakCloud and go to Settings → Wi-Fi sharing to generate a one-time code.',\n" +
         " verify:'Before entering the code, check that the SHA-256 certificate fingerprint in your browser matches the one on your phone.',\n" +
+        " rememberTitle:'Stay signed in for 30 days',rememberHelp:'Only on this trusted Wi-Fi network. Leave unchecked on a shared device.',\n" +
         " label:'8-digit code',submit:'Sign in',busy:'Signing in…',invalid:'Enter all 8 digits of the code.',\n" +
         " denied:'This code is incorrect or has expired. Generate a new code on your phone.',\n" +
         " limited:'Too many attempts. Wait a while before trying again.',\n" +
@@ -63,16 +73,19 @@ final class LanLogin {
         "ko:{language:'언어',title:'대시보드 로그인',\n" +
         " guide:'휴대폰에서 JogakCloud를 열고 설정 → Wi-Fi 공유에서 일회용 코드를 발급하세요.',\n" +
         " verify:'코드를 입력하기 전에 브라우저와 휴대폰에 표시된 인증서 지문(SHA-256)이 일치하는지 확인하세요.',\n" +
+        " rememberTitle:'이 브라우저에서 30일간 로그인 유지',rememberHelp:'이 Wi-Fi에서만 유지됩니다. 공용 기기에서는 선택하지 마세요.',\n" +
         " label:'일회용 코드 8자리',submit:'로그인',busy:'로그인 중…',invalid:'숫자 8자리를 모두 입력하세요.',\n" +
         " denied:'코드가 틀렸거나 만료됐습니다. 휴대폰에서 새 코드를 발급하세요.',\n" +
         " limited:'시도 횟수를 초과했습니다. 잠시 후 다시 시도하세요.',\n" +
         " failed:'로그인할 수 없습니다. Wi-Fi 연결을 확인하고 다시 시도하세요.'}};\n" +
         "const $=id=>document.getElementById(id),code=$('code'),form=$('login'),preference='jogakcloud.language';\n" +
+        "const remember=$('remember');\n" +
         "let lang=/^ko(?:-|$)/i.test(navigator.language)?'ko':'en',error='',busy=false;\n" +
         "try{const saved=localStorage.getItem(preference);if(saved==='en'||saved==='ko')lang=saved}catch{}\n" +
         "function render(){\n" +
         " const text=copy[lang];document.documentElement.lang=lang;document.title='JogakCloud · '+text.title;\n" +
         " for(const id of ['title','guide','verify','label'])$(id).textContent=text[id];\n" +
+        " if(remember){$('rememberTitle').textContent=text.rememberTitle;$('rememberHelp').textContent=text.rememberHelp;remember.disabled=busy}\n" +
         " $('languages').setAttribute('aria-label',text.language);\n" +
         " for(const id of ['en','ko'])$(id).setAttribute('aria-pressed',String(lang===id));\n" +
         " $('submit').textContent=busy?text.busy:text.submit;$('submit').disabled=busy;code.readOnly=busy;\n" +
@@ -86,14 +99,15 @@ final class LanLogin {
         " if(!/^[0-9]{8}$/.test(code.value)){error='invalid';render();code.focus();return}\n" +
         " const pin=code.value;code.value='';busy=true;error='';render();\n" +
         " try{\n" +
-        "  const result=await fetch('/login',{method:'POST',credentials:'same-origin',redirect:'error',\n" +
-        "   headers:{'X-JogakCloud':'1','X-Jogak-Code':pin}});\n" +
+        "  const headers={'X-JogakCloud':'1','X-Jogak-Code':pin};\n" +
+        "  if(remember&&remember.checked)headers['X-Jogak-Remember']='1';\n" +
+        "  const result=await fetch('/login',{method:'POST',credentials:'same-origin',redirect:'error',headers});\n" +
         "  if(result.status===200){location.replace('/');return}\n" +
         "  error=result.status===403?'denied':result.status===429?'limited':'failed';\n" +
         " }catch{error='failed'}\n" +
         " busy=false;render();code.focus();\n" +
         "};\n" +
-        "window.addEventListener('pagehide',()=>{code.value=''});\n" +
+        "window.addEventListener('pagehide',()=>{code.value='';if(remember)remember.checked=false});\n" +
         "render();form.hidden=false;\n" +
         "</script></body></html>";
 }

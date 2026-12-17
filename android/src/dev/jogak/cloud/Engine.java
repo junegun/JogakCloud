@@ -214,7 +214,7 @@ final class Engine {
     }
 
     JSONObject status() throws Exception {
-        if(state.equals("running") && child!=null && !child.isAlive()) state="error";
+        // Only CloudService transitions state on child exit, serialized with the restart policy.
         JSONObject row=new JSONObject().put("name",name).put("version",version).put("owned",true).put("state",state);
         if(state.equals("running")) row.put("port",port).put("check",name.equals("redis")?"PONG":name.equals("nginx")?"HTTP 200":"TCP");
         return row;

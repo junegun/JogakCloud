@@ -2,7 +2,7 @@
 
 > Turn an unrooted ARM64 Android phone into a development server for nginx, Redis, PostgreSQL and MySQL. 이 프로젝트는 루팅하지 않은 안드로이드 폰에서 개발용 서버를 실행합니다.
 
-For persistent services use [JogakCloud Setup APK · 폰에 설치](https://github.com/junegun/JogakCloud/releases/download/v2.0.0-alpha.6/JogakCloud-Setup-2.0.0-alpha.6-arm64.apk) on an ARM64 phone with Android 10+. No computer, USB or manual build is required. The owner confirms both Android installs. Open Setup, choose Start download, then install JogakCloud after verification. Setup retrieves files from Docker Hub, Alpine and Termux. Do not remove an existing app to resolve a signing mismatch. Uninstalling JogakCloud erases its data.
+For persistent services use [JogakCloud Setup APK · 폰에 설치](https://github.com/junegun/JogakCloud/releases/download/v2.0.0-alpha.7/JogakCloud-Setup-2.0.0-alpha.7-arm64.apk) on an ARM64 phone with Android 10+. No computer, USB or manual build is required. The owner confirms both Android installs. Open Setup, choose Start download, then install JogakCloud after verification. Setup retrieves files from Docker Hub, Alpine and Termux. Do not remove an existing app to resolve a signing mismatch. Uninstalling JogakCloud erases its data.
 
 The macOS or Linux CLI is optional. Temporary USB sessions delete their data when stopped. The optional local MCP server offers read-only guidance and diagnostics. Both use Python 3.10 or newer.
 

@@ -4,9 +4,11 @@
 
 **루팅 없이 ARM64 안드로이드 폰에서 nginx, Redis, PostgreSQL, MySQL을 실행하세요.**
 
-**[JogakCloud Setup APK 다운로드](https://github.com/junegun/JogakCloud/releases/download/v2.0.0-alpha.6/JogakCloud-Setup-2.0.0-alpha.6-arm64.apk)** · Android 10 이상 · ARM64 · 첫 설치 시 약 473 MB 추가 다운로드
+**[JogakCloud Setup APK 다운로드](https://github.com/junegun/JogakCloud/releases/download/v2.0.0-alpha.7/JogakCloud-Setup-2.0.0-alpha.7-arm64.apk)** · Android 10 이상 · ARM64 · 첫 설치 시 약 473 MB 추가 다운로드
 
 폰에 **JogakCloud Setup**을 설치하고 **다운로드 시작**을 누른 뒤 **JogakCloud** 설치를 승인하세요. 컴퓨터 연결이나 직접 빌드가 필요 없습니다.
+
+**alpha.7 새 기능** · [재부팅·앱 업데이트 후 서비스 자동 복구](android/README.md#재부팅-후-자동-시작)와 [신뢰하는 Wi-Fi에서 최대 30일간 로그인 유지](android/README.md#신뢰하는-wi-fi에서-대시보드-복구)를 설정할 수 있습니다.
 
 <picture>
   <source media="(max-width: 600px)" srcset="docs/redis-phone-get-ko-small.svg">
@@ -32,7 +34,7 @@
 
 </details>
 
-**v2.0.0-alpha.6** · 개발과 테스트용입니다. [직접 빌드](android/README.md#직접-빌드하기) · [변경 기록](CHANGELOG.md) · [보안 안내](SECURITY.md#한국어)
+**v2.0.0-alpha.7** · 개발과 테스트용입니다. [직접 빌드](android/README.md#직접-빌드하기) · [변경 기록](CHANGELOG.md) · [보안 안내](SECURITY.md#한국어)
 
 ## 데이터를 어디에 둘지 먼저 정하세요
 
@@ -44,7 +46,7 @@
 
 ## USB로 Redis 실행하기
 
-macOS 또는 Linux에서 Python 3.10 이상과 [ADB](https://developer.android.com/tools/releases/platform-tools)를 준비하세요. 앱을 설치할 필요가 없습니다. [소스 ZIP](https://github.com/junegun/JogakCloud/releases/tag/v2.0.0-alpha.6)을 풀었다면 `setup.sh`가 있는 폴더에서 세 번째 줄부터 실행하세요.
+macOS 또는 Linux에서 Python 3.10 이상과 [ADB](https://developer.android.com/tools/releases/platform-tools)를 준비하세요. 앱을 설치할 필요가 없습니다. [소스 ZIP](https://github.com/junegun/JogakCloud/releases/tag/v2.0.0-alpha.7)을 풀었다면 `setup.sh`가 있는 폴더에서 세 번째 줄부터 실행하세요.
 
 ```sh
 git clone --depth 1 https://github.com/junegun/JogakCloud.git

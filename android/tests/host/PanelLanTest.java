@@ -134,7 +134,9 @@ public final class PanelLanTest {
         send(202, "POST /stop/mysql", POST + controller);
         check(service.actions == 2 && "stop/mysql".equals(service.lastAction));
         for (String route : new String[]{"studio/exec", "archive/save", "boot/on", "wifi/on",
-                                          "wifi/invite/control", "wifi/revoke", "share/redis/on"}) {
+                                          "wifi/invite/control", "wifi/revoke", "share/redis/on",
+                                          "recovery/network/on", "recovery/ssh/on", "recovery/updates/off",
+                                          "recovery/watchdog/on", "recovery/browsers/off"}) {
             send(404, "POST /" + route, POST + controller);
             send(404, "POST " + LEGACY + route, POST);
         }
@@ -150,6 +152,50 @@ public final class PanelLanTest {
         send(401, "GET /status", API + expired);
         check(send(200, "GET /", expired).endsWith(LanLogin.template().replace("@SCRIPT_NONCE@", Engine.token())));
         check(service.actions == 2);
+    }
+
+    private void rememberedBrowser() throws Exception {
+        String headers = POST + "X-Jogak-Remember: 1\r\n";
+        access.issue(false);
+        String attempt = headers + "X-Jogak-Code: " + access.code() + "\r\n";
+        check(!send(200, "GET /", "").contains("id='remember'"));
+        send(403, "POST /login", attempt);
+        check(!access.code().isEmpty());
+
+        TrustedBrowsers trust = new TrustedBrowsers(new TrustedBrowsers.Store() {
+            String text = "";
+            public String read() { return text; }
+            public boolean write(String value) { text = value; return true; }
+        }, "network", clock::get);
+        access.setTrusted(trust);
+        check(send(200, "GET /", "").contains("id='remember' type='checkbox' autocomplete='off'>"));
+        tokenPath = null;
+        check(!send(200, "GET /", "").contains("id='remember'"));
+        send(403, "POST /login", attempt);
+        tokenPath = LEGACY;
+        String granted = send(200, "POST /login", attempt);
+        check(granted.contains("Max-Age=2592000") && access.count() == 1);
+        send(403, "POST /login", attempt);
+        String view = "Cookie: " + cookie(granted) + "\r\n";
+        check(send(200, "GET /status", API + view, HOST, 3).contains("\"readOnly\":true"));
+        send(403, "POST /start/nginx", POST + view);
+        tokenPath = null;
+        send(401, "GET /status", API + view);
+        tokenPath = LEGACY;
+        clock.addAndGet(9 * 60 * 60_000L);
+        send(200, "GET /status", API + view);
+        send(200, "POST /logout", POST + view);
+        send(401, "GET /status", API + view);
+        check(trust.count() == 0);
+        access.issue(true);
+        String second = send(200, "POST /login", headers + "X-Jogak-Code: " + access.code() + "\r\n");
+        String control = "Cookie: " + cookie(second) + "\r\n";
+        check(send(200, "GET /status", API + control).contains("\"readOnly\":false"));
+        send(404, "POST /recovery/watchdog/on", POST + control);
+        send(404, "POST /recovery/browsers/off", POST + control);
+        check(access.revoke());
+        send(401, "GET /status", API + control);
+        access.setTrusted(null);
     }
 
     private void privateLink() throws Exception {
@@ -178,6 +224,7 @@ public final class PanelLanTest {
             test.anonymous();
             test.permissions();
             test.privateLink();
+            test.rememberedBrowser();
             test.routedSubnet();
             System.out.println("LAN dashboard HTTP handler checks passed");
         } finally {

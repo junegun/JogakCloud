@@ -1,5 +1,6 @@
 package dev.jogak.cloud;
 
+import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.AlertDialog;
@@ -7,13 +8,16 @@ import android.content.ClipData;
 import android.content.ClipDescription;
 import android.content.ClipboardManager;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.Typeface;
+import android.location.LocationManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.PersistableBundle;
+import android.provider.Settings;
 import android.view.Gravity;
 import android.view.View;
 import android.view.WindowManager;
@@ -37,12 +41,14 @@ import java.util.Locale;
 /** Local UI only. Dashboard requests and native credential access never share a bridge. */
 public final class MainActivity extends Activity {
     private static final int PAPER = 0xfff4f8ff;
+    private static final int WIFI_FOREGROUND = 401, WIFI_BACKGROUND = 402;
     private final Handler ui = new Handler(Looper.getMainLooper());
     private WebView web;
     private TextView message;
     private AlertDialog dialog;
     private String loaded;
     private boolean resumed;
+    private boolean continueWifiConsent;
     private boolean failed;
     private String preferred;
     private Button connectionButton, stopButton, archiveButton;
@@ -212,7 +218,7 @@ public final class MainActivity extends Activity {
                     if (dashboard && !r.isForMainFrame()) {
                         if ("GET".equals(r.getMethod()) && path.equals("status")) return null;
                         if ("POST".equals(r.getMethod())
-                            && path.matches("studio/(open|poll|input|interrupt|close|list|read|write|delete|mkdir|rename|install|compose|probe|key)|(start|stop)/(nginx|redis|postgres|mysql)|boot/(on|off)|wifi/(on|off|disable|invite/(view|control)|revoke)|share/(nginx|redis|postgres|mysql)/(on|off)")) return null;
+                            && path.matches("studio/(open|poll|input|interrupt|close|list|read|write|delete|mkdir|rename|install|compose|probe|key)|(start|stop)/(nginx|redis|postgres|mysql)|boot/(on|off)|recovery/(network|ssh|watchdog|updates|browsers)/(on|off)|wifi/(on|off|disable|invite/(view|control)|revoke)|share/(nginx|redis|postgres|mysql)/(on|off)")) return null;
                     }
                 }
                 return new WebResourceResponse("text/plain", "UTF-8", new ByteArrayInputStream(new byte[0]));
@@ -253,10 +259,79 @@ public final class MainActivity extends Activity {
 
     private void chooseService() {
         String[] names = {"nginx", "redis", "postgres", "mysql"};
-        String[] labels = {"nginx", "Redis", "PostgreSQL", "MySQL"};
+        String[] labels = {"nginx", "Redis", "PostgreSQL", "MySQL", wifiPermissionTitle()};
         dialog = new AlertDialog.Builder(this).setTitle(t("접속 정보", "Connections"))
-            .setItems(labels, (d, index) -> showInfo(labels[index], info(names[index])))
+            .setItems(labels, (d, index) -> {
+                if (index == names.length) wifiIdentification();
+                else showInfo(labels[index], info(names[index]));
+            })
             .setNegativeButton(t("취소", "Cancel"), null).show();
+    }
+
+    private String wifiPermissionTitle() {
+        return t("Wi-Fi 식별 권한", "Wi-Fi identification");
+    }
+
+    private void openWifiSettings(boolean location) {
+        Intent intent = location ? new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)
+            : new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", getPackageName(), null));
+        try {
+            startActivity(intent);
+        } catch (android.content.ActivityNotFoundException | SecurityException unavailable) {
+            Toast.makeText(this, t("Android 설정을 직접 열어 주세요.", "Open Android Settings manually."), Toast.LENGTH_LONG).show();
+        }
+    }
+
+    // Only the native Connections menu and a successful permission request can reach this flow.
+    private void wifiIdentification() {
+        String why = t(
+            "JogakCloud는 백그라운드에서도 위치 권한으로 Wi-Fi 공유기를 식별해 사용자가 켜 둔 대시보드 공유와 SSH만 자동 복구합니다. Wi-Fi 식별 정보는 해시만 저장하며 GPS 좌표는 읽지 않습니다. 거절해도 폰 안의 서버는 사용할 수 있습니다.",
+            "JogakCloud uses location permission in the background to recognize your Wi-Fi access point and resume only dashboard sharing or SSH you enabled. It stores only a hash of the Wi-Fi identity and never reads GPS coordinates. Local services work if you decline.");
+        String guide = t("앱으로 돌아와 대시보드 설정에서 원하는 자동 복구 항목을 켜세요.",
+            "Return to dashboard settings in the app and enable the recovery options you want.");
+        AlertDialog.Builder prompt = new AlertDialog.Builder(this).setTitle(wifiPermissionTitle())
+            .setNegativeButton(t("나중에", "Not now"), null);
+        String step;
+        if (WifiTrust.permitted(this)) {
+            step = t("Wi-Fi 식별 권한이 있습니다. ", "Wi-Fi identification is permitted. ") + guide;
+            prompt.setNegativeButton(t("닫기", "Close"), null);
+        } else if (!getSystemService(LocationManager.class).isLocationEnabled()) {
+            step = t("Android 위치 기능을 켠 다음 앱으로 돌아와 접속 정보 → Wi-Fi 식별 권한을 다시 누르세요.",
+                "Turn on device location, then return to Connections → Wi-Fi identification in the app.");
+            prompt.setPositiveButton(t("위치 설정", "Location settings"), (d, i) -> openWifiSettings(true));
+        } else if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            step = t("먼저 앱 사용 중 위치 권한을 허용하세요. 선택할 수 있으면 ‘정확한 위치’를 고르세요. 다음 단계에서 백그라운드 권한을 별도로 안내합니다.",
+                "First allow location while using the app. Select Precise if available. Background access is a separate step.");
+            prompt.setPositiveButton(t("계속", "Continue"), (d, i) -> requestPermissions(new String[]{
+                Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION}, WIFI_FOREGROUND))
+                .setNeutralButton(t("앱 설정", "App settings"), (d, i) -> openWifiSettings(false));
+        } else if (Build.VERSION.SDK_INT >= 30) {
+            step = t("앱 설정에서 권한 → 위치 → 항상 허용을 선택하세요. ‘정확한 위치 사용’이 있으면 켜세요. ",
+                "In App settings, choose Permissions → Location → Allow all the time. Enable Use precise location if available. ") + guide;
+            prompt.setPositiveButton(t("앱 설정", "App settings"), (d, i) -> openWifiSettings(false));
+        } else {
+            step = t("백그라운드에서도 공유기를 식별하려면 위치 권한을 ‘항상 허용’으로 변경하세요.",
+                "Choose Allow all the time to recognize your access point in the background.");
+            prompt.setPositiveButton(t("계속", "Continue"), (d, i) -> requestPermissions(
+                new String[]{Manifest.permission.ACCESS_BACKGROUND_LOCATION}, WIFI_BACKGROUND))
+                .setNeutralButton(t("앱 설정", "App settings"), (d, i) -> openWifiSettings(false));
+        }
+        dialog = prompt.setMessage(why + "\n\n" + step).show();
+    }
+
+    @Override public void onRequestPermissionsResult(int request, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(request, permissions, results);
+        if (request != WIFI_FOREGROUND && request != WIFI_BACKGROUND) return;
+        String needed = request == WIFI_FOREGROUND ? Manifest.permission.ACCESS_FINE_LOCATION
+            : Manifest.permission.ACCESS_BACKGROUND_LOCATION;
+        if (results.length == 0 || checkSelfPermission(needed) != PackageManager.PERMISSION_GRANTED) {
+            Toast.makeText(this, t("로컬 서버는 계속 사용할 수 있습니다. 권한은 앱 설정에서 변경할 수 있습니다.",
+                "Local services still work. You can change permissions in App settings."), Toast.LENGTH_LONG).show();
+        } else if (resumed) {
+            wifiIdentification();
+        } else {
+            continueWifiConsent = true;
+        }
     }
 
     private void showInfo(String title, String text) {
@@ -310,6 +385,10 @@ public final class MainActivity extends Activity {
         resumed = true;
         web.onResume();
         poll();
+        if (continueWifiConsent) {
+            continueWifiConsent = false;
+            wifiIdentification();
+        }
     }
 
     @Override protected void onPause() {

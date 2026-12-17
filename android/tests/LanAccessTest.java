@@ -104,6 +104,29 @@ public final class LanAccessTest {
         check(access.code().isEmpty() && access.role("a", token) == 0);
     }
 
+    private static void mixedSessions() {
+        LanAccess access = new LanAccess();
+        access.issue(true);
+        String code = access.code();
+        check(access.login("a", code, true) == null && access.code().equals(code));
+        TrustedBrowsers trusted = new TrustedBrowsers(new TrustedBrowsers.Store() {
+            String data = "";
+            public String read() { return data; }
+            public boolean write(String value) { data = value; return true; }
+        }, "selected-network");
+        access.setTrusted(trusted);
+        String remembered = access.login("a", code, true);
+        check(remembered != null && access.count() == 1);
+        for (int i = 1; i < 8; i++) signIn(access, false);
+        access.issue(false);
+        check(access.code().isEmpty() && access.count() == 8);
+        check(access.logout("a", remembered, false) && access.count() == 8);
+        check(access.logout("b", remembered, true) && access.count() == 7);
+        access.issue(false);
+        check(access.login("b", access.code(), true) != null && access.count() == 8);
+        check(access.revoke() && access.count() == 0 && trusted.count() == 0);
+    }
+
     private static void concurrentLogin() throws Exception {
         LanAccess access = new LanAccess();
         access.issue(true);
@@ -130,6 +153,7 @@ public final class LanAccessTest {
         codes();
         throttling();
         sessions();
+        mixedSessions();
         concurrentLogin();
         System.out.println("LAN browser access checks passed");
     }

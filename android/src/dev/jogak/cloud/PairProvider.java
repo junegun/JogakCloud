@@ -5,7 +5,7 @@ import android.net.Uri;
 import android.os.*;
 import android.database.Cursor;
 
-/** Read-only pairing for the device owner's authorized local Android debug shell. */
+/** Local management for the device owner's authorized local Android debug shell. */
 public final class PairProvider extends ContentProvider {
     private static String ticket;
     private static long expires;
@@ -25,6 +25,10 @@ public final class PairProvider extends ContentProvider {
         if("ssh".equals(method) && CloudService.url!=null)result.putString("ssh",OwnerSsh.open(getContext(),arg));
         else if("key".equals(method))result.putString("key",KeyAccess.call(arg));
         else if("panel".equals(method))result.putString("url",CloudService.url);
+        else if("prepare-reboot".equals(method)) {
+            CloudService service=CloudService.current();
+            result.putBoolean("accepted",service!=null && service.prepareReboot());
+        }
         else if("archive".equals(method) && CloudService.url!=null)result.putString("ticket",issue());
         else throw new SecurityException();
         return result;
