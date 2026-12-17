@@ -1,12 +1,12 @@
 # JogakCloud · Release notes
 
-## Unreleased · Wi-Fi dashboard
+## v2.0.0-alpha.6 · Wi-Fi dashboard
 
 - Open the phone's HTTPS address on a trusted network. The default port is 18443. The owner can issue one-time codes for viewing or controlling services and revoke access from the dashboard.
 - Allow one additional routed private IPv4 range for code sign-in. SSH and direct service ports keep their own access rules. The dashboard also shows available storage and device uptime.
-- See the [Wi-Fi guide](android/README.md#connecting-over-wi-fi) for certificate verification and session limits. The published alpha.5 installer still uses the private link.
+- [Install or update with JogakCloud Setup](docs/Phone-Setup.md#english). See the [Wi-Fi guide](android/README.md#connecting-over-wi-fi) for certificate verification and session limits.
 
-**개발판** · [Wi-Fi 공유 설정](android/README.md#집-wi-fi에서-다른-기기로-접속하기)에서 HTTPS 포트를 선택하고 조회용 또는 서비스 제어용 일회용 코드를 발급할 수 있습니다. 추가로 허용한 사설망에서는 코드로만 로그인할 수 있습니다. 저장 공간과 기기 가동 시간도 표시합니다. 공개된 alpha.5 설치판은 기존 비공개 링크를 사용합니다.
+[설치 도우미로 설치하거나 업데이트](docs/Phone-Setup.md#한국어)한 뒤 [Wi-Fi 공유 설정](android/README.md#집-wi-fi에서-다른-기기로-접속하기)에서 HTTPS 포트를 선택하세요. 조회용 또는 서비스 제어용 일회용 코드를 발급하고 접속 권한을 회수할 수 있습니다. 추가로 허용한 사설망에서는 코드로만 로그인할 수 있습니다. 대시보드에는 저장 공간과 기기 가동 시간도 표시됩니다.
 
 ## v2.0.0-alpha.5 · Install from your phone
 

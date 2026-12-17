@@ -1,4 +1,4 @@
-# JogakCloud for Android · 2.0.0-alpha.5
+# JogakCloud for Android · 2.0.0-alpha.6
 
 [터미널과 앱 설치, SSH, 파일, Compose, 실험실](STUDIO.md#한국어) · [Shells, SSH, files, apps, Compose and the ARM64 lab](STUDIO.md#english)
 
@@ -6,7 +6,7 @@
 
 ## 한국어
 
-**[JogakCloud Setup APK 다운로드](https://github.com/junegun/JogakCloud/releases/download/v2.0.0-alpha.5/JogakCloud-Setup-2.0.0-alpha.5-arm64.apk)** · [폰에서 설치하고 확인하기](../docs/Phone-Setup.md#한국어)
+**[JogakCloud Setup APK 다운로드](https://github.com/junegun/JogakCloud/releases/download/v2.0.0-alpha.6/JogakCloud-Setup-2.0.0-alpha.6-arm64.apk)** · [폰에서 설치하고 확인하기](../docs/Phone-Setup.md#한국어)
 
 Android 10 이상 ARM64 폰에 **JogakCloud Setup**을 설치하세요. **다운로드 시작**을 누르면 설치에 필요한 파일을 받아 검증합니다. **JogakCloud 설치**를 누르고 Android에서 승인한 뒤 [시작하기](#시작하기)로 이동하세요. 컴퓨터나 USB 연결은 필요 없습니다.
 
@@ -60,7 +60,7 @@ JogakCloud는 Android의 기존 Linux 커널에서 ARM64 서버 프로그램을 
 
 ### 집 Wi-Fi에서 다른 기기로 접속하기
 
-**개발판의 브라우저 로그인** · 공개된 alpha.5는 전체 비공개 링크를 사용합니다. 아래 주소와 일회용 코드는 새 개발판에서 지원합니다.
+**alpha.6부터** 다른 기기의 브라우저에서 폰의 HTTPS 주소를 열고 일회용 코드로 로그인할 수 있습니다. 조회만 필요하면 조회 코드를 발급하세요.
 
 1. 신뢰할 수 있는 Wi-Fi에 폰을 연결하세요. 폰 또는 승인된 컴퓨터의 `jogak phone`에서 **대시보드 공유**를 누릅니다. **설정 → Wi-Fi 공유**에서도 열 수 있습니다.
 2. HTTPS 포트는 기본 `18443`입니다. 사용 중이지 않은 1024~65535 포트를 지정할 수 있습니다. 앱 관리 포트 17861, 18222와 앱의 서비스 포트는 제외됩니다. **추가 사설망**을 비우고 **HTTPS로 대시보드 공유 → 켜기**를 선택하세요. 홈 화면에서 로그인 주소를 복사합니다.
@@ -93,7 +93,7 @@ jogak verify ./snapshot.jogak
 
 ## English
 
-**[Download JogakCloud Setup APK](https://github.com/junegun/JogakCloud/releases/download/v2.0.0-alpha.5/JogakCloud-Setup-2.0.0-alpha.5-arm64.apk)** · [Phone setup and verification](../docs/Phone-Setup.md#english)
+**[Download JogakCloud Setup APK](https://github.com/junegun/JogakCloud/releases/download/v2.0.0-alpha.6/JogakCloud-Setup-2.0.0-alpha.6-arm64.apk)** · [Phone setup and verification](../docs/Phone-Setup.md#english)
 
 Install **JogakCloud Setup** on an ARM64 phone with Android 10 or newer. Tap **Start download** and wait for verification. Choose **Install JogakCloud**, confirm in Android and continue to [Getting started](#getting-started). No computer or USB connection is required.
 
@@ -137,7 +137,7 @@ Optional USB access from a trusted computer with USB debugging authorized is ava
 
 ### Connecting over Wi-Fi
 
-**Browser sign-in in development builds** · Published alpha.5 uses the full private link. The root URL and one-time codes below require the new development build.
+**Starting with alpha.6**, open the phone’s HTTPS address in another browser and sign in with a one-time code. Choose a view code for monitoring.
 
 1. Connect the phone to trusted Wi-Fi. Choose **Share dashboard** on the phone or in the authorized USB viewer (`jogak phone`). This opens **Settings → Wi-Fi sharing**.
 2. Use the default HTTPS port `18443` or another free port from 1024 to 65535, excluding 17861, 18222 and the app’s service ports. Leave the extra network empty, enable **Share dashboard over HTTPS** and copy the address from the home screen.
@@ -193,9 +193,17 @@ Android-specific startup and data files are in `src/dev/jogak/cloud`. Services s
 
 ### Device checks
 
+**2026-12-17 · alpha.6** · On an Android 15 ARM64 emulator with 4 KiB pages, Setup downloaded 99 inputs and updated the public alpha.5 app through the Android installer. The installed APK matched the reference SHA-256. A workspace file survived the update. Sharing stayed off. All four services ran together with nginx HTTP 200, Redis PONG and TCP connections to PostgreSQL and MySQL.
+
+**2026-12-17 · alpha.6** · Android 15 ARM64 에뮬레이터(4 KiB 페이지)에서 설치 도우미가 원본 99개를 내려받고 Android 설치 창을 통해 공개 alpha.5를 업데이트했습니다. 설치된 APK의 SHA-256이 빌드 원본과 일치했습니다. 작업 폴더의 테스트 파일이 보존됐고 공유는 꺼진 상태를 유지했습니다. 네 서비스를 동시에 실행해 nginx HTTP 200, Redis PONG, PostgreSQL과 MySQL의 TCP 연결을 확인했습니다.
+
+**2026-12-17 · Wi-Fi dashboard preview** · A privately signed build on a Galaxy Z Flip5 running Android 15 served the HTTPS dashboard to a Mac on the same Wi-Fi. Checks covered certificate matching, both access levels, code reuse rejection, logout and revocation. Chromium showed all four services running. The additional subnet rules passed host tests. A routed second network remains untested.
+
+**2026-12-17 · Wi-Fi 대시보드 시험판** · 개인 키로 서명한 시험판을 Android 15가 설치된 Z 플립5에서 실행했습니다. 같은 Wi-Fi의 Mac에서 인증서 지문 대조, 조회·제어 권한, 코드 재사용 차단, 로그아웃과 접속 권한 회수를 확인했습니다. Chromium에 네 서비스 모두 실행 중으로 표시됐습니다. 추가 사설망 허용 규칙은 개발 컴퓨터에서 테스트했으며 두 망 사이의 실제 접속은 확인하지 않았습니다.
+
 **2026-12-17 · alpha.5** · The signed Setup APK ran on a clean Android 15 ARM64 emulator with 4 KiB pages. Setup fetched 99 upstream inputs and opened the system installer. The installed APK matched the reference SHA-256. All four services ran together. The nginx health check returned HTTP 200 and the authenticated Redis check returned PONG. PostgreSQL and MySQL passed TCP checks. This run used the emulator only.
 
-**2026-12-17 · alpha.5** · Android 15 ARM64 가상 기기에서 한국어 설치 도우미로 원본 99개를 내려받고 Android 설치 창에서 전체 앱을 설치했습니다. 설치된 APK의 SHA-256이 원본과 일치했습니다. 네 서비스가 동시에 실행되는 상태에서 nginx HTTP 200, Redis PONG, PostgreSQL과 MySQL의 TCP 연결을 확인했습니다. 이 버전은 실기기에 설치하지 않았습니다.
+**2026-12-17 · alpha.5** · Android 15 ARM64 가상 기기에서 한국어 설치 도우미로 원본 99개를 내려받고 Android 설치 창에서 전체 앱을 설치했습니다. 설치된 APK의 SHA-256이 원본과 일치했습니다. 네 서비스가 동시에 실행되는 상태에서 nginx HTTP 200, Redis PONG, PostgreSQL과 MySQL의 TCP 연결을 확인했습니다. 이 시험은 가상 기기에서만 진행했습니다.
 
 **2026-12-16** · Physical device results below are from earlier private builds. The alpha.4 APK was built and checked on the host using cached runtime packages. The alpha.4 MCP status check used the existing alpha.2 phone app. The update check kept identical Linux distribution inputs. Export important files before changing distribution versions. The app does not migrate existing distribution trees to new sets of packaged ELF files.
 

@@ -4,7 +4,7 @@
 
 **루팅 없이 ARM64 안드로이드 폰에서 nginx, Redis, PostgreSQL, MySQL을 실행하세요.**
 
-**[JogakCloud Setup APK 다운로드](https://github.com/junegun/JogakCloud/releases/download/v2.0.0-alpha.5/JogakCloud-Setup-2.0.0-alpha.5-arm64.apk)** · Android 10 이상 · ARM64 · 첫 설치 시 약 473 MB 추가 다운로드
+**[JogakCloud Setup APK 다운로드](https://github.com/junegun/JogakCloud/releases/download/v2.0.0-alpha.6/JogakCloud-Setup-2.0.0-alpha.6-arm64.apk)** · Android 10 이상 · ARM64 · 첫 설치 시 약 473 MB 추가 다운로드
 
 폰에 **JogakCloud Setup**을 설치하고 **다운로드 시작**을 누른 뒤 **JogakCloud** 설치를 승인하세요. 컴퓨터 연결이나 직접 빌드가 필요 없습니다.
 
@@ -32,7 +32,7 @@
 
 </details>
 
-**v2.0.0-alpha.5** · 개발과 테스트용입니다. [직접 빌드](android/README.md#직접-빌드하기) · [변경 기록](CHANGELOG.md) · [보안 안내](SECURITY.md#한국어)
+**v2.0.0-alpha.6** · 개발과 테스트용입니다. [직접 빌드](android/README.md#직접-빌드하기) · [변경 기록](CHANGELOG.md) · [보안 안내](SECURITY.md#한국어)
 
 ## 데이터를 어디에 둘지 먼저 정하세요
 
@@ -44,7 +44,7 @@
 
 ## USB로 Redis 실행하기
 
-macOS 또는 Linux에서 Python 3.10 이상과 [ADB](https://developer.android.com/tools/releases/platform-tools)를 준비하세요. 앱을 설치할 필요가 없습니다. [소스 ZIP](https://github.com/junegun/JogakCloud/releases/tag/v2.0.0-alpha.5)을 풀었다면 `setup.sh`가 있는 폴더에서 세 번째 줄부터 실행하세요.
+macOS 또는 Linux에서 Python 3.10 이상과 [ADB](https://developer.android.com/tools/releases/platform-tools)를 준비하세요. 앱을 설치할 필요가 없습니다. [소스 ZIP](https://github.com/junegun/JogakCloud/releases/tag/v2.0.0-alpha.6)을 풀었다면 `setup.sh`가 있는 폴더에서 세 번째 줄부터 실행하세요.
 
 ```sh
 git clone --depth 1 https://github.com/junegun/JogakCloud.git
@@ -77,7 +77,7 @@ MCP를 쓰려면 `sh setup.sh --mcp --lang ko`로 설치한 뒤 [연결 안내](
 
 [폰 설치 안내](docs/Phone-Setup.md#한국어)에 따라 설치한 뒤 **JogakCloud**를 열고 원하는 서비스 옆의 **실행**을 누르세요. 암호화 백업, 재부팅 후 첫 잠금 해제 시 자동 시작, 웹 터미널, 파일 관리자와 Ubuntu·Debian·Alpine 셸을 사용할 수 있습니다.
 
-**개발판에서 다른 기기로 대시보드 보기** · 폰이나 `jogak phone`에서 **대시보드 공유**를 켜고 `https://폰의IP:18443/`를 여세요. 인증서 지문을 확인하고 일회용 조회 또는 제어 코드로 로그인합니다. [다른 사설망 연결 및 접속 권한 회수](android/README.md#한국어)도 지원합니다. 공개된 alpha.5는 기존 비공개 링크를 사용합니다.
+**다른 기기로 대시보드 보기** · 폰이나 `jogak phone`에서 **대시보드 공유**를 켜세요. 같은 Wi-Fi의 다른 기기에서 표시된 주소(기본값 `https://폰의IP:18443/`)를 열고 인증서 지문을 확인한 뒤 일회용 조회 또는 제어 코드로 로그인하세요. [다른 사설망 연결과 접속 권한 회수](android/README.md#집-wi-fi에서-다른-기기로-접속하기)도 지원합니다.
 
 컴퓨터에서 OpenSSH를 준비하고 신뢰하는 사설 Wi-Fi에 폰과 함께 연결하세요. 첫 줄은 USB로 한 번만 실행합니다. 이후에는 USB 없이 저장한 Ed25519 키로 접속할 수 있습니다.
 

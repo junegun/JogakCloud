@@ -1,4 +1,4 @@
-# JogakCloud 2.0.0-alpha.5 · Android
+# JogakCloud 2.0.0-alpha.6 · Android
 
 [한국어](#한국어) · [English](#english) · [APK 설치 및 기본 사용법 / APK setup](README.md)
 

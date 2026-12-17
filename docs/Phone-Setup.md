@@ -4,13 +4,15 @@
 
 ## 한국어
 
-**[JogakCloud Setup APK 다운로드](https://github.com/junegun/JogakCloud/releases/download/v2.0.0-alpha.5/JogakCloud-Setup-2.0.0-alpha.5-arm64.apk)** · [릴리스와 체크섬](https://github.com/junegun/JogakCloud/releases/tag/v2.0.0-alpha.5)
+**[JogakCloud Setup APK 다운로드](https://github.com/junegun/JogakCloud/releases/download/v2.0.0-alpha.6/JogakCloud-Setup-2.0.0-alpha.6-arm64.apk)** · [릴리스와 체크섬](https://github.com/junegun/JogakCloud/releases/tag/v2.0.0-alpha.6)
 
 **Android 10 이상 ARM64 폰**에서 진행하세요. 설치 도우미가 약 473 MB를 추가로 내려받습니다. Wi-Fi와 여유 공간 3 GB 이상을 권장합니다. 컴퓨터, USB, ADB, CLI, 별도 빌드 도구가 필요 없습니다. 기존 [실기기 기록](../android/README.md#device-checks)은 Android 15와 4 KiB 메모리 페이지를 사용하는 Z 플립5 기준입니다. 16 KiB 기기에서의 동작은 확인되지 않았습니다.
 
 **기존 앱이 있다면** 먼저 [서비스 데이터 백업과 검증](../android/README.md#암호화-백업과-복원)을 마치고 작업 파일도 따로 복사하세요. 백업 중에는 서버가 잠시 멈춥니다. 직접 빌드한 앱과 공개판은 [서명 키](https://developer.android.com/studio/publish/app-signing)가 달라 서로 덮어쓸 수 없습니다. 서명이 다르거나 더 최신 버전이 설치돼 있으면 중단하세요. **앱 삭제나 저장공간 초기화 시 데이터가 지워집니다.**
 
-최초 설치는 원본 배포처에 의존합니다. 특정 버전의 파일이 내려가면 다운로드가 중단될 수 있습니다. 그때는 [공식 릴리스](https://github.com/junegun/JogakCloud/releases)에 새 도우미가 있는지 확인하세요. 이미 설치한 앱은 실행할 때마다 원본을 다시 받지 않습니다.
+**공개판 alpha.5에서 업데이트** · 기존 JogakCloud를 그대로 두고 위의 alpha.6 설치 도우미를 설치하거나 업데이트하세요. 아래 순서대로 파일을 받은 뒤 Android에서 JogakCloud 업데이트를 승인하세요. 앱 업데이트 중에는 서비스 연결이 끊어질 수 있습니다. 앱을 다시 열고 서비스 상태를 확인한 뒤 필요하면 [Wi-Fi 공유](../android/README.md#집-wi-fi에서-다른-기기로-접속하기)를 다시 켜세요.
+
+설치와 업데이트는 원본 배포처에 의존합니다. 특정 버전의 파일이 내려가면 다운로드가 중단될 수 있습니다. 그때는 [공식 릴리스](https://github.com/junegun/JogakCloud/releases)에 새 도우미가 있는지 확인하세요. 이미 설치한 앱은 실행할 때마다 원본을 다시 받지 않습니다.
 
 ### 설치하고 첫 서버 실행하기
 
@@ -27,13 +29,15 @@ Android에서 설치를 두 번 승인합니다. 첫 번째는 설치 도우미,
 
 ## English
 
-**[Download JogakCloud Setup APK](https://github.com/junegun/JogakCloud/releases/download/v2.0.0-alpha.5/JogakCloud-Setup-2.0.0-alpha.5-arm64.apk)** · [Release and checksums](https://github.com/junegun/JogakCloud/releases/tag/v2.0.0-alpha.5)
+**[Download JogakCloud Setup APK](https://github.com/junegun/JogakCloud/releases/download/v2.0.0-alpha.6/JogakCloud-Setup-2.0.0-alpha.6-arm64.apk)** · [Release and checksums](https://github.com/junegun/JogakCloud/releases/tag/v2.0.0-alpha.6)
 
 Use an **ARM64 phone running Android 10 or newer**. Setup downloads about 473 MB of additional files. We recommend Wi-Fi and at least 3 GB of free space. No computer, USB connection, ADB, CLI or build tools are required. [Earlier device checks](../android/README.md#device-checks) used a Z Flip5 with Android 15 and 4 KiB memory pages. Compatibility with 16 KiB devices is unverified.
 
 **Already installed?** [Back up and verify service data](../android/README.md#backup-and-restore) and copy workspace files separately. Backups briefly pause services. Self-built apps and the public release use different [signing keys](https://developer.android.com/studio/publish/app-signing). Stop if the signature differs or a newer version is installed. **Uninstalling the app or clearing its storage erases your data.**
 
-First installation depends on upstream availability. If a pinned file disappears, check the [official releases](https://github.com/junegun/JogakCloud/releases) for a newer installer. After installation, launching the server app does not repeat the download.
+**Upgrading from the public alpha.5 release?** Keep JogakCloud installed. Install or update Setup using the alpha.6 APK above, download the files as described below and confirm the JogakCloud update in Android. Connections can drop during the update. Reopen the app, check your services and re-enable [Wi-Fi sharing](../android/README.md#connecting-over-wi-fi) if needed.
+
+Installation and updates depend on upstream availability. If a pinned file disappears, check the [official releases](https://github.com/junegun/JogakCloud/releases) for a newer installer. After installation, launching the server app does not repeat the download.
 
 ### Install and start your first server
 

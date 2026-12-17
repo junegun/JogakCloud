@@ -4,7 +4,7 @@
 
 **Run nginx, Redis, PostgreSQL and MySQL on an unrooted ARM64 Android phone.**
 
-**[Download JogakCloud Setup APK](https://github.com/junegun/JogakCloud/releases/download/v2.0.0-alpha.5/JogakCloud-Setup-2.0.0-alpha.5-arm64.apk)** · Android 10+ · ARM64 · About 473 MB more at first install
+**[Download JogakCloud Setup APK](https://github.com/junegun/JogakCloud/releases/download/v2.0.0-alpha.6/JogakCloud-Setup-2.0.0-alpha.6-arm64.apk)** · Android 10+ · ARM64 · About 473 MB more at first install
 
 Install **JogakCloud Setup**, tap **Start download**, then confirm the **JogakCloud** installation. No computer, USB or build tools needed.
 
@@ -32,7 +32,7 @@ Install **JogakCloud Setup**, tap **Start download**, then confirm the **JogakCl
 
 </details>
 
-**v2.0.0-alpha.5** · For development and test data. [Build from source](android/README.md#build) · [Changes](CHANGELOG.md) · [Security](SECURITY.md)
+**v2.0.0-alpha.6** · For development and test data. [Build from source](android/README.md#build) · [Changes](CHANGELOG.md) · [Security](SECURITY.md)
 
 ## Pick a workflow
 
@@ -44,7 +44,7 @@ Install **JogakCloud Setup**, tap **Start download**, then confirm the **JogakCl
 
 ## Try Redis over USB
 
-Use macOS or Linux with Python 3.10+ and [ADB](https://developer.android.com/tools/releases/platform-tools) on PATH. No APK required. If you extracted the [source ZIP](https://github.com/junegun/JogakCloud/releases/tag/v2.0.0-alpha.5), start on line three in the folder containing `setup.sh`.
+Use macOS or Linux with Python 3.10+ and [ADB](https://developer.android.com/tools/releases/platform-tools) on PATH. No APK required. If you extracted the [source ZIP](https://github.com/junegun/JogakCloud/releases/tag/v2.0.0-alpha.6), start on line three in the folder containing `setup.sh`.
 
 ```sh
 git clone --depth 1 https://github.com/junegun/JogakCloud.git
@@ -77,7 +77,7 @@ For MCP support, run `sh setup.sh --mcp` and follow the [client instructions](do
 
 [Follow the phone setup guide](docs/Phone-Setup.md#english), then open **JogakCloud** and tap **Start** next to a service. The app offers encrypted service backups, optional startup after the first unlock, a web terminal, a workspace and Ubuntu, Debian and Alpine shells. Select **EN** or **한국어** in the dashboard.
 
-**LAN dashboard in development builds** · Choose **Share dashboard** on the phone or in `jogak phone`. Open `https://PHONE_IP:18443/`, verify the certificate fingerprint and sign in with a one-time view or control code. See [routed networks and revocation](android/README.md#connecting-over-wi-fi). Published alpha.5 uses the existing private link.
+**Open the dashboard from another device.** Choose **Share dashboard** on the phone or in `jogak phone`. On trusted Wi-Fi, open the displayed address (default `https://PHONE_IP:18443/`), verify the certificate fingerprint and enter a one-time view or control code. [Allow a routed network or revoke access](android/README.md#connecting-over-wi-fi).
 
 For owner access on a trusted private Wi-Fi network, install OpenSSH on the computer. Run the first command once over authorized USB. The other commands use the saved Ed25519 key.
 
