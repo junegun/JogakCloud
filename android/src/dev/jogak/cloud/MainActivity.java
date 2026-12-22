@@ -8,6 +8,7 @@ import android.content.ClipData;
 import android.content.ClipDescription;
 import android.content.ClipboardManager;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.graphics.Typeface;
 import android.location.LocationManager;
@@ -17,6 +18,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.PersistableBundle;
+import android.os.PowerManager;
 import android.provider.Settings;
 import android.view.Gravity;
 import android.view.View;
@@ -49,6 +51,7 @@ public final class MainActivity extends Activity {
     private String loaded;
     private boolean resumed;
     private boolean continueWifiConsent;
+    private boolean returnToPower;
     private boolean failed;
     private String preferred;
     private Button connectionButton, stopButton, archiveButton;
@@ -68,6 +71,7 @@ public final class MainActivity extends Activity {
             connectionButton.setText(t("접속 정보","Connections"));
             stopButton.setText(t("모두 종료","Stop all"));
             archiveButton.setText(t("백업·복원","Backup"));
+            offerPowerSetup();
         });
     }
 
@@ -218,7 +222,7 @@ public final class MainActivity extends Activity {
                     if (dashboard && !r.isForMainFrame()) {
                         if ("GET".equals(r.getMethod()) && path.equals("status")) return null;
                         if ("POST".equals(r.getMethod())
-                            && path.matches("studio/(open|poll|input|interrupt|close|list|read|write|delete|mkdir|rename|install|compose|probe|key)|(start|stop)/(nginx|redis|postgres|mysql)|boot/(on|off)|recovery/(network|ssh|watchdog|updates|browsers)/(on|off)|wifi/(on|off|disable|invite/(view|control)|revoke)|share/(nginx|redis|postgres|mysql)/(on|off)")) return null;
+                            && path.matches("studio/(open|poll|input|interrupt|close|list|read|write|delete|mkdir|rename|install|compose|probe|key)|(start|stop)/(nginx|redis|postgres|mysql)|boot/(on|off)|recovery/(network|ssh|watchdog|updates|browsers)/(on|off)|power/(mode|wake|trial)/(on|off)|wifi/(on|off|disable|invite/(view|control)|revoke)|share/(nginx|redis|postgres|mysql)/(on|off)")) return null;
                     }
                 }
                 return new WebResourceResponse("text/plain", "UTF-8", new ByteArrayInputStream(new byte[0]));
@@ -259,13 +263,133 @@ public final class MainActivity extends Activity {
 
     private void chooseService() {
         String[] names = {"nginx", "redis", "postgres", "mysql"};
-        String[] labels = {"nginx", "Redis", "PostgreSQL", "MySQL", wifiPermissionTitle()};
+        String[] labels = {"nginx", "Redis", "PostgreSQL", "MySQL", wifiPermissionTitle(), powerTitle()};
         dialog = new AlertDialog.Builder(this).setTitle(t("접속 정보", "Connections"))
             .setItems(labels, (d, index) -> {
-                if (index == names.length) wifiIdentification();
-                else showInfo(labels[index], info(names[index]));
+                if (index < names.length) showInfo(labels[index], info(names[index]));
+                else if (index == names.length) wifiIdentification();
+                else powerSetup();
             })
             .setNegativeButton(t("취소", "Cancel"), null).show();
+    }
+
+    private String powerTitle() {
+        return t("24시간 서버 모드", "24-hour server mode");
+    }
+
+    @Override public void onWindowFocusChanged(boolean focused) {
+        super.onWindowFocusChanged(focused);
+        if (focused) offerPowerSetup();
+    }
+
+    private void offerPowerSetup() {
+        if (!resumed || isFinishing() || !hasWindowFocus() || message.getVisibility() != View.GONE
+                || (dialog != null && dialog.isShowing())) return;
+        SharedPreferences prefs = getSharedPreferences("settings", MODE_PRIVATE);
+        if (prefs.getBoolean("powerSetupSeen", false)) return;
+        if (!prefs.getBoolean("powerMode", false)) powerSetup();
+        prefs.edit().putBoolean("powerSetupSeen", true).apply();
+    }
+
+    private void powerSetup() {
+        SharedPreferences prefs = getSharedPreferences("settings", MODE_PRIVATE);
+        if (!prefs.getBoolean("powerMode", false)) {
+            dialog = new AlertDialog.Builder(this).setTitle(powerTitle())
+                .setMessage(t(
+                    "화면을 꺼도 서버를 계속 쓰고 싶으세요? 전원이 연결되지 않은 상태에서 배터리가 10% 이하가 되면 nginx, Redis, PostgreSQL, MySQL을 멈춥니다. 전원을 연결하면 실행 중이던 서비스를 다시 시작합니다.\n\nAndroid 배터리 최적화 예외와 CPU 절전 방지는 각각 선택 사항입니다. 배터리가 더 빨리 닳을 수 있으며, Android가 여전히 앱을 중단할 수 있습니다.\n\n나중에도 접속 정보 → 24시간 서버 모드에서 설정할 수 있습니다.",
+                    "Want to keep serving with the screen off? At 10% battery or less while unplugged, JogakCloud pauses nginx, Redis, PostgreSQL and MySQL. Plug in to resume the services that were running.\n\nA battery optimization exemption and keeping the CPU awake are separate options. They can drain the battery faster. Android can still stop the app.\n\nRevisit this under Connections → 24-hour server mode."))
+                .setNegativeButton(t("나중에", "Not now"), null)
+                .setPositiveButton(t("모드 켜기", "Enable mode"), (d, i) -> setPower("mode", true)).show();
+            return;
+        }
+        boolean exempt = getSystemService(PowerManager.class).isIgnoringBatteryOptimizations(getPackageName());
+        boolean wake = prefs.getBoolean("powerWake", false);
+        String[] options = {
+            exempt ? t("최적화 예외 적용됨 · 관리", "Exempt · Manage optimization")
+                   : t("배터리 최적화 예외 요청", "Request battery exemption"),
+            t("앱 배터리 설정", "App battery settings"),
+            t("삼성 · 자동 절전 예외 앱", "Samsung · Never sleeping apps"),
+            wake ? t("CPU 절전 방지 끄기", "Let the CPU sleep") : t("CPU 절전 방지 켜기", "Keep CPU awake"),
+            t("서버 모드 끄기", "Disable server mode")
+        };
+        dialog = new AlertDialog.Builder(this).setTitle(powerTitle() + t(" · 켜짐", " · On"))
+            .setItems(options, (d, index) -> {
+                if (index == 0) batteryExemption(exempt);
+                else if (index == 1) openPowerSettings(appDetails());
+                else if (index == 2) samsungBatteryGuide();
+                else if (index == 3 && wake) setPower("wake", false);
+                else if (index == 3) confirmPowerChange(true);
+                else confirmPowerChange(false);
+            })
+            .setNegativeButton(t("닫기", "Close"), null).show();
+    }
+
+    private void setPower(String option, boolean enable) {
+        CloudService service = CloudService.current();
+        if (service == null || !service.setting(new String[]{"power", option, enable ? "on" : "off"}, null, null)) {
+            Toast.makeText(this, t("설정을 변경하지 못했습니다. 잠시 후 다시 시도하세요.",
+                "Could not change this setting. Try again shortly."), Toast.LENGTH_LONG).show();
+        } else if (enable || "wake".equals(option)) {
+            powerSetup();
+        } else {
+            Toast.makeText(this, t("24시간 서버 모드를 껐습니다.", "24-hour server mode is off."), Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void confirmPowerChange(boolean wake) {
+        dialog = new AlertDialog.Builder(this).setTitle(powerTitle())
+            .setMessage(wake ? t(
+                "화면이 꺼져도 CPU가 절전 상태로 들어가지 않도록 요청합니다. 배터리 소모와 발열이 크게 늘 수 있습니다. CPU 절전 방지를 켤까요?",
+                "Keep the CPU awake when the screen is off? This can significantly increase battery use and heat.")
+                : t("서버 모드를 끄면 10% 배터리 보호와 CPU 절전 방지가 꺼지고 진행 중인 시험이 취소됩니다. 전원이 연결되지 않아도 일시 중지된 서비스가 다시 시작됩니다. Android에서 직접 변경한 배터리 설정은 유지됩니다.",
+                    "Disabling this mode turns off the 10% battery safeguard and CPU wake lock, cancels any active test and resumes paused services even on battery. Android battery settings you changed stay in effect."))
+            .setNegativeButton(t("취소", "Cancel"), (d, i) -> powerSetup())
+            .setPositiveButton(wake ? t("켜기", "Enable") : t("끄기", "Disable"),
+                (d, i) -> setPower(wake ? "wake" : "mode", wake)).show();
+    }
+
+    private Intent appDetails() {
+        return new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", getPackageName(), null));
+    }
+
+    // Android controls exemptions. Opening the system prompt always requires a separate tap.
+    private void batteryExemption(boolean exempt) {
+        Intent list = new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS);
+        if (exempt) {
+            openPowerSettings(list, appDetails());
+            return;
+        }
+        dialog = new AlertDialog.Builder(this).setTitle(t("배터리 최적화 예외", "Battery optimization exemption"))
+            .setMessage(t(
+                "화면이 꺼져 있을 때 Android가 서버의 네트워크 사용을 제한할 수 있습니다. 예외를 허용하면 배터리 사용량이 늘어날 수 있습니다. 확인 창 대신 목록이 열리면 JogakCloud를 선택하세요.",
+                "Android may restrict server network access while the screen is off. An exemption can increase battery use. If a list opens instead of a prompt, select JogakCloud."))
+            .setNegativeButton(t("취소", "Cancel"), (d, i) -> powerSetup())
+            .setPositiveButton(t("예외 요청", "Request exemption"), (d, i) ->
+                openPowerSettings(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                    Uri.fromParts("package", getPackageName(), null)), list, appDetails())).show();
+    }
+
+    private void samsungBatteryGuide() {
+        dialog = new AlertDialog.Builder(this).setTitle(t("삼성 · 자동 절전 예외 앱", "Samsung · Never sleeping apps"))
+            .setMessage(t(
+                "설정 → 배터리 → 백그라운드 앱 사용 제한 → 자동 절전 예외 앱에서 +를 눌러 JogakCloud를 추가하세요. 일부 기기에서는 디바이스 케어 아래에 배터리 메뉴가 있습니다.",
+                "In Settings → Battery → Background usage limits → Never sleeping apps, tap + and add JogakCloud. On some phones, Battery is under Device care."))
+            .setNegativeButton(t("돌아가기", "Back"), (d, i) -> powerSetup())
+            .setPositiveButton(t("배터리 설정", "Battery settings"), (d, i) ->
+                openPowerSettings(new Intent(Intent.ACTION_POWER_USAGE_SUMMARY))).show();
+    }
+
+    private void openPowerSettings(Intent... links) {
+        for (int i = 0; i <= links.length; i++) {
+            try {
+                startActivity(i < links.length ? links[i] : new Intent(Settings.ACTION_SETTINGS));
+                returnToPower = true;
+                return;
+            } catch (android.content.ActivityNotFoundException | SecurityException unavailable) {
+                // Some vendors omit the targeted Settings activity.
+            }
+        }
+        Toast.makeText(this, t("Android 설정을 직접 열어 주세요.", "Open Android Settings manually."), Toast.LENGTH_LONG).show();
     }
 
     private String wifiPermissionTitle() {
@@ -274,7 +398,7 @@ public final class MainActivity extends Activity {
 
     private void openWifiSettings(boolean location) {
         Intent intent = location ? new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)
-            : new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", getPackageName(), null));
+            : appDetails();
         try {
             startActivity(intent);
         } catch (android.content.ActivityNotFoundException | SecurityException unavailable) {
@@ -388,6 +512,9 @@ public final class MainActivity extends Activity {
         if (continueWifiConsent) {
             continueWifiConsent = false;
             wifiIdentification();
+        } else if (returnToPower) {
+            returnToPower = false;
+            powerSetup();
         }
     }
 

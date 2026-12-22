@@ -52,6 +52,13 @@ button:focus-visible,a:focus-visible{outline:3px solid #6892f5;outline-offset:3p
 #deviceStats,#accessBar,.addressLine,.accessActions,.accessCodes,.netFields{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 #deviceStats{border-top:1px solid #e5ecfa;background:#f8faff;padding:11px clamp(17px,3vw,36px);gap:6px 24px;font-size:12px;color:var(--hint)}
 #deviceStats strong{margin-left:6px;font-variant-numeric:tabular-nums;color:#334f77}
+#powerBar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;align-items:center;gap:12px;padding:14px clamp(17px,3vw,36px);border-top:1px solid #e5ecfa;font-size:13px;line-height:1.45}
+.inTool #powerBar{display:none}
+#powerBar strong,#powerBar small{display:block;overflow-wrap:anywhere}
+#powerBar small{color:var(--hint);font-size:12px;margin-top:2px}
+#managePower{color:#285abd;min-height:40px}
+#powerPaused,#trialSummary{grid-column:1/-1;font-size:13px;font-variant-numeric:tabular-nums}
+#trialSummary{color:#285abd}
 #accessBar{justify-content:space-between;background:white;border:1px solid var(--line);border-radius:15px;margin-top:16px;padding:14px 18px}
 #accessBar strong{font-size:15px}
 #accessBar p{font-size:13px;color:var(--hint);line-height:1.45;margin-top:3px}
@@ -141,7 +148,19 @@ dialog p,.switch small{font-size:13px;color:var(--hint);line-height:1.5;font-wei
 #invite code{display:block;margin:7px 0 12px;user-select:all;-webkit-user-select:all}
 #invite label{font-size:12px;color:var(--hint)}
 #disableSharing{margin-top:12px;width:100%}
-#recovery{scroll-margin-top:84px}
+#recovery,#powerOptions{scroll-margin-top:84px}
+#powerDetail,#trialCard{background:#f5f8ff;border:1px solid #dbe6fb;border-radius:12px;padding:12px}
+#powerDetail strong,#trialState{font-size:14px;color:#2457c7}
+#powerDetail p,#trialCard p{margin-top:5px}
+#powerGuide{font-size:13px;margin:12px 0;color:#285abd}
+#powerGuide summary{cursor:pointer;font-weight:600}
+#powerGuide p{margin-top:7px}
+#trialCard{margin-top:16px;font-variant-numeric:tabular-nums}
+#trialCard h3{margin:0;font-size:14px;color:var(--text)}
+#trialCard .flex{flex-wrap:wrap;gap:4px 10px}
+#trialTime{color:var(--text);font-family:var(--mono);font-size:13px}
+#trialProgress{display:block;accent-color:#3167e4;width:100%;height:10px;margin-top:10px}
+#trialAction{min-height:42px;margin-top:12px;width:100%}
 #recoveryStatus{background:#f1f6ff;color:#2457c7;border-radius:10px;padding:10px 12px;margin-top:12px}
 #recoveryState{display:block;font-size:14px}
 #restartCount,#rememberedCount{font-variant-numeric:tabular-nums}
@@ -163,6 +182,9 @@ dialog p,.switch small{font-size:13px;color:var(--hint);line-height:1.5;font-wei
 .sky{width:170%;max-width:none;right:-12%;mask-image:linear-gradient(to right,transparent 30%,black 62%)}
 .deviceText{padding:16px 19px;max-width:58%}#os{font-size:11px;line-height:1.5}h1{font-size:23px}
 .eyebrow{font-size:12px}.metrics{grid-template-columns:1fr 1fr;padding:0}.stat{padding:13px 17px;border:0}
+#powerBar{grid-template-columns:1fr 1fr;gap:12px 16px}
+#powerBar:has(#managePower[hidden])>div:nth-child(3){grid-column:1/-1;display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 12px}
+#managePower{justify-self:stretch}
 .stat:nth-child(even){border-left:1px solid #e5ecfa}.stat:nth-child(-n+2){border-bottom:1px solid #e5ecfa}
 .subhead{margin-top:19px}.row:first-child{display:none}.row{grid-template-columns:1fr auto;gap:12px 5px;padding:16px;min-height:0}.ctrl{grid-row:2;grid-column:2}
 .row:nth-child(2){border:0}.status{justify-self:end}.v{font-size:10px}code{font-size:11px}footer{align-items:flex-start;flex-direction:column}
@@ -325,7 +347,7 @@ dialog p,.switch small{font-size:13px;color:var(--hint);line-height:1.5;font-wei
 <path fill="#4073ed" d="M1 13h5V8h6V3h15v5h5v5h6v11h-5v4H6v-4H1z"/>
 <path fill="#75bcff" d="M1 13h5V8h6V3h15v4H14v5H8v5H1z"/>
 <path fill="white" d="M12 14h3v5h-3zm12 0h3v5h-3zm-7 6h5v2h-5z"/></svg>
-<span>Jogak<span class="blue">Cloud</span></span><small>v2.0.0-alpha.7</small></div>
+<span>Jogak<span class="blue">Cloud</span></span><small>v2.0.0-alpha.8</small></div>
 <div class="flex tools">
 <div class="end" id="connection" role="status"><i class="dot"></i><span id="connected"></span></div>
 <div class="flex languages" id="languages" role="group">
@@ -379,6 +401,14 @@ dialog p,.switch small{font-size:13px;color:var(--hint);line-height:1.5;font-wei
 <div class="stat"><div class="label"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></svg><span data-i18n="memory"></span></div><strong class="value" id="mem">—</strong></div>
 <div class="stat"><div class="label"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="17" height="12" rx="2"/><path d="M22 10v4M6 10v4m4-4v4m4-4v4"/></svg><span data-i18n="battery"></span></div><strong class="value" id="battery">—</strong></div>
 <div class="stat"><div class="label"><svg viewBox="0 0 24 24"><path d="M9 13V5a3 3 0 0 1 6 0v8a5 5 0 1 1-6 0zM12 10v7"/></svg><span data-i18n="temperature"></span></div><strong class="value" id="temp">—</strong></div>
+</div>
+<div id="powerBar" hidden>
+<div><strong id="powerSource"></strong><small id="powerEstimate"></small></div>
+<div><strong id="powerState"></strong><small id="wakeState"></small></div>
+<div><strong id="optimizationState"></strong><small id="displayState"></small></div>
+<button id="managePower" data-i18n="powerSettings" aria-haspopup="dialog" aria-controls="prefs" hidden></button>
+<p id="powerPaused" class="warning" role="status" data-i18n="powerPaused" hidden></p>
+<p id="trialSummary" hidden></p>
 </div>
 <div id="deviceStats" hidden>
 <span id="diskStat" hidden><span data-i18n="diskFree"></span><strong id="disk"></strong></span>
@@ -460,6 +490,7 @@ dialog p,.switch small{font-size:13px;color:var(--hint);line-height:1.5;font-wei
 <textarea id="yaml" autocomplete="off" autocapitalize="none" spellcheck="false" wrap="off" dir="ltr"></textarea></div>
 <div class="composeInfo"><h3 data-i18n="composeScope"></h3><p data-i18n="composeHelp"></p><div id="composeStatus"></div>
 <p class="warning" data-i18n="composeNote"></p><p id="composeResult" role="status"></p>
+<p id="composePaused" class="warning" data-i18n="powerPaused" hidden></p>
 <button id="launch" class="start" data-i18n="launch"></button></div></div>
 </section>
 <section id="lab" class="desk" hidden>
@@ -527,6 +558,31 @@ dialog p,.switch small{font-size:13px;color:var(--hint);line-height:1.5;font-wei
 <button role="switch" class="switch" id="recover-ssh" aria-checked="false" disabled><span><span data-i18n="recoverSsh"></span><small id="sshRecoveryHint"></small></span><i></i></button>
 <p id="rememberedHelp" data-i18n="rememberedHelp" hidden></p>
 <button id="forgetBrowsers" class="stop" data-i18n="forgetBrowsers" hidden></button>
+</div>
+</section>
+<section id="powerOptions" aria-labelledby="powerTitle" hidden>
+<h3 id="powerTitle" data-i18n="powerSettings"></h3>
+<div id="powerDetail">
+<strong id="powerReading"></strong>
+<p id="powerDetailState"></p>
+<p id="estimateGuide" data-i18n="estimateGuide" hidden></p>
+<p id="powerAlert" class="warning" data-i18n="powerPaused" hidden></p>
+</div>
+<button role="switch" class="switch" id="powerMode" aria-checked="false" disabled><span><span data-i18n="powerMode"></span><small data-i18n="modeInfo"></small></span><i></i></button>
+<button role="switch" class="switch" id="powerWake" aria-checked="false" disabled><span><span data-i18n="powerWake"></span><small data-i18n="wakeInfo"></small></span><i></i></button>
+<details id="powerGuide">
+<summary data-i18n="powerGuide"></summary>
+<p data-i18n="powerExemption"></p><p data-i18n="samsungGuide"></p>
+</details>
+<div id="trialCard" hidden>
+<div class="flex split"><h3 id="trialTitle" data-i18n="trialTitle"></h3><strong id="trialState" role="status"></strong></div>
+<progress id="trialProgress" max="86400" value="0" aria-labelledby="trialTitle"></progress>
+<p id="trialTime"></p>
+<p id="trialMetrics"></p>
+<p id="trialReason" class="warning" hidden></p>
+<p id="trialHint"></p>
+<p id="trialAdvice" data-i18n="trialAdvice" hidden></p>
+<button id="trialAction" disabled></button>
 </div>
 </section>
 <h3 data-i18n="backup"></h3><p id="archiveGuide" data-i18n="backupInfo"></p>
@@ -756,6 +812,58 @@ Object.assign(messages.ko,{
  rememberedCount:'기억한 브라우저 · {count}개',rememberedHelp:'위의 “접속 권한 회수”를 누르면 모두 로그아웃하고 기억한 브라우저를 삭제합니다.',
  forgetBrowsers:'기억한 브라우저 모두 삭제',forgetBrowsersInfo:'기억한 모든 브라우저에서 다시 로그인하려면 새 코드가 필요합니다.'
 });
+Object.assign(messages.en,{
+ powerSettings:'Power settings',powerMode:'24-hour server mode',powerWake:'Keep CPU awake with screen off',
+ plugged:'Power connected',unplugged:'On battery',estimating:'Collecting battery data',estimateOnBattery:'Estimate on battery',remaining:'About {n} min to {target}%',
+ estimateGuide:'Estimates need at least 10 minutes on battery and a drop of 2 percentage points. Actual runtime depends on load.',
+ modeOn:'24-hour mode on',modeOff:'24-hour mode off',wakeHeld:'CPU wake lock held',wakePending:'CPU wake lock requested',wakeOff:'CPU wake lock off',
+ exempt:'Optimization exempt',optimized:'Battery optimization on',screenOn:'Screen on',screenOff:'Screen off',saverOn:'Saver on',saverOff:'Saver off',
+ modeInfo:'At 10% battery or less while unplugged, safely stop nginx, Redis, PostgreSQL and MySQL. Resume previously running services when power returns.',
+ disableMode:'Turn off 24-hour mode',disableModeInfo:'This turns off low-battery protection and the CPU wake lock, cancels any active test and resumes paused services even on battery. Android battery settings stay unchanged.',
+ wakeInfo:'Requires 24-hour mode. A partial wake lock requests CPU time with the screen off and can drain the battery faster.',
+ powerPaused:'Services paused to protect the battery. Connect power to resume them.',
+ powerGuide:'Android battery settings and Samsung phones',
+ powerExemption:'In the phone app, open Connections → 24-hour server mode. Enable the mode, tap “Request battery exemption” and approve the Android prompt. This may increase battery use.',
+ samsungGuide:'On Samsung, open Settings → Battery → Background usage limits. Add JogakCloud to Never sleeping apps. Menu names vary by version.',
+ trialTitle:'24-hour battery test',trialIdle:'Not started',trialArmed:'Waiting',trialRunning:'Running',trialPassed:'Passed',trialFailed:'Failed',trialCancelled:'Cancelled',
+ trialArm:'Prepare test',trialCancel:'Cancel test',trialCancelInfo:'Stop this test and keep the services running. The next test starts from zero.',
+ trialInfo:'A new test replaces the previous result. Unplug the phone and turn off the screen to start. Keep all four services running for 24 hours. Waking the screen to check progress or reconnecting power ends the test early.',
+ trialAdvice:'For fewer interruptions, enable the CPU wake lock and request a battery optimization exemption before testing.',
+ trialReady:'Once prepared, the timer starts when power is disconnected and the screen is off. The phone records results even with this page closed.',
+ trialNeedsMode:'First turn on 24-hour server mode.',trialNeedsPower:'Charge the battery above 10% first.',
+ trialNeedsServices:'Start nginx, Redis, PostgreSQL and MySQL before testing.',
+ trialInProgress:'Leave the phone unplugged with the screen off. The phone is checking all four services.',
+ trialSamples:'{n} samples',trialGap:'Longest gap {n} s',trialBattery:'Battery {from} → {to}',
+ trialPower:'Power was reconnected.',trialScreen:'The screen turned on.',trialService:'A service stopped.',trialLow:'Battery reached the 10% cutoff.',
+ trialMissing:'More than 120 seconds passed between checks.',trialRestart:'JogakCloud restarted.',trialProbe:'A service health check failed.',
+ trialNetwork:'A trusted network listener was unavailable.',trialUser:'The test was cancelled by the owner.',trialStorage:'The phone could not save a sample.'
+});
+Object.assign(messages.ko,{
+ powerSettings:'전원 설정',powerMode:'24시간 서버 모드',powerWake:'화면이 꺼져도 CPU 절전 방지',
+ plugged:'전원 연결됨',unplugged:'배터리 사용 중',estimating:'배터리 정보 수집 중',estimateOnBattery:'전원 분리 후 측정',remaining:'{target}%까지 약 {n}분 남음',
+ estimateGuide:'전원을 분리한 뒤 10분 이상 지나고 배터리가 2%p 이상 줄면 예상 시간을 표시합니다. 실제 사용 시간은 부하에 따라 달라집니다.',
+ modeOn:'24시간 모드 켜짐',modeOff:'24시간 모드 꺼짐',wakeHeld:'CPU 절전 방지 작동 중',wakePending:'CPU 절전 방지 대기 중',wakeOff:'CPU 절전 방지 꺼짐',
+ exempt:'배터리 최적화 제외',optimized:'배터리 최적화 적용',screenOn:'화면 켜짐',screenOff:'화면 꺼짐',saverOn:'절전 켜짐',saverOff:'절전 꺼짐',
+ modeInfo:'전원 연결 없이 배터리가 10% 이하가 되면 nginx, Redis, PostgreSQL, MySQL을 안전하게 중지합니다. 전원을 연결하면 실행 중이던 서비스를 다시 시작합니다.',
+ disableMode:'24시간 모드 끄기',disableModeInfo:'배터리 부족 시 자동 중지와 CPU 절전 방지를 끄고 진행 중인 시험을 취소합니다. 배터리로 사용 중이어도 일시 중지된 서비스를 다시 시작합니다. Android 배터리 설정은 유지됩니다.',
+ wakeInfo:'24시간 모드에서만 사용할 수 있습니다. 부분 웨이크 잠금으로 화면이 꺼져도 CPU가 작동하도록 요청하므로 배터리가 더 빨리 소모될 수 있습니다.',
+ powerPaused:'배터리 보호를 위해 서비스를 일시 중지했습니다. 전원을 연결하면 다시 시작합니다.',
+ powerGuide:'Android 배터리 설정과 삼성폰 절전 예외',
+ powerExemption:'폰 앱의 접속 정보 → 24시간 서버 모드에서 모드를 켠 뒤 “배터리 최적화 예외 요청”을 누르고 Android에서 허용하세요. 배터리 사용량이 늘어날 수 있습니다.',
+ samsungGuide:'삼성폰에서는 설정 → 배터리 → 백그라운드 앱 사용 제한 → 자동 절전 예외 앱에서 +를 눌러 JogakCloud를 추가하세요. 버전에 따라 메뉴 이름이 다를 수 있습니다.',
+ trialTitle:'24시간 배터리 시험',trialIdle:'시작 전',trialArmed:'시작 대기 중',trialRunning:'진행 중',trialPassed:'통과',trialFailed:'실패',trialCancelled:'취소됨',
+ trialArm:'시험 준비',trialCancel:'시험 취소',trialCancelInfo:'서비스는 계속 실행하고 시험만 중단합니다. 다음 시험은 처음부터 시작합니다.',
+ trialInfo:'새 시험을 준비하면 이전 결과가 대체됩니다. 전원을 분리하고 화면을 끈 상태로 서비스 4개를 24시간 실행하세요. 측정 중 진행 상황을 보려고 화면을 켜거나 전원을 연결하면 시험이 중단됩니다.',
+ trialAdvice:'시험 중 중단을 줄이려면 CPU 절전 방지를 켜고 배터리 최적화 제외를 허용하세요.',
+ trialReady:'시험 준비 후 전원을 분리하고 화면을 끄면 측정이 시작됩니다. 이 페이지를 닫아도 폰에서 결과를 기록합니다.',
+ trialNeedsMode:'먼저 24시간 서버 모드를 켜세요.',trialNeedsPower:'먼저 배터리를 10% 넘게 충전하세요.',
+ trialNeedsServices:'시험 전에 nginx, Redis, PostgreSQL, MySQL을 모두 시작하세요.',
+ trialInProgress:'전원을 분리하고 화면을 끈 상태를 유지하세요. 폰에서 서비스 4개를 확인 중입니다.',
+ trialSamples:'측정 {n}회',trialGap:'최장 간격 {n}초',trialBattery:'배터리 {from} → {to}',
+ trialPower:'전원이 다시 연결됐습니다.',trialScreen:'화면이 켜졌습니다.',trialService:'서비스가 중지됐습니다.',trialLow:'배터리가 중지 기준인 10% 이하로 떨어졌습니다.',
+ trialMissing:'측정 간격이 120초를 넘었습니다.',trialRestart:'JogakCloud가 다시 시작됐습니다.',trialProbe:'서비스 응답 확인에 실패했습니다.',
+ trialNetwork:'신뢰하는 네트워크의 공유 포트를 확인할 수 없습니다.',trialUser:'소유자가 시험을 취소했습니다.',trialStorage:'폰에 측정 결과를 저장할 수 없습니다.'
+});
 const preference='jogakcloud.language';
 // The desktop tunnel forwards only the panel. An nginx link would point at the computer.
 const viaKey=globalThis.location?.hash==='#files';
@@ -806,6 +914,84 @@ const editable=()=>!!settings()&&!remote()&&!offline;
 const locked=()=>saving||settings()?.busy===true||settings()?.maintenance===true;
 const shared=n=>settings()?.services?.includes(n)===true;
 const sharing=()=>settings()?.lan||settings()?.services?.length>0||latest?.studio?.key?.enabled;
+const powerPaused=()=>settings()?.power?.paused===true;
+const ownerPower=()=>editable()?settings().power:null;
+const batteryPercent=level=>Number.isInteger(level)&&level>=0&&level<=100?level+'%':'—';
+const trialStates={idle:'trialIdle',armed:'trialArmed',running:'trialRunning',passed:'trialPassed',failed:'trialFailed',cancelled:'trialCancelled'};
+const trialReasons={power:'trialPower',screen:'trialScreen',service:'trialService',low:'trialLow',gap:'trialMissing',
+ restart:'trialRestart',probe:'trialProbe',network:'trialNetwork',user:'trialUser',storage:'trialStorage'};
+const trialActive=trial=>trial?.state==='armed'||trial?.state==='running';
+function trialRequirement(p){
+ if(!p.mode)return 'trialNeedsMode';
+ if(p.paused||!Number.isInteger(p.level)||p.level<=10)return 'trialNeedsPower';
+ const running=Object.keys(labels).every(name=>latest.services.some(row=>row.name===name&&row.state==='running'));
+ return running?'':'trialNeedsServices';
+}
+function canSetPower(name,on){
+ const p=ownerPower();
+ if(!p||locked())return false;
+ if(name==='mode')return p.mode!==on;
+ if(name==='wake')return p.mode&&p.wake!==on;
+ if(name!=='trial'||!Object.hasOwn(trialStates,p.trial?.state))return false;
+ return on?!trialActive(p.trial)&&!trialRequirement(p):trialActive(p.trial);
+}
+function drawTrial(p){
+ const trial=p?.trial,show=!!trial&&Object.hasOwn(trialStates,trial.state);
+ $('trialCard').hidden=!show;
+ $('trialSummary').hidden=!show||trial.state==='idle';
+ if(!show){
+  for(const id of ['trialSummary','trialState','trialTime','trialMetrics','trialReason','trialHint','trialAction'])$(id).textContent='';
+  $('trialProgress').value=0;
+  $('trialAction').disabled=true;
+  return;
+ }
+ const seconds=Math.max(0,Math.floor(trial.seconds||0));
+ const elapsed=[Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60].map(n=>String(n).padStart(2,'0')).join(':');
+ const active=trialActive(trial),state=t(trialStates[trial.state]);
+ $('trialSummary').textContent=[t('trialTitle'),state,elapsed].join(' · ');
+ $('trialState').textContent=state;
+ $('trialProgress').value=Math.min(seconds,86400);
+ $('trialTime').textContent=elapsed+' / 24:00:00';
+ $('trialMetrics').textContent=[
+  t('trialSamples').replace('{n}',trial.samples||0),t('trialGap').replace('{n}',trial.gapSeconds||0),
+  t('trialBattery').replace('{from}',batteryPercent(trial.startLevel)).replace('{to}',batteryPercent(trial.endLevel))
+ ].join(' · ');
+ $('trialMetrics').hidden=trial.state==='idle'||trial.state==='armed';
+ const reason=Object.hasOwn(trialReasons,trial.reason)?t(trialReasons[trial.reason]):'';
+ $('trialReason').textContent=reason;
+ $('trialReason').hidden=!reason;
+ $('trialHint').textContent=t(trial.state==='running'?'trialInProgress':trialRequirement(p)||'trialReady');
+ $('trialAdvice').hidden=active||!p.mode||(p.exempt&&p.wake);
+ $('trialAction').disabled=!canSetPower('trial',!active);
+ $('trialAction').textContent=t(active?'trialCancel':'trialArm');
+ $('trialAction').className=active?'stop':'start';
+}
+function drawPower(){
+ const p=offline?null:settings()?.power,owner=ownerPower();
+ $('powerBar').hidden=!p;
+ $('managePower').hidden=$('powerOptions').hidden=!owner;
+ $('powerPaused').hidden=$('powerAlert').hidden=!p?.paused;
+ for(const [name,id] of [['mode','powerMode'],['wake','powerWake']]){
+  $(id).setAttribute('aria-checked',String(!!owner?.[name]));
+  $(id).disabled=!canSetPower(name,!owner?.[name]);
+ }
+ drawTrial(owner);
+ if(!p)return;
+ const source=t(p.plugged?'plugged':'unplugged');
+ const estimated=Number.isInteger(p.remainingMinutes)&&p.remainingMinutes>=0;
+ const estimate=estimated?t('remaining').replace('{n}',p.remainingMinutes).replace('{target}',p.mode?10:0):t(p.plugged?'estimateOnBattery':'estimating');
+ $('estimateGuide').hidden=estimated||p.paused;
+ const wake=t(p.held?'wakeHeld':p.wake?'wakePending':'wakeOff'),optimization=t(p.exempt?'exempt':'optimized');
+ const display=(typeof p.interactive==='boolean'?t(p.interactive?'screenOn':'screenOff')+' · ':'')+t(p.saver?'saverOn':'saverOff');
+ $('powerSource').textContent=source;
+ $('powerEstimate').textContent=estimate;
+ $('powerState').textContent=t(p.mode?'modeOn':'modeOff');
+ $('wakeState').textContent=wake;
+ $('optimizationState').textContent=optimization;
+ $('displayState').textContent=display;
+ $('powerReading').textContent=[batteryPercent(p.level),source,estimate].join(' · ');
+ $('powerDetailState').textContent=[wake,optimization,display].join(' · ');
+}
 const recovery=()=>editable()?settings().recovery:null;
 const recoveryActions={
  updates:['recoverUpdates','updatesInfo'],watchdog:['recoverWatchdog','watchdogInfo'],
@@ -913,6 +1099,7 @@ function sheetState(){
  const s=settings();
  accessState();
  drawRecovery();
+ drawPower();
  $('prefsButton').hidden=!s||remote();
  $('prefsButton').disabled=offline;
  $('prefsButton').classList.toggle('active',!!sharing());
@@ -955,6 +1142,10 @@ $('manageRecovery').onclick=()=>{
  if(!recovery())return;
  $('prefsButton').onclick();$('recovery').scrollIntoView?.({block:'start'});
 };
+$('managePower').onclick=()=>{
+ if(!ownerPower())return;
+ $('prefsButton').onclick();$('powerOptions').scrollIntoView?.({block:'start'});
+};
 $('prefsClose').onclick=()=>{setInvite(false);drawCode(false);$('prefs').close()};
 $('prefs').onclose=()=>{setInvite(false);drawCode(false);request=null};
 $('reveal').onclick=()=>setInvite($('credentials').hidden);
@@ -973,7 +1164,7 @@ function ask(route,title,body,action='enable',headers={}){
  if(headers['X-Jogak-Port'])$('explanation').textContent+='\n\n'+[t('dashboardPort')+' '+headers['X-Jogak-Port'],headers['X-Jogak-Network']].filter(Boolean).join(' · ');
  $('explanation').className=body==='plaintext'?'warning':'';
  $('apply').textContent=t(action);
- $('apply').className=['disableSharing','revokeAccess','forgetNetwork','forgetBrowsers','stopDashboard'].includes(action)?'stop':'start';
+ $('apply').className=['disableSharing','revokeAccess','forgetNetwork','forgetBrowsers','stopDashboard','disableMode','trialCancel'].includes(action)?'stop':'start';
  $('ask').showModal();
 }
 $('cancel').onclick=()=>{request=null;$('ask').close()};
@@ -988,6 +1179,10 @@ async function save(route,headers){
  if(route.startsWith('recovery/')){
   const [,name,value]=route.split('/');
   if(!canRecover(name,value==='on'))return;
+ }
+ if(route.startsWith('power/')){
+  const [,name,value]=route.split('/');
+  if(!canSetPower(name,value==='on'))return;
  }
  saving=true;feedback='';setInvite(false);drawCode(false);sheetState();
  try{await api(route,'POST',headers);feedback='saved'}catch{feedback=route==='wifi/on'?'portBusy':'retry'}
@@ -1021,6 +1216,23 @@ $('viewCode').onclick=()=>dashboardAddress()&&!$('viewCode').disabled&&save('wif
 $('controlCode').onclick=()=>dashboardAddress()&&!$('controlCode').disabled&&ask('wifi/invite/control',t('controlPrompt'),'controlInfo','createController');
 $('revokeAccess').onclick=()=>dashboardAddress()&&ask('wifi/revoke',t('revokeAccess'),'revokeInfo','revokeAccess');
 $('boot').onclick=()=>settings()?.boot?save('boot/off'):ask('boot/on',t('boot'),'bootInfo');
+$('powerMode').onclick=()=>{
+ const on=!ownerPower()?.mode;
+ if(!canSetPower('mode',on))return;
+ if(on)return ask('power/mode/on',t('powerMode'),'modeInfo');
+ ask('power/mode/off',t('disableMode'),'disableModeInfo','disableMode');
+};
+$('powerWake').onclick=()=>{
+ const on=!ownerPower()?.wake;
+ if(!canSetPower('wake',on))return;
+ return on?ask('power/wake/on',t('powerWake'),'wakeInfo'):save('power/wake/off');
+};
+$('trialAction').onclick=()=>{
+ const active=trialActive(ownerPower()?.trial);
+ if(!canSetPower('trial',!active))return;
+ if(active)return ask('power/trial/off',t('trialCancel'),'trialCancelInfo','trialCancel');
+ ask('power/trial/on',t('trialTitle'),'trialInfo','trialArm');
+};
 for(const [name,[title,info]] of Object.entries(recoveryActions)){
  $('recover-'+name).onclick=()=>{
   const enable=!recovery()?.[name];
@@ -1038,7 +1250,7 @@ for(const [name,[label]] of Object.entries(labels)){
   ask('share/'+name+'/on',t('sharePrompt').replace('{name}',label),'plaintext');
 }
 async function change(n,active,button,standalone){
- if(offline||locked()||settings()?.readOnly)return;
+ if(offline||locked()||settings()?.readOnly||!active&&powerPaused())return;
  if(active&&!standalone&&!confirm(t('confirm').replace('{name}',labels[n][0])))return;
  button.disabled=true;
  try{await api((active?'stop/':'start/')+n,'POST');previous='';await update()}
@@ -1083,7 +1295,7 @@ function connectionDetail(detail,r,standalone,ready){
 }
 function draw(list,online,standalone){
  const s=settings();
- const stamp=JSON.stringify([list,online,standalone,lang,s?.host,s?.services,remote(),s?.readOnly,locked()]);if(previous===stamp)return;previous=stamp;
+ const stamp=JSON.stringify([list,online,standalone,lang,s?.host,s?.services,remote(),s?.readOnly,locked(),powerPaused()]);if(previous===stamp)return;previous=stamp;
  document.querySelectorAll('.service').forEach(e=>e.remove());
  for(const r of list){
   const n=r.name;
@@ -1098,7 +1310,7 @@ function draw(list,online,standalone){
   if(ready&&!standalone&&!r.owned)ctrl.textContent=t('terminal');
   else{
    const button=document.createElement('button'),action=ready?'stop':'start';
-   button.disabled=!!s?.readOnly||locked()||pending||(!online&&!ready);button.className=action;
+   button.disabled=!!s?.readOnly||locked()||pending||(!ready&&(!online||powerPaused()));button.className=action;
    const shape=ready?'<rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/>':'<path d="M6 4v16l13-8z" fill="currentColor"/>';
    button.innerHTML=pending?t(r.state):svg(shape,13)+t(action);
    button.setAttribute('aria-label',named(pending?r.state:action,name));
@@ -1496,7 +1708,8 @@ const studio=(()=>{
  const sample='services:\n  nginx:\n    image: nginx\n    depends_on: [redis]\n  redis:\n    image: redis\n';
  function compose(){
   const stamp=JSON.stringify([latest.services,lang]);
-  $('launch').disabled=!allowed()||!!waiting;
+  $('launch').disabled=!allowed()||!!waiting||powerPaused();
+  $('composePaused').hidden=!powerPaused();
   $('launch').textContent=t(waiting==='compose'?'launching':'launch');
   if(stamp===composeStamp)return;composeStamp=stamp;
   $('composeStatus').replaceChildren();
@@ -1621,6 +1834,7 @@ const studio=(()=>{
   };
   $('yaml').oninput=()=>{$('composeResult').textContent=''};
   $('launch').onclick=()=>{
+   if(powerPaused())return;
    const yaml=$('yaml').value;
    if(!yaml.trim()||new TextEncoder().encode(yaml).length>8192){$('composeResult').textContent=t('yamlLimit');return}
    $('composeResult').textContent='';run('compose',{yaml});
@@ -1689,7 +1903,7 @@ function render(){
   $('kernel').hidden=!p?.kernel;
   $('kernel').textContent=p?.kernel?t('kernel')+' '+p.kernel:'';
   $('mem').textContent=p?.MemAvailable!=null?(p.MemAvailable/1048576).toFixed(2)+' GiB':'—';
-  $('battery').textContent=p?.level!=null?p.level+'%':'—';
+  $('battery').textContent=batteryPercent(settings()?.power?.level??p?.level);
   $('temp').textContent=p?.temperature!=null?(p.temperature/10).toFixed(1)+' °C':'—';
   $('total').textContent=services.filter(x=>x.state==='running').length+' / '+services.length;
   $('time').textContent=lang==='ko'?updated+' '+t('updated'):t('updated')+' '+updated;

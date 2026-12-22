@@ -4,11 +4,11 @@
 
 **Run nginx, Redis, PostgreSQL and MySQL on an unrooted ARM64 Android phone.**
 
-**[Download JogakCloud Setup APK](https://github.com/junegun/JogakCloud/releases/download/v2.0.0-alpha.7/JogakCloud-Setup-2.0.0-alpha.7-arm64.apk)** · Android 10+ · ARM64 · About 473 MB more at first install
+**[Download JogakCloud Setup APK](https://github.com/junegun/JogakCloud/releases/download/v2.0.0-alpha.8/JogakCloud-Setup-2.0.0-alpha.8-arm64.apk)** · Android 10+ · ARM64 · About 473 MB more at first install
 
 Install **JogakCloud Setup**, tap **Start download**, then confirm the **JogakCloud** installation. No computer, USB or build tools needed.
 
-**New in alpha.7** · [Resume services after a reboot or app update](android/README.md#restart-after-reboot) and [stay signed in for up to 30 days on trusted Wi-Fi](android/README.md#restore-the-dashboard-on-trusted-wi-fi).
+**New in alpha.8** · Turn on [24-hour server mode](android/README.md#24-hour-server-mode) to pause services at 10% battery or less while unplugged. Connect power to resume them. Use the [screen-off battery test](android/README.md#24-hour-battery-test) to measure uptime on your phone. A full day on battery is not guaranteed.
 
 <picture>
   <source media="(max-width: 600px)" srcset="docs/redis-phone-get-en-small.svg">
@@ -34,7 +34,7 @@ Install **JogakCloud Setup**, tap **Start download**, then confirm the **JogakCl
 
 </details>
 
-**v2.0.0-alpha.7** · For development and test data. [Build from source](android/README.md#build) · [Changes](CHANGELOG.md) · [Security](SECURITY.md)
+**v2.0.0-alpha.8** · For development and test data. [Build from source](android/README.md#build) · [Changes](CHANGELOG.md) · [Security](SECURITY.md)
 
 ## Pick a workflow
 
@@ -46,7 +46,7 @@ Install **JogakCloud Setup**, tap **Start download**, then confirm the **JogakCl
 
 ## Try Redis over USB
 
-Use macOS or Linux with Python 3.10+ and [ADB](https://developer.android.com/tools/releases/platform-tools) on PATH. No APK required. If you extracted the [source ZIP](https://github.com/junegun/JogakCloud/releases/tag/v2.0.0-alpha.7), start on line three in the folder containing `setup.sh`.
+Use macOS or Linux with Python 3.10+ and [ADB](https://developer.android.com/tools/releases/platform-tools) on PATH. No APK required. If you extracted the [source ZIP](https://github.com/junegun/JogakCloud/releases/tag/v2.0.0-alpha.8), start on line three in the folder containing `setup.sh`.
 
 ```sh
 git clone --depth 1 https://github.com/junegun/JogakCloud.git
@@ -77,9 +77,9 @@ For MCP support, run `sh setup.sh --mcp` and follow the [client instructions](do
 
 *The phone-hosted dashboard, shown through the USB viewer with sample data.*
 
-[Follow the phone setup guide](docs/Phone-Setup.md#english), then open **JogakCloud** and tap **Start** next to a service. The app offers encrypted service backups, optional startup after the first unlock, a web terminal, a workspace and Ubuntu, Debian and Alpine shells. Select **EN** or **한국어** in the dashboard.
+[Follow the phone setup guide](docs/Phone-Setup.md#english), then open **JogakCloud** and tap **Start** next to a service. The app offers encrypted service backups, [automatic recovery after a reboot or app update](android/README.md#restart-after-reboot), a web terminal, a workspace and Ubuntu, Debian and Alpine shells. Select **EN** or **한국어** in the dashboard.
 
-**Open the dashboard from another device.** Choose **Share dashboard** on the phone or in `jogak phone`. On trusted Wi-Fi, open the displayed address (default `https://PHONE_IP:18443/`), verify the certificate fingerprint and enter a one-time view or control code. [Allow a routed network or revoke access](android/README.md#connecting-over-wi-fi).
+**Open the dashboard from another device.** Choose **Share dashboard** on the phone or in `jogak phone`. On trusted Wi-Fi, open the displayed address (default `https://PHONE_IP:18443/`), verify the certificate fingerprint and enter a one-time view or control code. On a personal device, you can [stay signed in for up to 30 days on trusted Wi-Fi](android/README.md#restore-the-dashboard-on-trusted-wi-fi). [Allow a routed network or revoke access](android/README.md#connecting-over-wi-fi).
 
 For owner access on a trusted private Wi-Fi network, install OpenSSH on the computer. Run the first command once over authorized USB. The other commands use the saved Ed25519 key.
 

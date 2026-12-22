@@ -1,4 +1,4 @@
-# JogakCloud for Android · 2.0.0-alpha.7
+# JogakCloud for Android · 2.0.0-alpha.8
 
 [터미널과 앱 설치, SSH, 파일, Compose, 실험실](STUDIO.md#한국어) · [Shells, SSH, files, apps, Compose and the ARM64 lab](STUDIO.md#english)
 
@@ -6,7 +6,9 @@
 
 ## 한국어
 
-**[JogakCloud Setup APK 다운로드](https://github.com/junegun/JogakCloud/releases/download/v2.0.0-alpha.7/JogakCloud-Setup-2.0.0-alpha.7-arm64.apk)** · [폰에서 설치하고 확인하기](../docs/Phone-Setup.md#한국어)
+[24시간 서버 모드](#24시간-서버-모드)와 [배터리 시험](#24시간-배터리-시험)은 사용자가 직접 켤 수 있습니다.
+
+**[JogakCloud Setup APK 다운로드](https://github.com/junegun/JogakCloud/releases/download/v2.0.0-alpha.8/JogakCloud-Setup-2.0.0-alpha.8-arm64.apk)** · [폰에서 설치하고 확인하기](../docs/Phone-Setup.md#한국어)
 
 Android 10 이상 ARM64 폰에 **JogakCloud Setup**을 설치하세요. **다운로드 시작**을 누르면 설치에 필요한 파일을 받아 검증합니다. **JogakCloud 설치**를 누르고 Android에서 승인한 뒤 [시작하기](#시작하기)로 이동하세요. 컴퓨터나 USB 연결은 필요 없습니다.
 
@@ -71,12 +73,37 @@ JogakCloud는 Android의 기존 Linux 커널에서 ARM64 서버 프로그램을 
 
 **공유 종료** · Wi-Fi 연결이 끊기거나 앱 서비스가 재시작되거나 서비스 포트 공유를 바꾸면 일반 로그인이 종료되고 비공개 제어 링크가 바뀝니다. 기억한 브라우저는 유지됩니다. 대시보드만 끄면 이미 열린 서비스 포트와 SSH는 유지될 수 있습니다. **Wi-Fi 공유 모두 끄기**는 로컬 서비스를 유지한 채 모든 Wi-Fi 접속을 닫습니다. 일부 서비스는 평문으로 통신하므로 필요할 때만 공유하세요.
 
+### 24시간 서버 모드
+
+처음 앱을 열 때 **모드 켜기**를 누르거나 나중에 **접속 정보 → 24시간 서버 모드**에서 설정하세요. 소유자 대시보드의 **전원 설정**에서도 모드와 CPU 절전 방지를 켜고 끌 수 있습니다. Android의 절전 예외는 폰에서 직접 승인해야 합니다.
+
+| 설정 | 사용 방법과 영향 |
+|---|---|
+| Android 배터리 최적화 예외 | 폰 앱에서 **배터리 최적화 예외 요청**을 누르고 Android에서 허용하면 대기 중 네트워크 제한을 줄일 수 있습니다. 확인 창 대신 목록이 열리면 JogakCloud를 선택하세요. |
+| 삼성 자동 절전 예외 | **설정 → 배터리 → 백그라운드 앱 사용 제한 → 자동 절전 예외 앱 → +**에서 JogakCloud를 추가하세요. 일부 버전에서는 **디바이스 케어** 아래에 배터리 메뉴가 있습니다. |
+| CPU 절전 방지 | 화면이 꺼져도 CPU가 동작하도록 요청합니다. 잠금은 90초 후 만료되며, 관리 대상 서비스가 시작·실행·종료 중일 때만 약 45초마다 갱신합니다. 배터리 소모와 발열이 크게 늘 수 있습니다. |
+
+전원이 연결되지 않은 상태에서 배터리가 **10% 이하**가 되면 nginx, Redis, PostgreSQL, MySQL을 멈춥니다. 전원을 연결하면 실행 중이던 서비스만 다시 시작합니다. 서버 모드를 끄면 배터리 보호와 CPU 절전 방지가 해제되고 진행 중인 시험이 취소됩니다. 전원이 연결되지 않아도 일시 중지된 서비스가 재시작됩니다. Android에서 직접 변경한 설정은 유지됩니다.
+
+전원을 분리한 뒤 10분 이상 지나고 배터리 잔량이 2%p 이상 줄면 현재 소모 속도로 **10%까지 남은 시간**을 추정합니다. 부하가 달라지면 예상 시간도 바뀝니다. 절전 예외를 허용해도 Android가 앱을 중단할 수 있습니다.
+
+### 24시간 배터리 시험
+
+1. 배터리를 10% 넘게 충전한 뒤 24시간 서버 모드를 켜세요. nginx, Redis, PostgreSQL, MySQL을 모두 시작하세요. [Compose로 네 서비스 준비하기](STUDIO.md#배터리-시험용-서비스-준비)
+2. 소유자 대시보드에서 **전원 설정 → 24시간 배터리 시험 → 시험 준비**를 누르세요. 새 시험을 준비하면 이전 결과를 덮어씁니다.
+3. USB 케이블을 뽑고 무선 충전기에서도 내린 뒤 화면을 끄세요. 폰이 전원 없이 비대화형 상태로 15초간 유지되면 첫 정상 측정부터 시간을 셉니다. 대시보드를 닫아도 기록은 계속됩니다. 진행 상황을 확인하려고 화면을 켜거나 전원을 다시 연결하면 시험이 중단됩니다.
+4. 시험이 끝난 뒤 같은 화면에서 경과 시간, 측정 횟수, 최장 측정 간격, 배터리 변화와 중단 사유를 확인하세요. **시험 취소**는 서비스 실행을 유지한 채 시험만 끝냅니다.
+
+폰에서 네 서비스 프로세스가 실행 중인지 확인하고, 약 1분마다 nginx의 `GET /health` 응답이 HTTP 200인지, Redis의 `PING` 응답이 `PONG`인지 확인합니다. 신뢰하는 Wi-Fi에서 대시보드나 SSH 자동 복구를 설정했다면 해당 접속 포트가 대기 중인지도 확인합니다. 복구가 켜진 포트만 검사하므로 시험 중에는 복구 설정을 유지하세요.
+
+**통과 조건은 중단 없이 24시간을 채우는 것입니다.** 서비스나 응답 확인 실패, 공유 포트 중단, 배터리 10% 도달, 앱 재시작 또는 **120초를 넘는 측정 공백**이 발생하면 실패합니다. 이 시험만으로는 24시간 내내 다른 기기에서 접속할 수 있었는지, 실제 요청이 몰릴 때 어느 정도 처리하는지, 두 SQL 서버가 쿼리를 처리했는지 알 수 없습니다.
+
 ### 재부팅 후 자동 시작
 
 폰이나 소유자 대시보드의 **설정 → 자동 복구**를 여세요. Wi-Fi 공유용 조회·제어 코드로는 설정을 바꿀 수 없습니다.
 
 - **재부팅 후 자동 시작**은 새 설치에서 꺼져 있습니다. 켜면 재부팅 후 처음 잠금을 해제할 때 대시보드와 이전에 실행 중이던 서비스를 다시 시작합니다. 화면이 고장 났다면 재부팅 전에 잠금 해제 방법을 확보하세요.
-- **앱 업데이트 후 자동 시작**은 JogakCloud를 업데이트했을 때 적용됩니다. 기존 앱에서 alpha.7로 업데이트할 때는 재부팅 설정을 초기값으로 사용합니다. 이후 두 설정을 따로 바꿀 수 있습니다.
+- **앱 업데이트 후 자동 시작**은 JogakCloud를 업데이트했을 때 적용됩니다. alpha.7부터 재부팅 설정과 별도로 저장됩니다. 업데이트 직후 자동으로 시작하려면 업데이트 전에 이 옵션을 켜세요. 꺼져 있으면 업데이트 후 앱을 직접 여세요.
 - **서비스 오류 시 자동 재시작**은 기본으로 켜져 있습니다. 앱이 실행되는 동안 서비스가 예기치 않게 종료되면 재시작을 시도합니다. 오류 감지 후 첫 대기 시간은 3.5초이며 이후 112초까지 두 배씩 늘고 다음부터는 5분입니다. 직접 중지한 서비스는 꺼진 채로 유지됩니다.
 
 Android에서 강제 종료했다면 직접 앱을 다시 여세요. 절전·메모리·온도 제한 때문에 시작이 늦어지거나 실패할 수 있습니다. USB로 `jogak phone`을 열어 서비스 상태와 재시작 시도 횟수를 확인할 수 있습니다.
@@ -109,7 +136,9 @@ jogak verify ./snapshot.jogak
 
 ## English
 
-**[Download JogakCloud Setup APK](https://github.com/junegun/JogakCloud/releases/download/v2.0.0-alpha.7/JogakCloud-Setup-2.0.0-alpha.7-arm64.apk)** · [Phone setup and verification](../docs/Phone-Setup.md#english)
+[24-hour server mode](#24-hour-server-mode) and the [battery test](#24-hour-battery-test) are optional.
+
+**[Download JogakCloud Setup APK](https://github.com/junegun/JogakCloud/releases/download/v2.0.0-alpha.8/JogakCloud-Setup-2.0.0-alpha.8-arm64.apk)** · [Phone setup and verification](../docs/Phone-Setup.md#english)
 
 Install **JogakCloud Setup** on an ARM64 phone with Android 10 or newer. Tap **Start download** and wait for verification. Choose **Install JogakCloud**, confirm in Android and continue to [Getting started](#getting-started). No computer or USB connection is required.
 
@@ -164,12 +193,37 @@ Optional USB access from a trusted computer with USB debugging authorized is ava
 
 **Stop sharing** · A Wi-Fi disconnect, app service restart or change to shared service ports ends ordinary sessions and rotates the private control link. Remembered browsers retain access. Turning off only the dashboard can leave existing service ports and SSH open. **Turn off all Wi-Fi sharing** closes all Wi-Fi access and leaves local services running. Some services can transmit plaintext. Share only what you need.
 
+### 24-hour server mode
+
+Tap **Enable mode** on first launch or revisit **Connections → 24-hour server mode** in the phone app. You can also switch the mode and CPU wake lock on or off from **Power settings** in the owner dashboard. Approve Android exemptions on the phone itself.
+
+| Option | What to do and what changes |
+|---|---|
+| Android battery optimization exemption | Tap **Request battery exemption** in the phone app and approve the Android prompt to reduce network restrictions during idle periods. If a list opens, select JogakCloud. |
+| Samsung auto-sleep | In **Settings → Battery → Background usage limits → Never sleeping apps → +**, add JogakCloud. On some versions, Battery is under **Device care**. |
+| Keep CPU awake | Request CPU time while the screen is off. The partial wake lock expires after 90 seconds. JogakCloud renews it about every 45 seconds only while a managed service is starting, running or stopping. Battery drain and heat can increase significantly. |
+
+At **10% or less** while unplugged, JogakCloud stops nginx, Redis, PostgreSQL and MySQL. Connecting power restarts only the services that were running. Disabling this mode turns off the safeguard and wake lock, cancels any active test and resumes paused services even on battery. Android settings you changed stay in effect.
+
+Once the phone has run on battery for at least 10 minutes and the level has fallen by at least two percentage points, the dashboard estimates **time to the 10% cutoff** at the observed drain rate. A change in workload can change that estimate. Android can still stop the app even with an exemption.
+
+### 24-hour battery test
+
+1. Charge above 10%, enable 24-hour server mode and start nginx, Redis, PostgreSQL and MySQL. You can [prepare all four services with Compose](STUDIO.md#prepare-services-for-the-battery-test).
+2. In the owner dashboard, choose **Power settings → 24-hour battery test → Prepare test**. Preparing a new test replaces the previous result.
+3. Disconnect USB, remove the phone from any wireless charger and turn the screen off. After 15 seconds continuously unplugged and noninteractive, the first healthy sample starts the clock. Recording continues with the dashboard closed. Waking the screen to check progress or reconnecting power ends the test early.
+4. After the test, return to the same panel for elapsed time, sample count, longest gap, battery levels and any failure reason. **Cancel test** ends the test and leaves services running.
+
+JogakCloud checks that all four processes are running on the phone. About once a minute it checks for HTTP 200 from nginx `GET /health` and a `PONG` response to Redis `PING`. If you configured trusted Wi-Fi recovery for the dashboard or SSH, the test also checks the corresponding local listeners. Keep recovery settings unchanged during the test. Only listeners with recovery enabled are checked.
+
+**A pass requires 24 uninterrupted hours.** A failed check, loss of a required listener, reaching the 10% cutoff, an app restart or a sampling gap **longer than 120 seconds** fails the run. These local samples cannot establish continuous access from another device, performance under active load or SQL query success.
+
 ### Restart after reboot
 
 Open **Settings → Auto-recovery** on the phone or owner dashboard. Wi-Fi view and control codes cannot change these settings.
 
 - **Restart after reboot** is off on new installs. Turn it on to resume the dashboard and previously running services after the first unlock. If the screen is broken, make sure you can unlock the phone before rebooting.
-- **Restart after an app update** applies when Android updates JogakCloud. For existing installations, it initially follows the reboot preference. You can then set each option separately.
+- **Restart after an app update** applies when Android updates JogakCloud. Since alpha.7 this setting is independent of the reboot preference. Enable it before updating for automatic startup. If it is off, open the app yourself after updating.
 - **Restart failed services** is on by default. While JogakCloud is running, it retries services that exit unexpectedly. The delay after detection starts at 3.5 seconds, doubles through 112 seconds and then stays at five minutes. Services you stop manually stay off.
 
 Reopen the app yourself after an Android force stop. Power, memory and thermal limits can delay or prevent startup. Check service status and restart attempts over USB with `jogak phone`.
@@ -224,6 +278,14 @@ The build downloads digest-verified official ARM64 image layers when needed and 
 Android-specific startup and data files are in `src/dev/jogak/cloud`. Services share one app UID and do not provide Docker-style isolation. Avoid production data and untrusted input. Before any public redistribution, review all upstream binary licenses and corresponding source obligations for this exact build.
 
 ### Device checks
+
+**2026-12-22 · alpha.8 public build** · The host ran Setup’s assembler against 99 fresh downloads. The resulting APK matched the signed reference byte for byte. On an Android 15 ARM64 emulator, we installed the signed APKs over alpha.7 via ADB and verified both installed hashes. A workspace file survived with automatic restart on and off. With only reboot recovery enabled, we opened the app manually after updating. With update recovery enabled, nginx resumed without opening the app.
+
+Simulating a drop to 10% on battery stopped all four services and released the CPU wake lock. Restoring power brought all four back. The Ubuntu 24.04.5 ARM64 shell and the QEMU ARM64 UEFI probe both ran. A separate Galaxy Z Flip5 developer build recorded seven samples over 5 min 36 s on battery with the screen off. Waking the screen ended that test. This short run cannot establish 24-hour endurance.
+
+**2026-12-22 · alpha.8 공개판** · 컴퓨터에서 설치 도우미의 조립 코드를 실행해 원본 99개를 새로 내려받았습니다. 조립한 APK는 서명된 기준 파일과 바이트 단위로 일치했습니다. Android 15 ARM64 에뮬레이터에서 ADB로 두 앱을 alpha.7에서 업데이트하고 설치된 파일의 해시를 확인했습니다. 재부팅 자동 시작만 켠 경우에는 업데이트 후 앱을 직접 열었습니다. 앱 업데이트 후 자동 시작도 켠 경우에는 nginx가 자동으로 복구됐습니다. 두 경우 모두 작업 폴더의 파일이 유지됐습니다.
+
+에뮬레이터에서 배터리 잔량을 10%로 설정하자 네 서비스가 중지되고 CPU 절전 방지가 해제됐습니다. 외부 전원을 복원하자 네 서비스가 모두 재시작됐습니다. Ubuntu 24.04.5 ARM64 셸 실행과 QEMU ARM64 UEFI 부팅도 확인했습니다. 별도 개발판을 설치한 Galaxy Z Flip5에서는 전원을 빼고 화면을 끈 상태에서 5분 36초 동안 7회 측정했습니다. 화면이 켜지면서 시험이 종료돼 24시간 지속 여부는 확인하지 못했습니다.
 
 **2026-12-17 · alpha.7 public installer** · On an Android 15 ARM64 emulator, we updated the public alpha.6 Setup and used it to download 99 inputs for alpha.7. The system installer updated the existing server app. Its SHA-256 matched the signed reference. The workspace file survived, nginx resumed automatically, and the three previously stopped services stayed off. After starting those services, we rebooted the emulator. All four resumed without opening the app and the file still matched. Wi-Fi sharing remained off.
 

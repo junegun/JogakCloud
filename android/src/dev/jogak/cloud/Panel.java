@@ -173,7 +173,7 @@ final class Panel {
                 reply(s,service.manageLan(route.substring(route.lastIndexOf('/')+1))?202:409,"{}",false);return;
             }
             if(post && !remote && route.matches("boot/(on|off)|wifi/(on|off|disable)|share/(nginx|redis|postgres|mysql)/(on|off)"
-                    +"|recovery/(network|ssh|watchdog|updates)/(on|off)|recovery/browsers/off")){
+                    +"|recovery/(network|ssh|watchdog|updates)/(on|off)|recovery/browsers/off|power/(mode|wake|trial)/(on|off)")){
                 reply(s,service.setting(route.split("/"),headers.get("x-jogak-port"),headers.getOrDefault("x-jogak-network",""))?202:409,"{}",false);return;
             }
             if(post && !remote && route.matches("archive/(save|restore|verify)")){

@@ -34,6 +34,9 @@ public final class CloudService extends Service {
     Studio studio;
     private KeyAccess keys;
     private NetworkRecovery recovery;
+    private ServerPower power;
+    private boolean lowSuspended;
+    private long nextStopAttempt;
     private final RestartPolicy restarts=new RestartPolicy();
     private boolean recoveryQueued;
     private volatile long pausedUntil;
@@ -64,9 +67,67 @@ public final class CloudService extends Service {
             .addAction(new Notification.Action.Builder(null,getString(R.string.stop),stop).build()).build();
     }
 
+    // Preserve service preferences during a power pause. New starts and watchdog
+    // retries are blocked until external power returns or the owner disables the mode.
+    private void powerPause(long now) {
+        lowSuspended=true;
+        if (now<nextStopAttempt) return;
+        boolean running=false;
+        for (Engine e:engines.values()) {
+            if ("starting".equals(e.state) || "stopping".equals(e.state)) return;
+            if ("running".equals(e.state) || (e.child!=null && e.child.isAlive())) running=true;
+        }
+        if (!running) return;
+        maintenance=true;
+        queue.execute(()->{
+            try {
+                for (Engine e:engines.values()) {
+                    if (!power.paused()) break;
+                    if (e.child==null || !e.child.isAlive()) {
+                        if ("running".equals(e.state)) e.state="idle";
+                        continue;
+                    }
+                    e.state="stopping";
+                    e.stop(false);
+                }
+            } finally {
+                synchronized(CloudService.this) {
+                    nextStopAttempt=SystemClock.elapsedRealtime()+30000L;
+                    maintenance=false;
+                }
+                main.post(this::supervise);
+            }
+        });
+    }
+
+    private void enqueueStart(Engine e) {
+        e.state="starting";
+        queue.execute(()->{
+            if (closing || power.paused()) {
+                e.state="idle";
+                return;
+            }
+            e.start();
+        });
+    }
+
     private synchronized void supervise() {
         if (closing || maintenance || configuring || recovery == null) return;
         long now=SystemClock.elapsedRealtime();
+        boolean network=!recovery.enabled() || (lan.dashboard() && lan.pinned() &&
+            (!settings.getBoolean("recoverSSH",false) || (keys.enabled() && keys.pinned())));
+        power.observe(engines,network,queue);
+        if (power.paused()) {
+            powerPause(now);
+            if (maintenance) return;
+        } else if (lowSuspended) {
+            lowSuspended=false;
+            nextStopAttempt=0;
+            for (Engine e:engines.values()) {
+                if (e.prefs.getBoolean(e.name,false) && ("idle".equals(e.state) || "error".equals(e.state)))
+                    action("start",e.name);
+            }
+        }
         if (pausedUntil>0) {
             if (now<pausedUntil) return;
             pausedUntil=0;
@@ -75,11 +136,10 @@ public final class CloudService extends Service {
         }
         for (Engine e:engines.values()) {
             if (e.state.equals("running") && e.child!=null && !e.child.isAlive()) e.state="error";
-            if (settings.getBoolean("watchdog",true)
+            if (!power.paused() && settings.getBoolean("watchdog",true)
                 && restarts.shouldRestart(e.name,e.state,e.prefs.getBoolean(e.name,false),now)
                 && (e.child==null || !e.child.isAlive())) {
-                e.state="starting";
-                queue.execute(e::start);
+                enqueueStart(e);
             }
         }
         if (!recoveryQueued && recovery.enabled()) {
@@ -124,6 +184,7 @@ public final class CloudService extends Service {
             keys=new KeyAccess(this,panel);
             lan=new Lan(this,panel,engines);
             recovery=new NetworkRecovery(this,settings,keys);
+            power=new ServerPower(this,settings,()->main.post(this::supervise));
             instance=this;
             url=panel.start();
             main.post(monitor);
@@ -148,12 +209,12 @@ public final class CloudService extends Service {
     synchronized boolean action(String verb,String name) {
         Engine e=engines.get(name);
         if(closing || maintenance || configuring || e==null || pausedUntil!=0)return false;
-        if(verb.equals("start") && (e.state.equals("idle") || e.state.equals("error"))) {
+        if(verb.equals("start") && !power.paused() && (e.state.equals("idle") || e.state.equals("error"))) {
             restarts.reset(name);
-            e.state="starting";
-            queue.execute(e::start);return true;
+            enqueueStart(e);return true;
         }
         if(verb.equals("stop") && (e.state.equals("running") || e.state.equals("error"))) {
+            power.interrupted("service");
             restarts.reset(name);
             e.state="stopping";
             queue.execute(e::stop);return true;
@@ -167,6 +228,7 @@ public final class CloudService extends Service {
         if (closing || maintenance || configuring || pausedUntil!=0 || !settings.getBoolean("boot",false)) return false;
         for (Engine e:engines.values())
             if (!"running".equals(e.state) && !"idle".equals(e.state)) return false;
+        power.interrupted("service");
         maintenance=true;
         queue.execute(()->{
             try {
@@ -201,6 +263,7 @@ public final class CloudService extends Service {
 
     @Override public void onDestroy() {
         main.removeCallbacks(monitor);
+        if(power!=null) power.close();
         instance=null;url=null;
         if(recovery!=null)recovery.close();
         if(panel!=null)panel.close();
@@ -223,7 +286,7 @@ public final class CloudService extends Service {
     @Override public IBinder onBind(Intent intent){return null;}
 
     synchronized boolean compose(Set<String> names) {
-        if(closing||maintenance||configuring||pausedUntil!=0)return false;
+        if(closing||maintenance||configuring||pausedUntil!=0||power.paused())return false;
         for(String n:names) {
             Engine e=engines.get(n);
             if(e==null||e.state.equals("stopping"))return false;
@@ -248,6 +311,11 @@ public final class CloudService extends Service {
 
     synchronized boolean setting(String[] path, String requestedPort, String requestedNetwork) {
         if(maintenance || configuring || closing || pausedUntil!=0)return false;
+        if ("power".equals(path[0])) {
+            boolean changed=power.set(path[1],"on".equals(path[2]),ServerPower.healthy(engines));
+            if (changed) main.post(this::supervise);
+            return changed;
+        }
         if ("recovery".equals(path[0])) {
             boolean ok=recovery.setting(path[1],"on".equals(path[2]),lan);
             if (ok && "watchdog".equals(path[1])) for (Engine e:engines.values()) restarts.reset(e.name);
@@ -295,6 +363,7 @@ public final class CloudService extends Service {
             if(maintenance || configuring || closing || pausedUntil!=0)throw new IOException("busy");
             for(Engine e:engines.values())
                 if(e.state.equals("starting") || e.state.equals("stopping"))throw new IOException("busy");
+            power.interrupted("service");
             maintenance=true;
             job=queue.submit(()->{
                 Set<String> restart=new LinkedHashSet<>();
@@ -323,7 +392,7 @@ public final class CloudService extends Service {
                     try {
                         for(String name:restart) {
                             Engine e=engines.get(name);
-                            if(!closing && (e.child==null || !e.child.isAlive())) {
+                            if(!closing && !power.paused() && (e.child==null || !e.child.isAlive())) {
                                 e.state="starting";e.start();
                             }
                         }
@@ -357,7 +426,7 @@ public final class CloudService extends Service {
             .put("boot",settings.getBoolean("boot",false)).put("remote",remote)
             .put("lan",link.dashboard()).put("services",new JSONArray(link.services()))
             .put("host",link.host()).put("busy",configuring).put("maintenance",maintenance || pausedUntil!=0)
-            .put("error",error);
+            .put("power",power.status(remote)).put("error",error);
         if(!remote) {
             link.describe(config,settings.getInt("dashboardPort",Lan.HTTPS));
             config.put("recovery",recovery.status(restarts.count()).put("source",launchSource).put("prepared",pausedUntil>SystemClock.elapsedRealtime()));

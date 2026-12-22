@@ -136,7 +136,7 @@ public final class PanelLanTest {
         for (String route : new String[]{"studio/exec", "archive/save", "boot/on", "wifi/on",
                                           "wifi/invite/control", "wifi/revoke", "share/redis/on",
                                           "recovery/network/on", "recovery/ssh/on", "recovery/updates/off",
-                                          "recovery/watchdog/on", "recovery/browsers/off"}) {
+                                          "recovery/watchdog/on", "recovery/browsers/off", "power/mode/on", "power/wake/off", "power/trial/on"}) {
             send(404, "POST /" + route, POST + controller);
             send(404, "POST " + LEGACY + route, POST);
         }
@@ -193,6 +193,9 @@ public final class PanelLanTest {
         check(send(200, "GET /status", API + control).contains("\"readOnly\":false"));
         send(404, "POST /recovery/watchdog/on", POST + control);
         send(404, "POST /recovery/browsers/off", POST + control);
+        send(404, "POST /power/trial/on", POST + control);
+        send(404, "POST /power/mode/off", POST + control);
+        send(404, "POST /power/wake/on", POST + control);
         check(access.revoke());
         send(401, "GET /status", API + control);
         access.setTrusted(null);

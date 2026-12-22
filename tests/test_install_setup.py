@@ -3,7 +3,7 @@ from pathlib import Path
 import unittest
 from xml.etree import ElementTree
 
-from jogak import __version__
+from jogak import __release__, __version__
 from jogak.mcp_server import guide
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -26,8 +26,8 @@ class InstallerTests(unittest.TestCase):
         self.assertEqual(provider.find("grant-uri-permission").get(NS + "path"), "/JogakCloud.apk")
 
     def test_one_release_target(self):
-        url = (f"https://github.com/junegun/JogakCloud/releases/download/v{__version__}/"
-               f"JogakCloud-Setup-{__version__}-arm64.apk")
+        url = (f"https://github.com/junegun/JogakCloud/releases/download/v{__release__}/"
+               f"JogakCloud-Setup-{__release__}-arm64.apk")
         for name in ("README.md", "README.ko.md", "docs/Phone-Setup.md", "android/README.md"):
             self.assertIn(url, (ROOT / name).read_text(encoding="utf-8"))
         for lang in ("ko", "en"):

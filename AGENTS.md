@@ -11,7 +11,9 @@ Help a person install a development server on their own ARM64 Android phone. Use
 | Manage the installed app | See [Android controls](android/README.md) and [owner SSH](android/STUDIO.md). | `jogak phone` opens a private viewer. Closing it leaves the app services running. |
 | Explain without changing anything | Read [llms.txt](llms.txt) and use the local MCP guide or installed host diagnostics. | State which checks ran and what still needs verification. |
 
-For phone-only setup, offer the [official Setup APK](https://github.com/junegun/JogakCloud/releases/download/v2.0.0-alpha.7/JogakCloud-Setup-2.0.0-alpha.7-arm64.apk). The owner confirms both Android installations. Recommend Wi-Fi and 3 GB free. Setup retrieves and verifies archives from Docker Hub, Alpine and Termux. Do not require a computer, USB, ADB, CLI, MCP or a manual build. If the owner built their existing app, preserve their signing identity. Never uninstall an existing app to resolve a signature mismatch. The source build remains available for developers.
+For phone-only setup, offer the [official Setup APK](https://github.com/junegun/JogakCloud/releases/download/v2.0.0-alpha.8/JogakCloud-Setup-2.0.0-alpha.8-arm64.apk). The owner confirms both Android installations. Recommend Wi-Fi and 3 GB free. Setup retrieves and verifies archives from Docker Hub, Alpine and Termux. Do not require a computer, USB, ADB, CLI, MCP or a manual build. If the owner built their existing app, preserve their signing identity. Never uninstall an existing app to resolve a signature mismatch. The source build remains available for developers.
+
+The first launch offers [24-hour server mode](android/README.md#24-hour-server-mode). **Not now** leaves it off. Android battery exemptions and the CPU wake lock are separate choices. Explain that the [battery test](android/README.md#24-hour-battery-test) checks local services and cannot predict a full day of runtime.
 
 The four supported service profiles are nginx, Redis, PostgreSQL and MySQL. They share the Android kernel and user permissions. Check [the Compose subset](android/STUDIO.md) before suggesting a stack. Docker inside QEMU is a separate benchmark.
 

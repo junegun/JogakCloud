@@ -2,6 +2,7 @@
 
 The three Termux SHA256 values come from the main aarch64 Packages index
 authenticated with InRelease signer CC72CF8BA7DBFA0182877D045A897D96E57CF20C.
+Packages.gz SHA-256: 5e9e49416ec3af219e3bb7dd8248088d47c902f35f24f6feab673f6ba8daf748.
 The app never downloads executables. Every ELF is in its signed, read-only
 native library directory. Only filesystem data and links go in assets.
 """
@@ -39,9 +40,9 @@ TOOLS = {
     'p/proot/proot_5.1.107.105_aarch64.deb': (
         116476, 'da329490a50b9708d3be17357013cb3cd1c20b84c1849b51d437cb19ea2b1439',
         {'bin/proot': 'libjcproot.so', 'libexec/proot/loader': 'libjcprootloader.so'}),
-    'libt/libtalloc/libtalloc_2.5.0_aarch64.deb': (
-        34036, '556591f43bb773ad8777e1a29522640866a55f95dab71914418b94a8c58ad5a7',
-        {'lib/libtalloc.so.2.5.0': 'libjctalloc.so'}),
+    'libt/libtalloc/libtalloc_2.6.0_aarch64.deb': (
+        34444, '9e1a28ccd53d96cf3f45ee51275f006f642cada4ee551dc38a1a96d4978d753d',
+        {'lib/libtalloc.so.2.6.0': 'libjctalloc.so'}),
     'liba/libandroid-shmem/libandroid-shmem_0.7_aarch64.deb': (
         7216, '0da3a24d558b93c92bcf8d611e0826a99ff96e396b148e6cdf33b47c47c57ff6',
         {'lib/libandroid-shmem.so': 'libandroid-shmem.so'}),

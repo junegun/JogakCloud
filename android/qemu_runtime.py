@@ -2,7 +2,7 @@
 
 The lock includes only packages supplying ELF files in the executable's
 transitive DT_NEEDED closure. Termux main aarch64 Packages.gz SHA-256:
-ec418b7b1344652ac68fd4e872a36080b4bc119ad740dbe1f99668fa291421bc.
+5e9e49416ec3af219e3bb7dd8248088d47c902f35f24f6feab673f6ba8daf748.
 InRelease verified against CC72CF8BA7DBFA0182877D045A897D96E57CF20C.
 No Termux app, installer scripts or system-wide package installation.
 """

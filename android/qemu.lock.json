@@ -20,9 +20,9 @@
     "Size": 85696
   },
   "glib": {
-    "Filename": "pool/main/g/glib/glib_2.90.2_aarch64.deb",
-    "SHA256": "22237d7b0df4e65a81c0bb68767ebec4fbf5769dbb2849217ecfd8bf25ed11f4",
-    "Size": 2572600
+    "Filename": "pool/main/g/glib/glib_2.90.3_aarch64.deb",
+    "SHA256": "f2afe9fe090f00269b8cc7dda50f786f3ba61a4214e94eb920d0c42205a10377",
+    "Size": 2572228
   },
   "gst-plugins-base": {
     "Filename": "pool/main/g/gst-plugins-base/gst-plugins-base_1.28.10_aarch64.deb",
@@ -120,9 +120,9 @@
     "Size": 105308
   },
   "libjpeg-turbo": {
-    "Filename": "pool/main/libj/libjpeg-turbo/libjpeg-turbo_3.2.1_aarch64.deb",
-    "SHA256": "3e46721f2fbb10d5f53a45b99e2549d18a34ca3751aa4b704b3404fcdea5f8e7",
-    "Size": 455972
+    "Filename": "pool/main/libj/libjpeg-turbo/libjpeg-turbo_3.2.2_aarch64.deb",
+    "SHA256": "a158c91d6dfc13d12a4168bf7bec95e57498ed39d74bbce2f94a207005d9ee41",
+    "Size": 457016
   },
   "liblz4": {
     "Filename": "pool/main/libl/liblz4/liblz4_1.11.1_aarch64.deb",
@@ -155,19 +155,19 @@
     "Size": 405656
   },
   "libnghttp2": {
-    "Filename": "pool/main/libn/libnghttp2/libnghttp2_1.71.0_aarch64.deb",
-    "SHA256": "ae33e7b21e0636be8686b9b13a20e31267f047f69cb26b4befd70c9a9bae221e",
-    "Size": 96396
+    "Filename": "pool/main/libn/libnghttp2/libnghttp2_1.72.0_aarch64.deb",
+    "SHA256": "59107923beae72abd5f11fed7172b427e107aa9bff83e9a484ce68a49a1e1043",
+    "Size": 97964
   },
   "libnghttp3": {
-    "Filename": "pool/main/libn/libnghttp3/libnghttp3_1.19.0_aarch64.deb",
-    "SHA256": "8bb6fa31f9281cd48047ec9a571cadf153538f5b38f0203ad7a4e221344b14a6",
-    "Size": 69948
+    "Filename": "pool/main/libn/libnghttp3/libnghttp3_1.20.0_aarch64.deb",
+    "SHA256": "92a887d0df5ad3a725dd79d6c7c24319ca47b8e1c3d33539136bccaac17b4cfa",
+    "Size": 73060
   },
   "libngtcp2": {
-    "Filename": "pool/main/libn/libngtcp2/libngtcp2_1.26.0-1_aarch64.deb",
-    "SHA256": "b6323bea0e0c758092ebfda42fca02da224acd36ac220f50b3a8403a4624b705",
-    "Size": 175100
+    "Filename": "pool/main/libn/libngtcp2/libngtcp2_1.27.0_aarch64.deb",
+    "SHA256": "30a30e1ad4d539fb9c2d9885bb22577c10014b9feceff8d3068e1641fb2bf5fd",
+    "Size": 179444
   },
   "libogg": {
     "Filename": "pool/main/libo/libogg/libogg_1.3.6-1_aarch64.deb",

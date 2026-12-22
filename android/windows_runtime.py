@@ -1,7 +1,7 @@
 """Stage Android's x86-64 QEMU host and PC firmware, without a guest image.
 
 windows.lock.json is pinned to Termux main aarch64 Packages.gz, SHA-256
-ec418b7b1344652ac68fd4e872a36080b4bc119ad740dbe1f99668fa291421bc.
+5e9e49416ec3af219e3bb7dd8248088d47c902f35f24f6feab673f6ba8daf748.
 Its InRelease signer is CC72CF8BA7DBFA0182877D045A897D96E57CF20C.
 Only regular files from an explicit firmware allowlist enter the PC runtime.
 """

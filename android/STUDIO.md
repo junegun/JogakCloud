@@ -1,8 +1,10 @@
-# JogakCloud 2.0.0-alpha.7 · Android
+# JogakCloud 2.0.0-alpha.8 · Android
 
 [한국어](#한국어) · [English](#english) · [APK 설치 및 기본 사용법 / APK setup](README.md)
 
 ## 한국어
+
+[배터리 시험용 서비스 준비](#배터리-시험용-서비스-준비)에서 네 서비스를 한 번에 시작하는 방법을 확인하세요.
 
 ### 어디서 시작하나요?
 
@@ -113,6 +115,24 @@ jogak compose -f compose.yaml up -d
 - 앱에 포함된 `nginx:1.28.3-alpine`, `redis:8.0.4-alpine`, `postgres:16.16-alpine`, `mysql:8.4.13`을 사용합니다. 태그를 생략할 수 있습니다. 외부 이미지 다운로드, 빌드, 포트 변경, 볼륨, 환경 변수는 지원하지 않습니다.
 - 앱의 기존 데이터와 포트를 그대로 사용합니다. 목록에 없는 서비스는 현재 상태를 유지합니다. 종료는 **서비스 → 종료**에서 개별적으로 합니다.
 
+### 배터리 시험용 서비스 준비
+
+[24시간 서버 모드](README.md#24시간-서버-모드)를 켜세요. 폰에서 직접 네 서비스를 시작하거나 위 예제의 `services` 아래에 아래 항목을 `cache`와 같은 깊이로 추가하세요.
+
+```yaml
+  sql:
+    image: mysql
+```
+
+USB 디버깅이 승인된 컴퓨터에서 전체 파일을 저장한 폴더로 이동해 실행합니다.
+
+```sh
+jogak compose -f compose.yaml up -d
+jogak phone
+```
+
+네 서비스가 모두 실행 중인지 확인한 뒤 **전원 설정 → 24시간 배터리 시험 → 시험 준비**를 누르세요. Ctrl+C로 USB 대시보드를 닫고 케이블과 충전기를 분리한 다음 화면을 끄세요. 시험 기록은 폰에 남습니다. [측정 방법과 통과 조건](README.md#24시간-배터리-시험)을 확인하세요.
+
 ### 실험실
 
 **실험실 → QEMU 펌웨어 시험 → 시험 실행** 또는 컴퓨터에서 `jogak probe`를 사용하세요. ARM64 가상 머신에 메모리 192 MiB를 할당하고 QEMU 소프트웨어 에뮬레이션으로 최대 30초간 UEFI를 부팅합니다. 읽기 전용 시험 이미지를 사용하며 가상 머신의 네트워크는 꺼져 있습니다. 메모리가 부족하면 시험을 시작하지 않습니다.
@@ -131,6 +151,8 @@ jogak compose -f compose.yaml up -d
 가상 머신은 네트워크가 꺼진 소프트웨어 에뮬레이션으로 동작합니다. 사용하는 만큼 저장공간을 차지하는 48 GiB 전용 디스크와 2 GiB 메모리를 설정했습니다. JogakCloud는 부팅 전에 폰의 가용 메모리가 3 GiB 이상이고 디스크가 커질 수 있는 남은 용량에 더해 1 GiB가 비어 있는지 확인합니다. 이 조건을 만족해도 Android가 메모리 부족으로 앱을 종료할 수 있습니다. 중요한 작업이 실행 중인 폰에서 무리하게 부팅하지 마세요.
 
 ## English
+
+[Prepare all four services for the battery test](#prepare-services-for-the-battery-test) with Compose.
 
 ### Where to start
 
@@ -240,6 +262,24 @@ jogak compose -f compose.yaml up -d
 
 - Available images are `nginx:1.28.3-alpine`, `redis:8.0.4-alpine`, `postgres:16.16-alpine` and `mysql:8.4.13`. Tags are optional. External image pulls, builds, port remapping, volumes and environment fields are unsupported.
 - The launcher reuses the app’s data and ports. Omitted services keep their current state. Use **Services → Stop** to stop individual services.
+
+### Prepare services for the battery test
+
+Enable [24-hour server mode](README.md#24-hour-server-mode). Start all four services on the phone, or add this entry under `services` in the example above, aligned with `cache`.
+
+```yaml
+  sql:
+    image: mysql
+```
+
+On a computer authorized for USB debugging, run these commands from the folder containing the complete file.
+
+```sh
+jogak compose -f compose.yaml up -d
+jogak phone
+```
+
+Check that all four services are running, then choose **Power settings → 24-hour battery test → Prepare test**. Close the USB viewer with Ctrl+C, disconnect both USB and charging power, then turn the screen off. The phone keeps the test record. See [what the test measures and how it passes](README.md#24-hour-battery-test).
 
 ### Lab
 

@@ -6,12 +6,12 @@ import subprocess
 import sys
 from typing import Literal
 
-from . import __version__, doctor, studio
+from . import __release__, __version__, doctor, studio
 from .service import SERVICES
 
-_DOCS = f"https://github.com/junegun/JogakCloud/blob/v{__version__}/"
-_SETUP_APK = (f"https://github.com/junegun/JogakCloud/releases/download/v{__version__}/"
-              f"JogakCloud-Setup-{__version__}-arm64.apk")
+_DOCS = f"https://github.com/junegun/JogakCloud/blob/v{__release__}/"
+_SETUP_APK = (f"https://github.com/junegun/JogakCloud/releases/download/v{__release__}/"
+              f"JogakCloud-Setup-{__release__}-arm64.apk")
 _STATES = frozenset({"idle", "starting", "running", "stopping", "error"})
 _GUIDES = {
     "usb": ("docs/Quickstart.md", {

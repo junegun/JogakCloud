@@ -1,5 +1,19 @@
 # JogakCloud · Release notes
 
+## v2.0.0-alpha.8 · Battery protection and screen-off testing
+
+[Install or update with JogakCloud Setup](docs/Phone-Setup.md#english). On first launch, choose **Enable mode** or **Not now**. You can change this later under **Connections**.
+
+- [24-hour server mode](android/README.md#24-hour-server-mode) pauses the four managed services at 10% battery or less while unplugged. Connecting power resumes the services that were running. Android battery exemptions and the CPU wake lock are optional.
+- Setup uses refreshed Termux packages for PRoot and QEMU. If a previous installer reports a missing download, update Setup and try again.
+- The dashboard estimates time to the 10% cutoff from observed battery drain. The [24-hour battery test](android/README.md#24-hour-battery-test) records local checks while the screen stays off and the phone runs on battery. A pass does not establish continuous remote availability or performance under load.
+
+[설치 도우미로 설치하거나 업데이트](docs/Phone-Setup.md#한국어)한 뒤 앱을 처음 열 때 **모드 켜기** 또는 **나중에**를 선택하세요. 이후 **접속 정보**에서 설정을 바꿀 수 있습니다.
+
+- [24시간 서버 모드](android/README.md#24시간-서버-모드)는 전원 없이 배터리가 10% 이하로 떨어지면 관리 대상 서비스 4개를 멈춥니다. 전원을 연결하면 실행 중이던 서비스만 다시 시작합니다. Android 배터리 최적화 예외와 CPU 절전 방지는 각각 선택할 수 있습니다.
+- PRoot와 QEMU에 필요한 Termux 패키지 목록을 갱신했습니다. 이전 설치 도우미에서 파일을 찾지 못했다면 도우미를 업데이트하고 다시 시도하세요.
+- 대시보드에서 배터리 소모 속도를 바탕으로 10%까지 남은 시간을 추정합니다. [24시간 배터리 시험](android/README.md#24시간-배터리-시험)은 전원을 분리하고 화면을 끈 상태에서 폰 내부의 서비스 상태를 기록합니다. 시험을 통과해도 원격에서 계속 접속할 수 있었는지나 부하가 걸릴 때의 성능은 알 수 없습니다.
+
 ## v2.0.0-alpha.7 · Automatic recovery and remembered browsers
 
 [Install or update with JogakCloud Setup](docs/Phone-Setup.md#english). Keep the existing app installed to preserve its data.

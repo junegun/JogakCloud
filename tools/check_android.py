@@ -46,7 +46,8 @@ def main():
             "-d", classes, *sorted((ANDROID / "src").rglob("*.java")),
             *sorted((ANDROID / "tests").glob("*.java")), *sorted((work / "gen").rglob("R.java")))
         for name, args in (("BackupTest", [work]), ("LanTest", []), ("LanAccessTest", []),
-                           ("TrustedBrowsersTest", []), ("WifiStampTest", []), ("RestartPolicyTest", []), ("ComposeTest", []),
+                           ("TrustedBrowsersTest", []), ("WifiStampTest", []), ("RestartPolicyTest", []),
+                           ("BatteryTrialTest", []), ("PowerPolicyTest", []), ("ComposeTest", []),
                            ("WorkspaceTest", []), ("DistroTest", [apk, work])):
             run(jdk / "java" if jdk else "java", *(["-Xmx40m"] if name == "BackupTest" else []),
                 "-cp", os.pathsep.join([str(classes), str(platform)]),
